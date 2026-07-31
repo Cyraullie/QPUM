@@ -1,0 +1,19 @@
+[project]
+name = "backend"
+version = "0.1.0"
+description = "Django backend application"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "django",
+    "djangorestframework",
+    "python-dotenv",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "pytest",
+    "pytest-django",
+]
+
