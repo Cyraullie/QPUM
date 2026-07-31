@@ -1,5 +1,5 @@
 ---
-name: Custom issue template
+name: TODO ISSUE
 about: Describe this issue template's purpose here.
 title: ''
 labels: ''
@@ -11,6 +11,6 @@ assignees: ''
 
 ## TODO
 
--[ ] item
+- [ ] item
 
 ## Expected result
