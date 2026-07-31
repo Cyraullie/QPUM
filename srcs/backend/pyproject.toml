@@ -8,6 +8,7 @@ dependencies = [
     "django",
     "django-cors-headers>=4.9.0",
     "djangorestframework",
+    "mysqlclient>=2.2.8",
     "python-dotenv",
 ]
 
