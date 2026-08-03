@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     "rest_framework",
 	'rest_framework.authtoken',
     'apps.users',
+    'apps.questions',
+    'apps.games',
 ]
 
 MIDDLEWARE = [
