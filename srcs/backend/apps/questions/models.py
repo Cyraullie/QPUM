@@ -1,3 +1,17 @@
 from django.db import models
 
-# Create your models here.
+class Pool(models.Model):
+    name = models.CharField(max_length=128)
+
+class Question(models.Model):
+    TYPES_CHOICES = [
+        ("open", "Open"),
+        ("qcm", "QCM"),
+        ("image", "Image"),
+    ]
+    
+    question = models.TextField()
+    answer = models.TextField()
+    type = models.CharField(max_length=10, choices=TYPES_CHOICES, default="open")
+    pool = models.ForeignKey(Pool, on_delete=models.CASCADE, related_name="questions")
+        
