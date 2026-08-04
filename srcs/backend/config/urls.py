@@ -15,8 +15,13 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from .auth import VerifyCookie
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', include('apps.users.urls')),
+    path('', include('apps.questions.urls')),
+    path('', include('apps.games.urls')),
+    path("api/token/verify/", VerifyCookie)
 ]
