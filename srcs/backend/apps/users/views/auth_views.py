@@ -12,7 +12,7 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
 
 
-from apps.users.serializers import UserSerializer, FriendProfileSerializer
+from apps.users.serializers import UserSerializer
 from apps.users.auth.authentication import OptionalJWTAuthentication
 from apps.users.models import User
 
@@ -76,7 +76,7 @@ def register(request):
         refresh_token = refresh
         
         res = Response()
-        res.data = {'success': True,  "id":user.id, "has_pass":user.has_password}
+        res.data = {'success': True,  "id":user.id}
         res.set_cookie(
             key='access_token',
             value=access_token,
@@ -125,7 +125,7 @@ def login(request):
         refresh_token = refresh
         
         res = Response()
-        res.data = {'success': True, "id":user.id, "has_pass":user.has_password}
+        res.data = {'success': True, "id":user.id}
         res.set_cookie(
             key='access_token',
             value=access_token,

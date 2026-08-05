@@ -1,0 +1,58 @@
+from rest_framework import serializers
+from .models import User
+from django.db.models import Q
+
+class AuthSerializer(serializers.Serializer):
+    code = serializers.CharField(required=False)
+    error = serializers.CharField(required=False)
+
+class UserSerializer(serializers.ModelSerializer):
+
+    date_joined = serializers.DateTimeField(
+        format="%d/%m/%Y %H:%M",
+        read_only=True
+    )
+    
+    last_login = serializers.DateTimeField(
+        format="%d/%m/%Y %H:%M",
+        allow_null=True,
+        read_only=True
+    )
+
+    class Meta:
+        model = User
+        fields = [
+            "id",
+            "password",
+            "last_login",
+            "username",
+            "first_name",
+            "last_name",
+            "date_joined",
+			"email",
+        ]
+
+        extra_kwargs = {
+            "password" : {"write_only": True},
+            "id": {"read_only": True},
+            "date_joined": {"read_only": True},
+            "last_login": {"read_only": True},
+        }
+
+    def create(self, validated_data):
+        password = validated_data.pop("password")
+        user = User(**validated_data)
+        user.set_password(password)
+        user.save()
+        return user
+
+    def update(self, instance, validated_data):
+        
+        validated_data.pop("password", None)
+        validated_data.pop("email", None)
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+    
+        instance.save()
+        return instance
+
