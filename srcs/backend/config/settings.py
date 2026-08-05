@@ -55,6 +55,8 @@ INSTALLED_APPS = [
     "rest_framework",
 	'rest_framework.authtoken',
     'apps.users',
+    'apps.questions',
+    'apps.games',
 ]
 
 MIDDLEWARE = [
@@ -111,7 +113,7 @@ DATABASES = {
     }
 }
 
-
+AUTH_USER_MODEL = "users.User"
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
 

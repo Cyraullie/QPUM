@@ -1,0 +1,10 @@
+from django.db import models
+from apps.questions.models import Pool
+from apps.users.models import Team
+
+# Create your models here.
+class Game(models.Model):
+    code = models.CharField(max_length=50)
+    pool = models.ForeignKey(Pool, on_delete=models.CASCADE, related_name="games")
+    teams = models.ManyToManyField(Team)
+    
