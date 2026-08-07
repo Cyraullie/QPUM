@@ -1,4 +1,4 @@
-from apps.users.models import Member
+from apps.users.models import Member, Team
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from apps.users.serializers import TeamSerializer
@@ -9,7 +9,6 @@ from django.db.models import Q
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
 def create_team(request):
-    print("test")
     serializer = TeamSerializer(data=request.data)
     if not serializer.is_valid():
 
@@ -30,7 +29,32 @@ def create_team(request):
     
     return Response(TeamSerializer(team).data)
         
-
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def join_team(request, name): #TODO name or id ?
+    if Member.objects.filter(user=request.user).exists():
+        return Response({"success": False, "error": "Already in a team"}, status=403)
+        
+    team = Team.objects.filter(name=name).first()
+    if not team:
+        return Response({"success": False, "error": "Not found"}, status=404)
+    
+    members= Member.objects.filter(team=team)
+    
+    for member in members:
+        if request.user.id == member.user_id:
+            return Response({"success": False, "error": "Already in this team"}, status=403)
+        
+    if len(members) >= 4:
+        return Response({"success": False, "error": "Team full"}, status=403)
+    
+    Member.objects.create(
+		team=team,
+		user=request.user,
+		is_leader=False,
+	)
+    
+    return Response({"success": True}, status=200)
 
 
 
