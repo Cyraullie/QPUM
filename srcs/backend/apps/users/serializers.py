@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import User
+from .models import User, Team
 from django.db.models import Q
 
 class AuthSerializer(serializers.Serializer):
@@ -29,7 +29,7 @@ class UserSerializer(serializers.ModelSerializer):
             "first_name",
             "last_name",
             "date_joined",
-			"email",
+            "email",
         ]
 
         extra_kwargs = {
@@ -55,4 +55,24 @@ class UserSerializer(serializers.ModelSerializer):
     
         instance.save()
         return instance
+
+class TeamSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Team
+        fields = [
+            "id",
+            "name",
+            "is_valid",
+            "score",
+        ]
+
+        extra_kwargs = {
+            "id": {"read_only": True},
+        }
+    
+    def create(self, validated_data):
+        team = Team(**validated_data)
+        team.save()
+        return team
 
