@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { NavHashLink } from "react-router-hash-link";
 
 export default function Navbar() {
   return (
@@ -30,51 +31,74 @@ export default function Navbar() {
               <NavLink to="/info">Informations</NavLink>
             </li>
             <li>
-              <a>Parent</a>
+              <a>QPUM</a>
               <ul className="p-2">
                 <li>
-                  <a>Submenu 1</a>
+                  <NavHashLink to="/#event">L'événement</NavHashLink>
                 </li>
                 <li>
-                  <a>Submenu 2</a>
+                  <NavHashLink to={"/#asso"} smooth>
+                    L'association
+                  </NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#lastEvents"} smooth>
+                    Editions précédentes
+                  </NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#contact"} smooth>
+                    Contact
+                  </NavHashLink>
                 </li>
               </ul>
             </li>
             <li>
-              <a>Item 3</a>
+              <NavLink to="/info">Informations pratiques</NavLink>
+            </li>
+            <li>
+              <NavLink to="/partners">Partenaires</NavLink>
             </li>
           </ul>
         </div>
-        <a className="btn btn-ghost text-xl">Question pour un majorant</a>
+        <NavLink to="/" className="btn btn-ghost text-xl max-lg:hidden">
+          Question pour un majorant
+        </NavLink>
       </div>
       <div className="navbar-center hidden lg:flex">
         <ul className="menu menu-horizontal px-1">
           <li>
-            <details>
-			<summary>
-			<NavLink to="/">
-			  QPUM
-			  </NavLink>
-			  </summary>
-              <ul className="p-2 bg-base-100 w-40 z-1">
+            <div className="dropdown dropdown-center ">
+              <div tabIndex={0} role="button" className="btn-ghost">
+                QPUM
+              </div>
+              <ul  tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
                 <li>
-                  <NavLink to="/">L'événement</NavLink>
+                  <NavHashLink to="/#event">L'événement</NavHashLink>
                 </li>
                 <li>
-                  <NavLink to={{ pathname: "/", hash: "#asso" }} viewTransition>
+                  <NavHashLink to={"/#asso"} smooth>
                     L'association
-                  </NavLink>
-                  <a href="/#asso">Test</a>{" "}
-                  {/* TODO: Maybe install react-router-hash-link for working ?*/}
+                  </NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#lastEvents"} smooth>
+                    Editions précédentes
+                  </NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#contact"} smooth>
+                    Contact
+                  </NavHashLink>
                 </li>
               </ul>
-            </details>
+            </div>
           </li>
           <li>
             <NavLink to="/info">Informations pratiques</NavLink>
           </li>
           <li>
-            <NavLink to="partners">Partenaires</NavLink>
+            <NavLink to="/partners">Partenaires</NavLink>
           </li>
         </ul>
       </div>
