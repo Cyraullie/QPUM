@@ -1,20 +1,25 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import Navbar from "./components/global/Navbar";
+import Home from "./pages/Home";
+import Info from "./pages/Info";
+import Partners from "./pages/Partners";
+import Login from "./pages/Login";
+import NotFound from "./pages/NotFound";
 import Quiz from "./pages/Quiz";
 
 function App() {
   return (
-	// <BrowserRouter>
-  // <Route path="/" element={<Home />}/>
-  // <Route path="/quiz" element={<Quiz />}/>
-		// <div className="page-content">
-    //   <h1>Questions pour un majorant</h1>
-    <>
-      <div className="flex justify-center border-b border-accent p-2">
-        <img src="../public/logo.jpeg" className="h-20"></img>
-      </div>
-      <Quiz />
-    </>
-    // </div>
-	// </BrowserRouter>
+    <BrowserRouter>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/info" element={<Info />} />
+        <Route path="/Partners" element={<Partners />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/quiz" element={<Quiz />} />
+        <Route path="/*" element={<NotFound />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
