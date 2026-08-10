@@ -30,7 +30,7 @@ export default function ListTeam() {
 	return (
     <div className="h-screen border border-accent rounded-2xl my-10">
       {teams.map((team) => (
-        <div className="flex justify-between p-4">
+        <div className="flex justify-between p-4" key={teams.indexOf(team)}>
           <div>{team.name}</div>
           <div>{team.point}</div>
         </div>
