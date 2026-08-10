@@ -1,41 +1,98 @@
 export default function ListTeam() {
+  const yourTeam = {
+    id: 0,
+    name: "carotte",
+    score: 34,
+    rank: 5
+  }
   const teams = [
     {
+      id: 0,
       name: "carotte",
-      leader: "idk",
-      point: 34
+      score: 34,
+      rank: 5
     },
     {
+      id: 1,
       name: "courgette",
-      leader: "idk1",
-      point: 46
+      score: 46,
+      rank: 3
     },
     {
+      id: 2,
       name: "concombre",
-      leader: "idk2",
-      point:19
+      score:19,
+      rank: 7
     },
     {
+      id: 3,
       name: "courge",
-      leader: "idk3",
-      point: 45
+      score: 45,
+      rank: 4
     },
     {
+      id: 4,
       name: "cucurbitacé",
-      leader: "idk4",
-      point:3
+      score:3,
+      rank: 11
     },
-
+    {
+      id: 5,
+      name: "carotte1",
+      score: 32,
+      rank: 6
+    },
+    {
+      id: 6,
+      name: "courgette1",
+      score: 49,
+      rank: 2
+    },
+    {
+      id: 7,
+      name: "concombre1",
+      score:13,
+      rank: 8
+    },
+    {
+      id: 8,
+      name: "courge1",
+      score: 75,
+      rank: 1
+    },
+    {
+      id: 9,
+      name: "cucurbitacé1",
+      score:5,
+      rank: 10
+    },
+    {
+      id: 10,
+      name: "cucurbitacé2",
+      score:6,
+      rank: 9
+    },
   ]
+  const sortedTeams = teams.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
+
 	return (
-    <div className="h-screen border border-accent rounded-2xl my-10">
-      {teams.map((team) => (
-        <div className="flex justify-between p-4" key={teams.indexOf(team)}>
-          <div>{team.name}</div>
-          <div>{team.point}</div>
-        </div>
-      ))
-      }
+    <div className="flex flex-col h-full my-10">
+      <div className="flex-1 border border-accent rounded-2xl mb-10 bg-base-100">
+        {sortedTeams.map((team, index) => {
+          return (
+          <div className="flex p-4" key={index}>
+            <div className="flex w-full justify-start">{team.rank}</div>
+            <div className="flex w-full justify-center">{team.name}</div>
+            <div className="flex w-full justify-end">{team.score}</div>
+          </div>
+        );})
+        }
+      </div>
+      <div className="flex border border-accent rounded-2xl p-4 justify-between bg-primary">
+        <div className="flex w-full justify-start">{yourTeam.rank}</div>
+        <div className="flex w-full justify-center">{yourTeam.name}</div>
+        <div className="flex w-full justify-end">{yourTeam.score}</div>
+      </div>
     </div>
   );
 }

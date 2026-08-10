@@ -1,5 +1,6 @@
 export type teamT = {
+  id:number,
 	name: string,
-  leader: string,
-  point: number
+  score: number,
+  rank: number
 }
