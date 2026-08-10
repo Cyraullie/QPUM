@@ -2,7 +2,7 @@ export default function Home() {
   return (
     <div className="page-content">
       <h1>Questions pour un majorant</h1>
-      <div id="event">
+      <div id="event" className="mb-20">
         <h2>L'événement</h2>
         <p>
           {" "}
@@ -55,7 +55,7 @@ export default function Home() {
           hac habitasse platea dictumst.{" "}
         </p>
       </div>
-      <div id="asso" className="asso">
+      <div id="asso" className="asso my-20">
         <h2>L'association</h2>
         <p>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. In ac
@@ -85,7 +85,7 @@ export default function Home() {
           Nam at dapibus nisi, ac tristique ligula. Cras ornare dignissim lorem
         </p>
       </div>
-      <div id="lastEvents">
+      <div id="lastEvents" className="my-20">
         <h2>Editions précédentes</h2>
         <p>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. In ac
@@ -115,7 +115,7 @@ export default function Home() {
           Nam at dapibus nisi, ac tristique ligula. Cras ornare dignissim lorem
         </p>
       </div>
-      <div id="contact">
+      <div id="contact" className="my-20">
         <h2>Contact</h2>
         <p>
           Lorem ipsum dolor sit amet, consectetur adipiscing elit. In ac
