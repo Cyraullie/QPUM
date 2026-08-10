@@ -12,7 +12,6 @@ function App() {
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
-		<Route path="/#asso" element={<div>test</div>} />
         <Route path="/info" element={<Info />} />
         <Route path="/Partners" element={<Partners />} />
         <Route path="/login" element={<Login />} />
