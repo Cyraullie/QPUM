@@ -21,7 +21,7 @@ export default function ListTeam() {
     {
       id: 2,
       name: "concombre",
-      score:19,
+      score: 19,
       rank: 7
     },
     {
@@ -33,7 +33,7 @@ export default function ListTeam() {
     {
       id: 4,
       name: "cucurbitacé",
-      score:3,
+      score: 3,
       rank: 11
     },
     {
@@ -51,7 +51,7 @@ export default function ListTeam() {
     {
       id: 7,
       name: "concombre1",
-      score:13,
+      score: 13,
       rank: 8
     },
     {
@@ -63,29 +63,30 @@ export default function ListTeam() {
     {
       id: 9,
       name: "cucurbitacé1",
-      score:5,
+      score: 5,
       rank: 10
     },
     {
       id: 10,
       name: "cucurbitacé2",
-      score:6,
+      score: 6,
       rank: 9
     },
   ]
   const sortedTeams = teams.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
 
-	return (
-    <div className="flex flex-col h-full my-10">
-      <div className="flex-1 border border-accent rounded-2xl mb-10 bg-base-100">
+  return (
+    <div className="flex flex-col h-full">
+      <div className="max-flex-1 border border-accent rounded-2xl mb-4 bg-base-100">
         {sortedTeams.map((team, index) => {
           return (
-          <div className="flex p-4" key={index}>
-            <div className="flex w-full justify-start">{team.rank}</div>
-            <div className="flex w-full justify-center">{team.name}</div>
-            <div className="flex w-full justify-end">{team.score}</div>
-          </div>
-        );})
+            <div className="flex p-4" key={index}>
+              <div className="flex w-full justify-start">{team.rank}</div>
+              <div className="flex w-full justify-center">{team.name}</div>
+              <div className="flex w-full justify-end">{team.score}</div>
+            </div>
+          );
+        })
         }
       </div>
       <div className="flex border border-accent rounded-2xl p-4 justify-between bg-primary">
