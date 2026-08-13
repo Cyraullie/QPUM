@@ -5,6 +5,7 @@ import Info from "./pages/Info";
 import Partners from "./pages/Partners";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import Footer from "./components/global/Footer";
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/*" element={<NotFound />} />
       </Routes>
+			<Footer />
     </BrowserRouter>
   );
 }
