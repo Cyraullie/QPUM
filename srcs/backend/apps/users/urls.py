@@ -7,6 +7,6 @@ urlpatterns = [
     path("register/", register),
     
     path("create_team/", create_team),
-    path("join_team/<str:name>/", join_team),
+    path("join_team/<int:id>/", join_team),
    
 ]

@@ -31,15 +31,19 @@ def create_team(request):
         
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
-def join_team(request, name): #TODO name or id ?
+def join_team(request, id):
     if Member.objects.filter(user=request.user).exists():
         return Response({"success": False, "error": "Already in a team"}, status=403)
         
-    team = Team.objects.filter(name=name).first()
+    team = Team.objects.filter(id=id).first()
     if not team:
         return Response({"success": False, "error": "Not found"}, status=404)
     
     members= Member.objects.filter(team=team)
+    
+    if members.count() >= 4:
+        return Response({"success": False, "error": "Team full"}, status=403)
+        
     
     for member in members:
         if request.user.id == member.user_id:
