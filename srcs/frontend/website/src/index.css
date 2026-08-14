@@ -45,7 +45,7 @@
 @layer base {
   body {
     font-family: "JetBrains Mono";
-    @apply text-justify zoom-115 bg-base-200;
+    @apply text-justify bg-base-200 ;
   }
   h1 {
     @apply text-4xl text-center my-6;
@@ -64,6 +64,6 @@
   }
 
   .page-content {
-    @apply mx-26;
+    @apply mx-26 ;
   }
 }
