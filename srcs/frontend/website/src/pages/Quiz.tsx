@@ -1,18 +1,42 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import ListTeam from "../components/Quiz/ListTeam";
 import Timer from "../components/Quiz/Timer";
-import { FaFlag, FaHeart, FaHeartBroken } from "react-icons/fa";
-import { MdWrongLocation } from "react-icons/md";
-import type { IconType } from "react-icons";
+import { FaCheck, FaHandPaper, FaHeart, FaHeartBroken } from "react-icons/fa";
+import type { questionT } from "../utils/type/questionType";
+import { FaXmark } from "react-icons/fa6";
 
 export default function Quiz() {
-  const questions: string[] = [
-    "Je sais pas ?",
-    "Comment tu t'appelles ?",
-    "Quel est ton âge ?",
-    "De quelle couleur était le cheval blanc d'Henri IV ?",
-    "Poupidoup",
-    "blblblb"
+  const questions: questionT[] = [
+    {
+      id: 0,
+      question: "Je sais pas ?",
+      answer: "Moi non plus"
+    },
+    {
+      id: 1,
+      question: "Comment tu t'appelles ?",
+      answer: "Eude"
+    },
+    {
+      id: 2,
+      question: "Quel est ton âge ?",
+      answer: "360 ans"
+    },
+    {
+      id: 3,
+      question: "De quelle couleur était le cheval blanc d'Henri IV ?",
+      answer: "rouge"
+    },
+    {
+      id: 4,
+      question: "Poupidoup",
+      answer: "palapap"
+    },
+    {
+      id: 5,
+      question: "blblblb",
+      answer: "bilibili"
+    }
   ];
   const [counterQuestions, setCounterQuestions] = useState<number>(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -23,25 +47,47 @@ export default function Quiz() {
   const answerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setAnswer(e.target.value);
   };
+  const [rightAnswer, setRightAnswer] = useState<string>("");
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Enter")
+    if (event.key === "Enter") {
+      if (wrongAnswers.length === 5 || rightAnswer.trim().length !== 0) {
+        setAnswer("");
+        return;
+      }
       buttonRef.current?.click();
+
+    }
   };
 
   function handleAnswer() {
-    if (answer.trim().length !== 0 && wrongAnswers.length < 5) {
-      setWrongAnswers((oldAnswers) => [...oldAnswers, answer]);
-      setHearts(hearts.map((heart, index) => {
-        if (index <= counterWrongAnswers)
-          return (false);
-        else
-          return (heart);
-      }));
-      setCounterWrongAnswers(counterWrongAnswers + 1);
-      setAnswer("");
+    if (answer.trim().length !== 0) {
+      if (answer === questions[counterQuestions].answer) { // TODO: la vraie fonction qui enverra au back plutôt que de faire la vérif au front
+        setRightAnswer(answer);
+        setAnswer("");
+      }
+      else {
+        if (wrongAnswers.length < 5) {
+          setWrongAnswers((oldAnswers) => [...oldAnswers, answer]);
+          setHearts(hearts.map((heart, index) => {
+            if (index <= counterWrongAnswers)
+              return (false);
+            else
+              return (heart);
+          }));
+          setCounterWrongAnswers(counterWrongAnswers + 1);
+          setAnswer("");
+        }
+      }
     }
   }
+
+  function handleReclamation() {
+    //TODO: this function
+    console.log("réclamation!");
+  }
+
+  //TODO: do the timer and when time is done and after answer is shown, incremente the setCounterQuestions
 
   return (
     < div className="page-content grid grid-cols-3 gap-10 py-4" >
@@ -49,16 +95,22 @@ export default function Quiz() {
       <div className="col-span-2 flex flex-col">
         <div className="flex justify-end p-4">Question {counterQuestions + 1}/{questions.length} </div>
         <div className="flex border border-accent rounded-2xl w-full p-6 justify-center">
-          {questions[counterQuestions]}
+          {questions[counterQuestions].question}
         </div>
         <div className="w-full flex justify-end">
-          <button className="btn bg-base-300"><FaFlag /></button>
+          <div className="dropdown dropdown-center">
+            <div tabIndex={0} role="button" className="btn m-1 bg-base-300"><FaHandPaper /></div>
+            <ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
+              <li className="whitespace-nowrap" onClick={handleReclamation}><a>La question semble fausse.</a></li>
+              <li className="whitespace-nowrap" onClick={handleReclamation}><a>Ma réponse semble correcte.</a></li>
+            </ul>
+          </div>
         </div>
         <div className="flex-1"></div>
-        <div className="flex w-full justify-end py-2 gap-6 items-center">
+        <div className="flex w-full justify-end py-2 gap-6 items-end">
           <div className="flex flex-col gap-1 border border-accent rounded-2xl p-2">
             <div className="flex items-center gap-1">
-              Remaining life :
+              Essais restants :
               {hearts.map((heart) => {
                 return (
                   (heart ? <FaHeart className="text-secondary" />
@@ -67,14 +119,24 @@ export default function Quiz() {
                 );
               })}
             </div>
-            You tried :
-            {wrongAnswers.map((wrongAnswer) => {
-              return (
-                <div className="flex justify-center">
-                  {wrongAnswer}
-                </div>
-              );
-            })}
+            {wrongAnswers.length > 0 ?
+              <>
+                <a><FaXmark className="inline text-error" scale={1.5} /> Tes essais :</a>
+                {wrongAnswers.map((wrongAnswer) => {
+                  return (
+                    <div className="flex justify-center" key={wrongAnswers.indexOf(wrongAnswer)}>
+                      {wrongAnswer}
+                    </div>
+                  );
+                })}
+              </>
+              : null
+            }
+            {rightAnswer.trim().length !== 0 ?
+              <>
+                <a><FaCheck className="inline text-success" /> Ta bonne réponse : </a>
+                <div className="flex justify-center">{rightAnswer}</div>
+              </> : null}
           </div>
           <Timer />
         </div>
@@ -88,7 +150,7 @@ export default function Quiz() {
               onKeyDown={handleKeyDown}
               required />
           </label>
-          <button ref={buttonRef} className={"btn join-item" + (wrongAnswers.length === 5 ? " btn-disabled" : "")} onClick={handleAnswer}>Entrer</button>
+          <button ref={buttonRef} className={"btn join-item" + (wrongAnswers.length === 5 || rightAnswer.trim().length !== 0 ? " btn-disabled" : "")} onClick={handleAnswer}>Entrer</button>
         </div>
       </div>
     </div >
