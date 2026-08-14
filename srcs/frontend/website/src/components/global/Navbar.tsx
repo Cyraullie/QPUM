@@ -1,0 +1,112 @@
+import { NavLink } from "react-router-dom";
+import { NavHashLink } from "react-router-hash-link";
+
+export default function Navbar() {
+  return (
+    <div className="navbar bg-base-100 shadow-sm">
+      <div className="navbar-start">
+        <div className="dropdown">
+          <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              {" "}
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                d="M4 6h16M4 12h8m-8 6h16"
+              />{" "}
+            </svg>
+          </div>
+          <ul
+            tabIndex={-1}
+            className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
+          >
+            <li>
+              <NavLink to="/info">Informations</NavLink>
+            </li>
+            <li>
+              <a>QPUM</a>
+              <ul className="p-2">
+                <li>
+                  <NavHashLink to="/#event">L'événement</NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#asso"} smooth>
+                    L'association
+                  </NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#lastEvents"} smooth>
+                    Editions précédentes
+                  </NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#contact"} smooth>
+                    Contact
+                  </NavHashLink>
+                </li>
+              </ul>
+            </li>
+            <li>
+              <NavLink to="/info">Informations pratiques</NavLink>
+            </li>
+            <li>
+              <NavLink to="/partners">Partenaires</NavLink>
+            </li>
+          </ul>
+        </div>
+        <NavLink to="/" className="btn btn-ghost text-xl max-lg:hidden">
+          Question pour un majorant
+        </NavLink>
+      </div>
+      <div className="navbar-center hidden lg:flex">
+        <ul className="menu menu-horizontal px-1">
+          <li>
+            <div className="dropdown dropdown-center ">
+              <div tabIndex={0} role="button" className="btn-ghost">
+                QPUM
+              </div>
+              <ul  tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
+                <li>
+                  <NavHashLink to="/#event">L'événement</NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#asso"} smooth>
+                    L'association
+                  </NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#lastEvents"} smooth>
+                    Editions précédentes
+                  </NavHashLink>
+                </li>
+                <li>
+                  <NavHashLink to={"/#contact"} smooth>
+                    Contact
+                  </NavHashLink>
+                </li>
+              </ul>
+            </div>
+          </li>
+          <li>
+            <NavLink to="/info">Informations pratiques</NavLink>
+          </li>
+          <li>
+            <NavLink to="/partners">Partenaires</NavLink>
+          </li>
+        </ul>
+      </div>
+      <div className="navbar-end">
+        <NavLink to="/login" className="btn">
+          Connexion/Inscription
+        </NavLink>
+      </div>
+    </div>
+  );
+}
