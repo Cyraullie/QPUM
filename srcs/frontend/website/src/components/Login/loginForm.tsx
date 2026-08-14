@@ -58,7 +58,7 @@ export default function LoginForm({
         </button>
       </form>
       <p className="link text-center my-2" onClick={() => setLogin(false)}>
-        Pas encore de compte? Créer toi en un!
+        Pas encore de compte? Crée toi en un!
       </p>
     </fieldset>
   );
