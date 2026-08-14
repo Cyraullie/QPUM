@@ -61,4 +61,16 @@ def join_team(request, id):
     return Response({"success": True}, status=200)
 
 
-
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def list_open_team(request):
+    teams = Team.objects.all()
+    
+    team_list = []
+    
+    for team in teams:
+        nb_member = Member.objects.filter(team=team).count()
+        if nb_member < 4:
+            team_list.append(team)
+    
+    return Response(TeamSerializer(team_list, many=True).data, status=200)
