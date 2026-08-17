@@ -1,0 +1,21 @@
+import GameRules from "./GameRules";
+import ListTeam from "./ListTeam";
+
+export default function QuizInformations() {
+
+  function handleReady() {
+    //TODO: for the back -> make this function to update ready status of the team
+  }
+
+  return (
+    <div className="page-content grid grid-cols-3 gap-10 py-4" >
+      <ListTeam isInfo={true} />
+      <div className="col-span-2 flex flex-col">
+        <GameRules />
+        <div className="flex justify-center items-center flex-1">
+          <button className="btn bg-success text-success-content" onClick={handleReady}>Nous sommes prêts !</button>
+        </div>
+      </div>
+    </div>
+  );
+}
