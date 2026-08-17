@@ -83,3 +83,37 @@ def list_all_teams(request):
     teams = Team.objects.all()
     return Response(TeamSerializer(teams, many=True).data, status=200)
 
+#TODO disqualified teams
+#TODO change name
+#TODO change members
+#TODO change leader
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def update_team(request, id):
+	team = Team.objects.filter(id=id).first()
+	if not team:
+		return Response({"success": False, "error": "Not found"}, status=404)
+	
+	if not request.user.is_superuser:
+		member = Member.objects.filter(user=request.user).first()
+		if not member:
+			return Response({"success": False, "error": "Not in a team"}, status=403)
+		
+		if not member.is_leader:
+			return Response({"success": False, "error": "Not team's leader"}, status=403)
+	    
+		if request.data.get("is_valid") or request.data.get("score"):
+			return Response({"success": False, "error": "Not premission to modify that"}, status=403)
+		print(request.data)
+ 
+	serializer = TeamSerializer(team, data=request.data, partial=True)
+	if not serializer.is_valid():
+		errors = {}
+	
+		for field, messages in serializer.errors.items():
+			errors[field] = messages[0]
+	
+		return Response(errors, status=400)
+	
+	serializer.save()
+	return Response(TeamSerializer(team).data, status=200)

@@ -1,6 +1,6 @@
 from django.urls import path
 from .views.auth_views import register, login
-from .views.team_views import create_team, join_team, list_open_team
+from .views.team_views import create_team, join_team, list_open_team, update_team, list_all_teams
 
 urlpatterns = [
     path("login/", login),
@@ -8,6 +8,8 @@ urlpatterns = [
     
     path("create_team/", create_team),
     path("join_team/<int:id>/", join_team),
-    path("list_teams/", list_open_team),
+    path("list_open_teams/", list_open_team),
+    path("list_teams/", list_all_teams),
+    path("update_team/<int:id>/", update_team),
    
 ]
