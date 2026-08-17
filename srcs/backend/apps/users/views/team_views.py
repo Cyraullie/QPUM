@@ -11,77 +11,77 @@ from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 @api_view(["POST"])
 @permission_classes([IsAuthenticated, IsUserLambda])
 def create_team(request):
-    serializer = TeamSerializer(data=request.data)
-    if not serializer.is_valid():
+	serializer = TeamSerializer(data=request.data)
+	if not serializer.is_valid():
 
-        errors = {}
-    
-        for field, messages in serializer.errors.items():
-            errors[field] = messages[0]
-    
-        return Response(errors, status=400)
-    if serializer.is_valid():
-        team = serializer.save()
-        
-        Member.objects.create(
-            team=team,
-            user=request.user,
-            is_leader=True,
-        )
-    
-    return Response(TeamSerializer(team).data)
-        
+		errors = {}
+	
+		for field, messages in serializer.errors.items():
+			errors[field] = messages[0]
+	
+		return Response(errors, status=400)
+	if serializer.is_valid():
+		team = serializer.save()
+		
+		Member.objects.create(
+			team=team,
+			user=request.user,
+			is_leader=True,
+		)
+	
+	return Response(TeamSerializer(team).data)
+		
 @api_view(["GET"])
 @permission_classes([IsAuthenticated, IsUserLambda])
 def join_team(request, id):
-    if Member.objects.filter(user=request.user).exists():
-        return Response({"success": False, "error": "Already in a team"}, status=403)
-        
-    team = Team.objects.filter(id=id).first()
-    if not team:
-        return Response({"success": False, "error": "Not found"}, status=404)
-    
-    members= Member.objects.filter(team=team)
-    
-    if members.count() >= 4:
-        return Response({"success": False, "error": "Team full"}, status=403)
-        
-    
-    for member in members:
-        if request.user.id == member.user_id:
-            return Response({"success": False, "error": "Already in this team"}, status=403)
-        
-    if len(members) >= 4:
-        return Response({"success": False, "error": "Team full"}, status=403)
-    
-    Member.objects.create(
-        team=team,
-        user=request.user,
-        is_leader=False,
-    )
-    
-    return Response({"success": True}, status=200)
+	if Member.objects.filter(user=request.user).exists():
+		return Response({"success": False, "error": "Already in a team"}, status=403)
+		
+	team = Team.objects.filter(id=id).first()
+	if not team:
+		return Response({"success": False, "error": "Not found"}, status=404)
+	
+	members= Member.objects.filter(team=team)
+	
+	if members.count() >= 4:
+		return Response({"success": False, "error": "Team full"}, status=403)
+		
+	
+	for member in members:
+		if request.user.id == member.user_id:
+			return Response({"success": False, "error": "Already in this team"}, status=403)
+		
+	if len(members) >= 4:
+		return Response({"success": False, "error": "Team full"}, status=403)
+	
+	Member.objects.create(
+		team=team,
+		user=request.user,
+		is_leader=False,
+	)
+	
+	return Response({"success": True}, status=200)
 
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated, IsUserLambda])
 def list_open_team(request):
-    teams = Team.objects.all()
-    
-    team_list = []
-    
-    for team in teams:
-        nb_member = Member.objects.filter(team=team).count()
-        if nb_member < 4:
-            team_list.append(team)
-    
-    return Response(TeamSerializer(team_list, many=True).data, status=200)
+	teams = Team.objects.all()
+	
+	team_list = []
+	
+	for team in teams:
+		nb_member = Member.objects.filter(team=team).count()
+		if nb_member < 4:
+			team_list.append(team)
+	
+	return Response(TeamSerializer(team_list, many=True).data, status=200)
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated, IsSuperUser])
 def list_all_teams(request):
-    teams = Team.objects.all()
-    return Response(TeamSerializer(teams, many=True).data, status=200)
+	teams = Team.objects.all()
+	return Response(TeamSerializer(teams, many=True).data, status=200)
 
 #TODO disqualified teams
 #TODO change name
@@ -117,3 +117,28 @@ def update_team(request, id):
 	
 	serializer.save()
 	return Response(TeamSerializer(team).data, status=200)
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated, IsUserLambda])
+def leave_team(request):
+	member = Member.objects.filter(user=request.user).first()
+	if not member:
+		return Response({"success": False, "error": "Not in a team"}, status=403)
+	team = member.team
+
+	if member.is_leader:
+		members = Member.objects.filter(team=team)
+		
+		for m in members:
+			if m != member:
+				m.is_leader = True
+				m.save()
+				break
+	
+	member.delete()
+	
+	members = Member.objects.filter(team=team)
+	if members.count() == 0:
+		team.delete()
+
+	return Response({"success": True}, status=200)
