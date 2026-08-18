@@ -84,8 +84,6 @@ def list_all_teams(request):
 	return Response(TeamSerializer(teams, many=True).data, status=200)
 
 #TODO disqualified teams
-#TODO change name
-#TODO change members
 #TODO change leader
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])
@@ -104,7 +102,6 @@ def update_team(request, id):
 	    
 		if request.data.get("is_valid") or request.data.get("score"):
 			return Response({"success": False, "error": "Not premission to modify that"}, status=403)
-		print(request.data)
  
 	serializer = TeamSerializer(team, data=request.data, partial=True)
 	if not serializer.is_valid():
