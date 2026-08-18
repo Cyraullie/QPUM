@@ -1,16 +1,41 @@
-from apps.users.models import Member, Team
+from rest_framework.views import APIView
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from apps.users.serializers import TeamSerializer
 from rest_framework.permissions import IsAuthenticated
-from django.db.models import Q
 
+from apps.users.models import Member, Team
+from apps.users.serializers import TeamSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 
 
-@api_view(["POST"])
+class TeamListCreateView(APIView):
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [
+                IsAuthenticated(),
+                IsUserLambda(),
+            ]
+
+        if self.request.method == "GET":
+            return [
+                IsAuthenticated(),
+                IsSuperUser(),
+            ]
+
+        return super().get_permissions()
+
+    def get(self, request):
+        return list_all_teams(request)
+
+    def post(self, request):
+        return create_team(request)
+
+
 @permission_classes([IsAuthenticated, IsUserLambda])
 def create_team(request):
+	if Member.objects.filter(user=request.user).exists():
+		return Response({"success": False, "error": "Already in a team"}, status=403)
 	serializer = TeamSerializer(data=request.data)
 	if not serializer.is_valid():
 
@@ -65,7 +90,7 @@ def join_team(request, id):
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated, IsUserLambda])
-def list_open_team(request):
+def list_open_teams(request):
 	teams = Team.objects.all()
 	
 	team_list = []
@@ -77,7 +102,6 @@ def list_open_team(request):
 	
 	return Response(TeamSerializer(team_list, many=True).data, status=200)
 
-@api_view(["GET"])
 @permission_classes([IsAuthenticated, IsSuperUser])
 def list_all_teams(request):
 	teams = Team.objects.all()
