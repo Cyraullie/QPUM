@@ -142,3 +142,28 @@ def leave_team(request):
 		team.delete()
 
 	return Response({"success": True}, status=200)
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated, IsSuperUser])
+def kick_player(request, member_id):
+	member = Member.objects.filter(id=member_id).first()
+	if not member:
+		return Response({"success": False, "error": "Not in a team"}, status=403)
+	team = member.team
+
+	if member.is_leader:
+		members = Member.objects.filter(team=team)
+		
+		for m in members:
+			if m != member:
+				m.is_leader = True
+				m.save()
+				break
+	
+	member.delete()
+	
+	members = Member.objects.filter(team=team)
+	if members.count() == 0:
+		team.delete()
+
+	return Response({"success": True}, status=200)
