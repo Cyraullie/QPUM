@@ -31,7 +31,7 @@ def create_team(request):
 	
 	return Response(TeamSerializer(team).data)
 		
-@api_view(["GET"])
+@api_view(["POST"])
 @permission_classes([IsAuthenticated, IsUserLambda])
 def join_team(request, id):
 	if Member.objects.filter(user=request.user).exists():
