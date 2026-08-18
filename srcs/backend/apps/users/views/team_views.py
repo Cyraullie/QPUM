@@ -84,8 +84,6 @@ def list_all_teams(request):
 	return Response(TeamSerializer(teams, many=True).data, status=200)
 
 #TODO disqualified teams
-#TODO change name
-#TODO change members
 #TODO change leader
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])

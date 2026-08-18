@@ -13,5 +13,5 @@ urlpatterns = [
     path("update_team/<int:id>/", update_team),
     path("leave_team/", leave_team),
     path("kick_player/<int:member_id>/", kick_player),
-   #TODO kick member
+
 ]
