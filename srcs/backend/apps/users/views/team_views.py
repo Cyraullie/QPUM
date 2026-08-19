@@ -32,7 +32,7 @@ class TeamListCreateView(APIView):
         return create_team(request)
 
 
-@permission_classes([IsAuthenticated, IsUserLambda])
+@permission_classes([IsUserLambda])
 def create_team(request):
 	if Member.objects.filter(user=request.user).exists():
 		return Response({"success": False, "error": "Already in a team"}, status=403)
@@ -57,7 +57,7 @@ def create_team(request):
 	return Response(TeamSerializer(team).data)
 		
 @api_view(["POST"])
-@permission_classes([IsAuthenticated, IsUserLambda])
+@permission_classes([IsUserLambda])
 def join_team(request, id):
 	if Member.objects.filter(user=request.user).exists():
 		return Response({"success": False, "error": "Already in a team"}, status=403)
@@ -89,7 +89,7 @@ def join_team(request, id):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated, IsUserLambda])
+@permission_classes([IsUserLambda])
 def list_open_teams(request):
 	teams = Team.objects.all()
 	
@@ -102,7 +102,7 @@ def list_open_teams(request):
 	
 	return Response(TeamSerializer(team_list, many=True).data, status=200)
 
-@permission_classes([IsAuthenticated, IsSuperUser])
+@permission_classes([IsSuperUser])
 def list_all_teams(request):
 	teams = Team.objects.all()
 	return Response(TeamSerializer(teams, many=True).data, status=200)
@@ -140,7 +140,7 @@ def update_team(request, id):
 	return Response(TeamSerializer(team).data, status=200)
 
 @api_view(["POST"])
-@permission_classes([IsAuthenticated, IsUserLambda])
+@permission_classes([IsUserLambda])
 def leave_team(request):
 	member = Member.objects.filter(user=request.user).first()
 	if not member:
@@ -165,11 +165,24 @@ def leave_team(request):
 	return Response({"success": True}, status=200)
 
 @api_view(["POST"])
-@permission_classes([IsAuthenticated, IsSuperUser])
+@permission_classes([IsAuthenticated])
 def kick_player(request, member_id):
 	member = Member.objects.filter(id=member_id).first()
 	if not member:
 		return Response({"success": False, "error": "Not in a team"}, status=403)
+	
+	if not request.user.is_superuser:
+		m = Member.objects.filter(user_id=request.user.id).first()
+		if not m:
+			return Response({"success": False, "error": "Not in a team"}, status=403)
+	
+		if not m.is_leader:
+			return Response({"success": False, "error": "Not team's leader"}, status=403)
+		if m.team_id != member.team_id:
+			return Response({"success": False, "error": "Not in the same team"}, status=403)
+		if member.is_leader:
+			return Response({"success": False, "error": "You can't kick yourself"}, status=403)
+
 	team = member.team
 
 	if member.is_leader:
