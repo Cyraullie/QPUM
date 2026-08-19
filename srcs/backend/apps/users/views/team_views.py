@@ -7,6 +7,7 @@ from apps.users.models import Member, Team
 from apps.users.serializers import TeamSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 
+#TODO block modification of the team if it's in a game
 
 class TeamListCreateView(APIView):
 
@@ -108,7 +109,6 @@ def list_all_teams(request):
 	return Response(TeamSerializer(teams, many=True).data, status=200)
 
 #TODO disqualified teams
-#TODO change leader
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])
 def update_team(request, id):
@@ -200,4 +200,17 @@ def kick_player(request, member_id):
 	if members.count() == 0:
 		team.delete()
 
+	return Response({"success": True}, status=200)
+
+
+@api_view(["POST"])
+@permission_classes([IsSuperUser])
+def change_leader(request, member_id):
+	member = Member.objects.filter(id=member_id).first()
+	if not member:
+		return Response({"success": False, "error": "Not in a team"}, status=403)
+	
+	Member.objects.filter(team=member.team, is_leader=True).update(is_leader=False)
+	member.is_leader = True
+	member.save()
 	return Response({"success": True}, status=200)
