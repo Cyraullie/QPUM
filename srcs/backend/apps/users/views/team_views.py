@@ -3,6 +3,8 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
+from django.db.models import Count
+ 
 from apps.users.models import Member, Team
 from apps.users.serializers import TeamSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
@@ -56,7 +58,8 @@ def create_team(request):
 		)
 	
 	return Response(TeamSerializer(team).data)
-		
+
+#TODO add a pending list to let leader approve members
 @api_view(["POST"])
 @permission_classes([IsUserLambda])
 def join_team(request, id):
@@ -92,16 +95,14 @@ def join_team(request, id):
 @api_view(["GET"])
 @permission_classes([IsUserLambda])
 def list_open_teams(request):
-	teams = Team.objects.all()
+
+	teams = Team.objects.annotate(
+	    member_count=Count("memberships")
+	).filter(
+	    member_count__lt=4
+	)
 	
-	team_list = []
-	
-	for team in teams:
-		nb_member = Member.objects.filter(team=team).count()
-		if nb_member < 4:
-			team_list.append(team)
-	
-	return Response(TeamSerializer(team_list, many=True).data, status=200)
+	return Response(TeamSerializer(teams, many=True).data, status=200)
 
 @permission_classes([IsSuperUser])
 def list_all_teams(request):
