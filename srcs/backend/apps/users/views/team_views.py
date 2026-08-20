@@ -48,14 +48,13 @@ def create_team(request):
 			errors[field] = messages[0]
 	
 		return Response(errors, status=400)
-	if serializer.is_valid():
-		team = serializer.save()
-		
-		Member.objects.create(
-			team=team,
-			user=request.user,
-			is_leader=True,
-		)
+	team = serializer.save()
+	
+	Member.objects.create(
+		team=team,
+		user=request.user,
+		is_leader=True,
+	)
 	
 	return Response(TeamSerializer(team).data)
 
@@ -71,10 +70,6 @@ def join_team(request, id):
 		return Response({"success": False, "error": "Not found"}, status=404)
 	
 	members= Member.objects.filter(team=team)
-	
-	if members.count() >= 4:
-		return Response({"success": False, "error": "Team full"}, status=403)
-		
 	
 	for member in members:
 		if request.user.id == member.user_id:
