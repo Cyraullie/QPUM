@@ -1,6 +1,6 @@
 from django.urls import path
 from .views.auth_views import register, login
-from .views.team_views import TeamListCreateView, change_leader, join_team, list_open_teams, update_team, leave_team, kick_player
+from .views.team_views import TeamListCreateView, list_pending_member, accept_member, deny_member, change_leader, join_team, list_open_teams, update_team, leave_team, kick_player
 
 urlpatterns = [
     path("login/", login),
@@ -13,4 +13,7 @@ urlpatterns = [
     path("teams/leave/", leave_team),
     path("teams/members/<int:member_id>/kick/", kick_player),
     path("teams/members/<int:member_id>/change_leader/", change_leader),
+    path("teams/members/<int:member_id>/accept/", accept_member),
+    path("teams/members/<int:member_id>/deny/", deny_member),
+    path("teams/members/", list_pending_member),
 ]

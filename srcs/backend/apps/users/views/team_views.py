@@ -6,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.db.models import Count
  
 from apps.users.models import Member, Team
-from apps.users.serializers import TeamSerializer
+from apps.users.serializers import TeamSerializer, MemberSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 
 #TODO block modification of the team if it's in a game
@@ -54,6 +54,7 @@ def create_team(request):
 		team=team,
 		user=request.user,
 		is_leader=True,
+		is_accepted=True
 	)
 	
 	return Response(TeamSerializer(team).data)
@@ -62,7 +63,7 @@ def create_team(request):
 @api_view(["POST"])
 @permission_classes([IsUserLambda])
 def join_team(request, id):
-	if Member.objects.filter(user=request.user).exists():
+	if Member.objects.filter(user=request.user, is_accepted=True).exists():
 		return Response({"success": False, "error": "Already in a team"}, status=403)
 		
 	team = Team.objects.filter(id=id).first()
@@ -86,7 +87,48 @@ def join_team(request, id):
 	
 	return Response({"success": True}, status=200)
 
+@api_view(["POST"])
+@permission_classes([IsUserLambda])
+def accept_member(request, member_id):
+	member = Member.objects.filter(user=request.user).first()
+	if not member.is_leader:
+		return Response({"success": False, "error": "Not leader of this team"}, status=403)
+	if not Member.objects.filter(id=member_id, is_accepted=False).exists():
+		return Response({"success": False, "error": "Not a pending member"}, status=403)
+	m = Member.objects.filter(id=member_id).first()
+	if Member.objects.filter(user_id=m.user_id, is_accepted=True).exists():
+		return Response({"success": False, "error": "Already in a team"}, status=403)
 
+	m.is_accepted = True
+	m.save()
+
+	Member.objects.filter(user_id=m.user_id, is_accepted=False).delete()
+	return Response({"success": True}, status=200)
+
+@api_view(["POST"])
+@permission_classes([IsUserLambda])
+def deny_member(request, member_id):
+	member = Member.objects.filter(user=request.user).first()
+	if not member.is_leader:
+		return Response({"success": False, "error": "Not leader of this team"}, status=403)
+	if not Member.objects.filter(id=member_id, is_accepted=False).exists():
+		return Response({"success": False, "error": "Not a pending member"}, status=403)
+	Member.objects.filter(id=member_id).delete()
+
+	return Response({"success": True}, status=200)
+
+@api_view(["GET"])
+@permission_classes([IsUserLambda])
+def list_pending_member(request):
+	member = Member.objects.filter(user=request.user).first()
+	if not member.is_leader:
+		return Response({"success": False, "error": "Not leader of this team"}, status=403)
+
+	members = Member.objects.filter(team=member.team, is_accepted=False)
+	return Response(MemberSerializer(members, many=True).data, status=200)
+ 
+ 
+ 
 @api_view(["GET"])
 @permission_classes([IsUserLambda])
 def list_open_teams(request):
