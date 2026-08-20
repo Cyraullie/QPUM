@@ -1,9 +1,10 @@
+import { MdKeyboardArrowDown } from "react-icons/md";
 import { NavLink } from "react-router-dom";
 import { NavHashLink } from "react-router-hash-link";
 
 export default function Navbar() {
   return (
-    <div className="navbar bg-base-100 shadow-sm">
+    <div className="navbar bg-base-100 shadow-sm ">
       <div className="navbar-start">
         <div className="dropdown">
           <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
@@ -70,7 +71,7 @@ export default function Navbar() {
           <li>
             <div className="dropdown dropdown-center ">
               <div tabIndex={0} role="button" className="btn-ghost">
-                QPUM
+                QPUM <MdKeyboardArrowDown className="inline" />
               </div>
               <ul  tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
                 <li>
