@@ -10,6 +10,7 @@ from apps.users.serializers import TeamSerializer, MemberSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 
 #TODO block modification of the team if it's in a game
+#TODO disqualified teams
 
 class TeamListCreateView(APIView):
 
@@ -59,7 +60,6 @@ def create_team(request):
 	
 	return Response(TeamSerializer(team).data)
 
-#TODO add a pending list to let leader approve members
 @api_view(["POST"])
 @permission_classes([IsUserLambda])
 def join_team(request, id):
@@ -146,7 +146,7 @@ def list_all_teams(request):
 	teams = Team.objects.all()
 	return Response(TeamSerializer(teams, many=True).data, status=200)
 
-#TODO disqualified teams
+
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])
 def update_team(request, id):
