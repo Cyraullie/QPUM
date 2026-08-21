@@ -33,6 +33,7 @@ class Member(models.Model):
         related_name="memberships",
     )
     is_leader = models.BooleanField(default=False)
+    is_accepted = models.BooleanField(default=False)
 
     class Meta:
         unique_together = ("user", "team")
