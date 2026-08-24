@@ -9,7 +9,7 @@ from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 
 
 @api_view(["POST"])
-@permission_classes([IsAuthenticated, IsSuperUser])
+@permission_classes([IsSuperUser])
 def create_pool(request):
 	serializer = PoolSerializer(data=request.data)
 	if not serializer.is_valid():
@@ -24,3 +24,4 @@ def create_pool(request):
 		pool = serializer.save()
 	
 	return Response(PoolSerializer(pool).data)
+

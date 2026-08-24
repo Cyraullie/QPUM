@@ -1,4 +1,5 @@
-from apps.questions.models import Pool, Question
+from rest_framework.views import APIView
+from apps.questions.models import Question
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from apps.questions.serializers import QuestionSerializer
@@ -8,8 +9,27 @@ from django.db.models import Q
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 
 
-@api_view(["POST"])
-@permission_classes([IsAuthenticated, IsSuperUser])
+class QuestionListCreateView(APIView):
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [
+                IsSuperUser(),
+            ]
+
+        if self.request.method == "GET":
+            return [
+                IsSuperUser(),
+            ]
+
+        return super().get_permissions()
+
+    def get(self, request):
+        return list_question(request)
+
+    def post(self, request):
+        return create_question(request)
+
 def create_question(request):
 	print(request.data)
 	serializer = QuestionSerializer(data=request.data)
@@ -25,3 +45,7 @@ def create_question(request):
 		pool = serializer.save()
 	
 	return Response(QuestionSerializer(pool).data)
+
+def list_question(request):
+	questions = Question.objects.all()
+	return Response(QuestionSerializer(questions, many=True).data, status=200)
