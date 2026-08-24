@@ -31,7 +31,6 @@ class QuestionListCreateView(APIView):
         return create_question(request)
 
 def create_question(request):
-	print(request.data)
 	serializer = QuestionSerializer(data=request.data)
 	if not serializer.is_valid():
 
@@ -46,6 +45,6 @@ def create_question(request):
 	
 	return Response(QuestionSerializer(pool).data)
 
-def list_question(request):
+def list_question(request): #TODO pool and question in pool
 	questions = Question.objects.all()
 	return Response(QuestionSerializer(questions, many=True).data, status=200)
