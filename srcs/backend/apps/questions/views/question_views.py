@@ -1,5 +1,5 @@
 from rest_framework.views import APIView
-from apps.questions.models import Question
+from apps.questions.models import Question, Pool
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from apps.questions.serializers import QuestionSerializer
@@ -46,5 +46,19 @@ def create_question(request):
 	return Response(QuestionSerializer(pool).data)
 
 def list_question(request): #TODO pool and question in pool
-	questions = Question.objects.all()
-	return Response(QuestionSerializer(questions, many=True).data, status=200)
+	pools = Pool.objects.all()
+	data = []
+	for pool in pools:
+		data.append({
+			"pool": pool.name,
+			"questions": list(
+				pool.questions.values(
+					"id",
+					"question",
+					"answer",
+					"type",
+				)
+			),
+		})
+
+	return Response(data, status=200)
