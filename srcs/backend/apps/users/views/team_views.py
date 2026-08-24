@@ -6,6 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.db.models import Count
  
 from apps.users.models import Member, Team
+from apps.games.models import Game
 from apps.users.serializers import TeamSerializer, MemberSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 
@@ -252,3 +253,59 @@ def change_leader(request, member_id):
 	member.is_leader = True
 	member.save()
 	return Response({"success": True}, status=200)
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def leaderboard(request, session_id):
+	game = Game.objects.get(id=session_id)
+	top_teams = (
+		game.teams
+		.filter(is_valid=True)
+		.order_by("-score")
+		.values("id", "name", "score")[:10]
+	)
+
+	leaderboard = []
+
+	current_rank = 0
+	previous_elo = None
+
+	for index, team in enumerate(top_teams, start=1):
+
+		if team["score"] != previous_elo:
+			current_rank = index
+
+		leaderboard.append({
+			"rank": current_rank,
+			"name": team["name"],
+			"score": team["score"],
+		})
+
+		previous_elo = team["score"]
+
+	if request.user.is_authenticated:
+		member = Member.objects.filter(user=request.user).first()
+		if not member:
+			me = None
+		else:
+			team = Team.objects.filter(id=member.team_id).first()
+
+			rank = (
+				Team.objects
+				.filter(id=member.team_id, score__gt=team.score)
+				.count() + 1
+			)
+
+			me = {
+				"name": team.name,
+				"score": team.score,
+				"rank": rank
+			}
+
+	else:
+		me = None
+
+	return Response({
+		"leaderboard": leaderboard,
+		"team_rank": me
+	})
