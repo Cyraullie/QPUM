@@ -45,7 +45,7 @@ def create_question(request):
 	
 	return Response(QuestionSerializer(pool).data)
 
-def list_question(request): #TODO pool and question in pool
+def list_question(request):
 	pools = Pool.objects.all()
 	data = []
 	for pool in pools:
