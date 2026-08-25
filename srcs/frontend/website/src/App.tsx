@@ -5,6 +5,7 @@ import Info from "./pages/Info";
 import Partners from "./pages/Partners";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import Quiz from "./pages/Quiz";
 
 function App() {
   return (
@@ -15,6 +16,7 @@ function App() {
         <Route path="/info" element={<Info />} />
         <Route path="/partners" element={<Partners />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/quiz" element={<Quiz />} />
         <Route path="/*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

@@ -73,7 +73,7 @@ export default function Navbar() {
               <div tabIndex={0} role="button" className="btn-ghost">
                 QPUM <MdKeyboardArrowDown className="inline" />
               </div>
-              <ul  tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
+              <ul tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
                 <li>
                   <NavHashLink to="/#event">L'événement</NavHashLink>
                 </li>
@@ -94,6 +94,9 @@ export default function Navbar() {
                 </li>
               </ul>
             </div>
+          </li>
+          <li>
+            <NavLink to="/quiz">Quiz</NavLink>
           </li>
           <li>
             <NavLink to="/info">Informations pratiques</NavLink>
