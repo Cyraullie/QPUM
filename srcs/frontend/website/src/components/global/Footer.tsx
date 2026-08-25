@@ -1,4 +1,6 @@
 import { FaQuestion } from "react-icons/fa"
+import { NavLink } from "react-router-dom";
+import AboutDevTeam from "../../pages/AboutDevTeam";
 
 export default function Footer() {
   return (
@@ -22,56 +24,13 @@ export default function Footer() {
           association étudiante de l'EPFL
         </p>
       </aside>
-      <nav>
-        <h6 className="footer-title">L'équipe derrière le site</h6>
-        <a
-          className="link link-hover"
-          href="https://github.com/neoo-n"
-          target="_blank"
-        >
-          Dana (Frontend, Respo)
-        </a>
-        <a
-          className="link link-hover"
-          href="https://github.com/Sobell13"
-          target="_blank"
-        >
-          Alexandre (Aka l'autre Alex, backend, respo)
-        </a>
-        <a
-          className="link link-hover"
-          href="https://github.com/LPittet1"
-          target="_blank"
-        >
-          Loic (backend)
-        </a>
-        <a
-          className="link link-hover"
-          href="https://github.com/Cyraullie"
-          target="_blank"
-        >
-          Cyril (backend)
-        </a>
-        <a
-          className="link link-hover"
-          href="https://github.com/Kenviro"
-          target="_blank"
-        >
-          Kilian (backend)
-        </a>
-        <a
-          className="link link-hover"
-          href="https://github.com/Crealex"
-          target="_blank"
-        >
-          Alexandre (aka Alex l'original, frontend)
-        </a>
-      </nav>
+      
       <nav>
         <h6 className="footer-title">L'asso</h6>
         <a className="link link-hover">À propos de nous</a>
         <a className="link link-hover">Contact</a>
         <a className="link link-hover">Les membres</a>
+		<NavLink to="devteam">L'équipe derrière le site</NavLink>
       </nav>
       <nav>
         <h6 className="footer-title">Legale</h6>
