@@ -7,4 +7,7 @@ class Game(models.Model):
     code = models.CharField(max_length=50)
     pool = models.ForeignKey(Pool, on_delete=models.CASCADE, related_name="games")
     teams = models.ManyToManyField(Team)
+    start_date = models.DateTimeField(null=True)
+    end_date = models.DateTimeField(null=True)
+    
     
