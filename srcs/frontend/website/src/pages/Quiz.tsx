@@ -29,18 +29,12 @@ export default function Quiz() {
         :
         <>
           <h1 className="h-20">Bienvenue au quiz !</h1>
-          <h2>Entrez le code de la room dans le champ ci-dessous</h2>
-          <div className="flex justify-center join w-full py-2">
-            <label className="input join-item">
-              <input
-                type="text"
-                placeholder="code"
-                value={code}
-                onChange={codeChange}
-                onKeyDown={handleKeyDown}
-                required />
-            </label>
-            <button ref={buttonRef} className="btn join-item" onClick={handleCode}>Entrer</button>
+          <div className="grid grid-cols-2">
+            <div>
+              <h2>As-tu déjà créé / rejoint une équipe ?</h2>
+
+            </div>
+
           </div>
         </>}
     </div>
