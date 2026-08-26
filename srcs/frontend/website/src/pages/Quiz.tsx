@@ -1,5 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import QuizPage from "../components/Quiz/QuizPage";
+import Planning from "../components/Quiz/Planning";
 
 export default function Quiz() {
   const [code, setCode] = useState<string>("");
@@ -31,9 +32,10 @@ export default function Quiz() {
           <h1 className="h-20">Bienvenue au quiz !</h1>
           <div className="grid grid-cols-2">
             <div>
-              <h2>As-tu déjà créé / rejoint une équipe ?</h2>
+              <p>As-tu déjà créé / rejoint une équipe ?</p>
 
             </div>
+			<Planning />
 
           </div>
         </>}
