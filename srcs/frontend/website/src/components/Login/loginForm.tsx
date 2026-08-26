@@ -5,19 +5,19 @@ export default function LoginForm({
 }: {
   setLogin: Dispatch<SetStateAction<boolean>>;
 }) {
-  const [email, setEmail] = useState<string>("");
+  const [username, setUsername] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
 
   function checkAndSend() {
-    if (email.trim() === "" || password.trim() === "") {
+    if (username.trim() === "" || password.trim() === "") {
       setFailure(true);
       setErrMessage("Les champs ne peuvent pas être vides!");
     } else {
       setFailure(false);
-      //sendToBack(email, password); // TODO: create this function to send to the back
-      setEmail("");
+      //sendToBack(username, password); // TODO: create this function to send to the back
+      setUsername("");
       setPassword("");
     }
   }
@@ -29,13 +29,13 @@ export default function LoginForm({
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
         ) : null}
-        <label className="label">Email</label>
+        <label className="label">Username</label>
         <input
-          type="email"
+          type="text"
           className="input mb-4"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          placeholder="Username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
         />
 
         <label className="label">Mot de passe</label>
