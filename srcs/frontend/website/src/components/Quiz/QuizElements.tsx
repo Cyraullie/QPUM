@@ -4,40 +4,10 @@ import ListTeam from "./ListTeam";
 import { FaCheck, FaHandPaper, FaHeart, FaHeartBroken } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
+import { createFakeQuestion } from "../../utils/testFunction/createFakeQuestion";
 
 export default function QuizElements() {
-  const questions: questionT[] = [
-    {
-      id: 0,
-      question: "Je sais pas ?",
-      answer: "Moi non plus"
-    },
-    {
-      id: 1,
-      question: "Comment tu t'appelles ?",
-      answer: "Eude"
-    },
-    {
-      id: 2,
-      question: "Quel est ton âge ?",
-      answer: "360 ans"
-    },
-    {
-      id: 3,
-      question: "De quelle couleur était le cheval blanc d'Henri IV ?",
-      answer: "rouge"
-    },
-    {
-      id: 4,
-      question: "Poupidoup",
-      answer: "palapap"
-    },
-    {
-      id: 5,
-      question: "blblblb",
-      answer: "bilibili"
-    }
-  ];
+  const questions = createFakeQuestion();
   const [counterQuestions, setCounterQuestions] = useState<number>(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [answer, setAnswer] = useState<string>("");
