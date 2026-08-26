@@ -66,4 +66,7 @@
   .page-content {
     @apply mx-26 ;
   }
+  .card {
+		@apply border border-accent w-80 bg-base-300 flex flex-col items-center gap-1 p-5
+	}
 }
