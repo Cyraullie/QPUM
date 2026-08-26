@@ -10,8 +10,29 @@ class Game(models.Model):
         editable=False
     )
     pool = models.ForeignKey(Pool, on_delete=models.CASCADE, related_name="games")
-    teams = models.ManyToManyField(Team)
+    teams = models.ManyToManyField(
+        Team,
+        through="GameTeam",
+        related_name="games"
+    )
     start_date = models.DateTimeField(null=True)
     end_date = models.DateTimeField(null=True)
     
     
+class GameTeam(models.Model):
+    game = models.ForeignKey(
+        Game,
+        on_delete=models.CASCADE,
+        related_name="game_teams"
+    )
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name="game_teams"
+    )
+
+    score = models.IntegerField(default=0)
+    is_ready = models.BooleanField(default=False)
+
+    class Meta:
+        unique_together = ("game", "team")
