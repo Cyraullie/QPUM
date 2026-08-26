@@ -8,6 +8,7 @@ import NotFound from "./pages/NotFound";
 import Quiz from "./pages/Quiz";
 import Footer from "./components/global/Footer";
 import AboutDevTeam from "./pages/AboutDevTeam";
+import Team from "./pages/Team";
 
 function App() {
   return (
@@ -19,6 +20,7 @@ function App() {
         <Route path="/partners" element={<Partners />} />
         <Route path="/login" element={<Login />} />
         <Route path="/quiz" element={<Quiz />} />
+        <Route path="/team" element={<Team />} />
         <Route path="/devteam" element={<AboutDevTeam />}></Route>
         <Route path="/*" element={<NotFound />} />
       </Routes>

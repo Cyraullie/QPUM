@@ -55,6 +55,12 @@ export default function Navbar() {
               </ul>
             </li>
             <li>
+              <NavLink to="/quiz">Quiz</NavLink>
+            </li>
+            <li>
+              <NavLink to="/team">Team</NavLink>
+            </li>
+            <li>
               <NavLink to="/info">Informations pratiques</NavLink>
             </li>
             <li>
@@ -97,6 +103,9 @@ export default function Navbar() {
           </li>
           <li>
             <NavLink to="/quiz">Quiz</NavLink>
+          </li>
+          <li>
+            <NavLink to="/team">Team</NavLink>
           </li>
           <li>
             <NavLink to="/info">Informations pratiques</NavLink>
