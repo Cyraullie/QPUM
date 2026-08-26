@@ -4,7 +4,6 @@ import { createFakeTeam } from "../utils/testFunction/createFakeTeam";
 
 export default function Team() {
 
-  const showModalRef = useRef<HTMLDialogElement>(null);
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
   const fakeTeam = createFakeTeam();
   const sortedTeam = fakeTeam.slice().sort((a, b) => a.rank - b.rank).slice(0, 5);
