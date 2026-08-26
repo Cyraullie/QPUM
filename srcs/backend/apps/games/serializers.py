@@ -38,7 +38,6 @@ class GameSerializer(serializers.ModelSerializer):
 
 		return data
 	def create(self, validated_data):
-		print(validated_data)
 		game = Game.objects.create(
 			**validated_data,
 			code=str(uuid.uuid4())[:8].upper()

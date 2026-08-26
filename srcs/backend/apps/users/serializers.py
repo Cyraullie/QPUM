@@ -63,8 +63,7 @@ class TeamSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "name",
-            "is_valid",
-            "score",
+            "is_valid"
         ]
 
         extra_kwargs = {
