@@ -17,6 +17,8 @@ class Game(models.Model):
     )
     start_date = models.DateTimeField(null=True)
     end_date = models.DateTimeField(null=True)
+    max_teams = models.IntegerField(default=50)
+    room = models.CharField(max_length=255, null=False, default="")
     
     
 class GameTeam(models.Model):
