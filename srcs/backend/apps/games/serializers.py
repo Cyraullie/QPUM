@@ -21,6 +21,8 @@ class GameSerializer(serializers.ModelSerializer):
 			"pool",
 			"start_date",
 			"end_date",
+			"max_teams",
+			"room"
 		]
 
 		extra_kwargs = {
