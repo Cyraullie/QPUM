@@ -1,7 +1,7 @@
 import type { poolT } from "../type/poolType";
 import { createFakeQuestion } from "./createFakeQuestion";
 
-export default function createFakePool(): poolT[] {
+export default function createFakePoolList(): poolT[] {
 	return [
 		{
 			id: 0,

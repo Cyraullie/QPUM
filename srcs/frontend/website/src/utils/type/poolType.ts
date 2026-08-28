@@ -5,7 +5,7 @@ export type poolT = {
 	questions: questionT[]
 }
 
-// export const defaultPool: poolT = {
-//   id: 0,
-//   questions: [defaultQuestion]
-// }
+export const defaultPool: poolT = {
+	id: 0,
+	questions: [defaultQuestion]
+}
