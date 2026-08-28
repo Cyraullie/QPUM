@@ -50,7 +50,13 @@ def create_game(request):
 def list_all_games(request):
 	games = Game.objects.all()
 	data = []
+	member = Member.objects.filter(user=request.user).first()
 	for game in games:
+		is_registered = False
+		
+		if member.team in game.teams.all():
+			is_registered = True
+  
 		data.append(
       		{
 				"id": game.id,
@@ -60,6 +66,7 @@ def list_all_games(request):
 				"max_teams": game.max_teams,
 				"nb_teams": len(game.teams.all()),
 				"room": game.room,
+				"registered": is_registered
 			}
 		)
 	return Response(data, status=200)
@@ -98,3 +105,4 @@ def join_game(request, code):
 	})
  
 #TODO endpoint to start a game (websocket) ?
+#TODO endpoint to unregister to a session
