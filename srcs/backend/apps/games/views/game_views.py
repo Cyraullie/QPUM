@@ -49,7 +49,20 @@ def create_game(request):
 
 def list_all_games(request):
 	games = Game.objects.all()
-	return Response(GameSerializer(games, many=True).data, status=200)
+	data = []
+	for game in games:
+		data.append(
+      		{
+				"id": game.id,
+				"code": game.code,
+				"start": game.start_date.strftime("%H:%m"),
+				"end": game.end_date.strftime("%H:%m"),
+				"max_teams": game.max_teams,
+				"nb_teams": len(game.teams.all()),
+				"room": game.room,
+			}
+		)
+	return Response(data, status=200)
 
 @api_view(["POST"])
 @permission_classes([IsUserLambda])
@@ -83,3 +96,5 @@ def join_game(request, code):
 		"success": True,
 		"message": "Team joined the game"
 	})
+ 
+#TODO endpoint to start a game (websocket) ?
