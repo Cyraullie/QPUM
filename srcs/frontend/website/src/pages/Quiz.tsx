@@ -1,5 +1,6 @@
 import { useState } from "react";
 import QuizPage from "../components/Quiz/QuizPage";
+import Planning from "../components/Quiz/Planning";
 import Menu from "../components/Quiz/superUser/Menu";
 
 export default function Quiz() {
@@ -7,7 +8,7 @@ export default function Quiz() {
   const superUser: boolean = (true);
 
   return (
-    <div className="h-[calc(100vh-6rem)] page-content">
+    <div className=" page-content">
       {superUser ?
         <Menu />
         :
@@ -24,9 +25,8 @@ export default function Quiz() {
                 <div className="grid grid-cols-2">
                   <div>
                     <h2>As-tu déjà créé / rejoint une équipe ?</h2>
-
                   </div>
-
+                  <Planning />
                 </div>
               </>}
           </>
