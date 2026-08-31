@@ -29,7 +29,7 @@ export default function createFakePoolList(): poolT[] {
 		},
 		{
 			id: 6,
-			questions: createFakeQuestion()
+			questions: []
 		},
 	]
 }
