@@ -1,0 +1,83 @@
+import type { teamT } from "../type/teamType";
+
+export function createFakeTeam(): teamT[] {
+  return [
+    {
+      id: 0,
+      name: "carotte",
+      score: 34,
+      rank: 5,
+      ready: false
+    },
+    {
+      id: 1,
+      name: "courgette",
+      score: 46,
+      rank: 3,
+      ready: false
+    },
+    {
+      id: 2,
+      name: "concombre",
+      score: 19,
+      rank: 7,
+      ready: false
+    },
+    {
+      id: 3,
+      name: "courge",
+      score: 45,
+      rank: 4,
+      ready: false
+    },
+    {
+      id: 4,
+      name: "cucurbitacé",
+      score: 3,
+      rank: 11,
+      ready: false
+    },
+    {
+      id: 5,
+      name: "carotte1",
+      score: 32,
+      rank: 6,
+      ready: false
+    },
+    {
+      id: 6,
+      name: "courgette1",
+      score: 49,
+      rank: 2,
+      ready: false
+    },
+    {
+      id: 7,
+      name: "concombre1",
+      score: 13,
+      rank: 8,
+      ready: true
+    },
+    {
+      id: 8,
+      name: "courge1",
+      score: 75,
+      rank: 1,
+      ready: true
+    },
+    {
+      id: 9,
+      name: "cucurbitacé1",
+      score: 5,
+      rank: 10,
+      ready: false
+    },
+    {
+      id: 10,
+      name: "cucurbitacé2",
+      score: 6,
+      rank: 9,
+      ready: false
+    },
+  ]
+}
