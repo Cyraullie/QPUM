@@ -24,7 +24,7 @@ function App() {
         <Route path="/devteam" element={<AboutDevTeam />}></Route>
         <Route path="/*" element={<NotFound />} />
       </Routes>
-      <Footer />
+	  <Footer />
     </BrowserRouter>
   );
 }

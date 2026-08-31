@@ -1,8 +1,80 @@
+import { useState } from "react";
+import createFakeSessions from "../../utils/testFunction/createFakeSessions";
+import type { sessionT } from "../../utils/type/sessionType";
+import { RxCross2 } from "react-icons/rx";
+
 export default function Planning() {
+  const fakeSessions = createFakeSessions();
+  const [selectedSess, setSelecredSess] = useState<sessionT>();
+
+  function sendSelectedSessions()  {
+	  //TODO: Envoyer au back
+	  console.log("Session selectionnée: " + selectedSess)
+  }
+
   return (
     <div>
       <h2>Choisit un slot disponible</h2>
-      <p>Si tu es le chef de ton équipe tu peux cliquer sur un slot encore libre (en vert) pour rejoindre une phase de pool</p>
+      <p>
+        Si tu es le chef de ton équipe tu peux cliquer sur un slot encore libre
+        (en vert) pour rejoindre une phase de pool
+      </p>
+      <div className="flex flex-col my-10 gap-4 bg-base-100 p-4 rounded-2xl">
+        <table className="table">
+          {/* head */}
+          <thead>
+            <tr>
+              <th></th>
+              <th>Horaires</th>
+              <th>Salle</th>
+              <th>Nb de participants</th>
+            </tr>
+          </thead>
+          <tbody>
+            {fakeSessions.map((session: sessionT) => {
+              return (
+                <tr
+                  className={
+                    session.registered ? "bg-secondary" : "" + " rounded-2xl"
+                  }
+                >
+                  <td>
+                    {session.registered ? (
+                      <button className="btn btn-ghost p-1">
+                        <RxCross2 />
+                      </button>
+                    ) : (
+                      <input
+                        type="radio"
+                        name="choice"
+                        className="radio radio-neutral"
+						onClick={() => setSelecredSess(session)}
+                        disabled={
+                          session.nb_teams < session.max_teams ? false : true
+                        }
+                      />
+                    )}
+                  </td>
+                  <td>
+                    {session.start}-{session.end}
+                  </td>
+                  <td>{session.room}</td>
+                  <td
+                    className={
+                      session.nb_teams < session.max_teams
+                        ? "text-green-200"
+                        : "text-red-300"
+                    }
+                  >
+                    {session.nb_teams}/{session.max_teams}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <button className="btn mx-auto" onClick={() => sendSelectedSessions()}>Réserver</button>
+      </div>
     </div>
   );
 }

@@ -21,7 +21,7 @@ export default function Quiz() {
   }
 
   return (
-    <div className="h-[calc(100vh-6rem)] page-content">
+    <div className=" page-content">
       <label className="toggle" >
         <input type="checkbox" onClick={() => setJoined(!joined)} />
       </label >
