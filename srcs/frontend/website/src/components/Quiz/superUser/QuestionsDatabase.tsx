@@ -1,11 +1,12 @@
 import { FaXmark } from "react-icons/fa6";
 import createFakePoolList from "../../../utils/testFunction/createFakePoolList";
 import type { poolT } from "../../../utils/type/poolType";
-import { useRef, useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 
 export default function QuestionsDatabase() {
   const pools: poolT[] = createFakePoolList();
-  const [showNewQuestion, setShowNewQuestion] = useState<boolean>(false);
+  const questionButtonRef = useRef<HTMLButtonElement>(null);
+  const answerButtonRef = useRef<HTMLButtonElement>(null);
 
   function createPool() {
     //TODO: for the back
@@ -17,11 +18,22 @@ export default function QuestionsDatabase() {
 
   }
 
+  function handleKeyQuestion(event: KeyboardEvent) {
+    if (event.key === "Enter")
+      questionButtonRef.current?.click();
+  }
+
+  function handleKeyAnswer(event: KeyboardEvent) {
+    if (event.key === "Enter")
+      answerButtonRef.current?.click();
+  }
+
   return (
     <div className="page-content">
       <h1 className="text-center">Base de données des questions</h1>
       {
         pools.map((pool) => {
+          const [showNewQuestion, setShowNewQuestion] = useState<boolean>(false);
           return (
             <div className="border rounded-2xl collapse collapse-arrow mt-4">
               <input type="checkbox" name="profile-radio" />
@@ -48,13 +60,13 @@ export default function QuestionsDatabase() {
                         <label className="input join-item w-full">
                           <input type="text" placeholder="La question" required />
                         </label>
-                        <button className="btn btn-neutral join-item">Confirmer</button>
+                        <button className="btn btn-neutral join-item" onKeyDown={handleKeyQuestion}>Confirmer la question</button>
                       </div>
                       <div className="join w-full">
                         <label className="input join-item w-full">
                           <input type="text" placeholder="La réponse" required />
                         </label>
-                        <button className="btn btn-neutral join-item">Confirmer</button>
+                        <button className="btn btn-neutral join-item" onKeyDown={handleKeyAnswer}>Confirmer la réponse</button>
                       </div>
                       <div className="flex justify-end">
                         <button className="btn">Confirmer</button>
