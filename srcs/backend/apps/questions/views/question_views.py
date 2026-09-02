@@ -41,9 +41,9 @@ def create_question(request):
 	
 		return Response(errors, status=400)
 	if serializer.is_valid():
-		pool = serializer.save()
+		question = serializer.save()
 	
-	return Response(QuestionSerializer(pool).data)
+	return Response(QuestionSerializer(question).data)
 
 def list_question(request):
 	pools = Pool.objects.all()
