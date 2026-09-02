@@ -24,7 +24,7 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
               <div className="flex w-full justify-start">{team.rank}</div>
               <div className="flex w-full justify-center">{team.name}</div>
               {isInfo ?
-                <div className="flex w-full justify-end items-center">{team.ready ? <FaCheck className="inline text-success" /> : <FaXmark className="inline text-error size-6" />}</div> //TODO: centrer ça
+                <div className="flex w-full justify-end items-center">{team.ready ? <FaCheck className="inline bg-success rounded-2xl p-0.5" /> : <FaXmark className="inline bg-error p-0.5 rounded-2xl" />}</div> //TODO: centrer ça
                 :
                 <div className="flex w-full justify-end">{team.score}</div>
               }
@@ -33,7 +33,7 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
         })
         }
       </div>
-      <div className="flex border border-accent rounded-2xl p-4 justify-between bg-primary">
+      <div className="flex border border-accent rounded-2xl p-4 justify-between bg-secondary">
         <div className="flex w-full justify-start">{yourTeam.rank}</div>
         <div className="flex w-full justify-center">{yourTeam.name}</div>
         {isInfo ?

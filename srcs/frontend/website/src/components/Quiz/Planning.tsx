@@ -60,13 +60,14 @@ export default function Planning() {
                   </td>
                   <td>{session.room}</td>
                   <td
-                    className={
+                    
+                  > <p className={
                       session.nb_teams < session.max_teams
-                        ? "text-success"
-                        : "text-error"
-                    }
-                  >
+                        ? " text-center bg-success rounded-2xl"
+                        : "text-center bg-error rounded-2xl"
+                    }>
                     {session.nb_teams}/{session.max_teams}
+					</p>
                   </td>
                 </tr>
               );
