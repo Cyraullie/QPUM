@@ -62,8 +62,8 @@ export default function Planning() {
                   <td
                     className={
                       session.nb_teams < session.max_teams
-                        ? "text-green-200"
-                        : "text-red-300"
+                        ? "text-success"
+                        : "text-error"
                     }
                   >
                     {session.nb_teams}/{session.max_teams}
