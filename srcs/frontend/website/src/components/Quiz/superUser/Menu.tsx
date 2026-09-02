@@ -16,7 +16,7 @@ export default function Menu() {
               < div className="border rounded-2xl p-4" >
                 <h1 className="text-center">Gestion des questions</h1>
                 <div className="flex justify-center">
-                  <button className="btn" onClick={() => setIsDatabase(true)}><FaArrowRight /></button>
+                  <button className="btn bg-base-100" onClick={() => setIsDatabase(true)}><FaArrowRight /></button>
                 </div>
               </div >
               <div className="border rounded-2xl p-4">
