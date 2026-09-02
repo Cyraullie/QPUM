@@ -147,7 +147,6 @@ def list_all_teams(request):
 	teams = Team.objects.all()
 	return Response(TeamSerializer(teams, many=True).data, status=200)
 
-
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])
 def update_team(request, id):
