@@ -51,7 +51,7 @@ export default function QuestionsDatabase() {
                   );
                 })}
                 <div className="flex justify-end p-2">
-                  <button className="btn" onClick={() => setShowNewQuestion(!showNewQuestion)}>Ajouter une nouvelle question</button>
+                  <button className="btn bg-base-100" onClick={() => setShowNewQuestion(!showNewQuestion)}>Ajouter une nouvelle question</button>
                 </div>
                 {showNewQuestion ?
                   (
@@ -79,7 +79,7 @@ export default function QuestionsDatabase() {
         })
       }
       <div className="flex justify-end p-4">
-        <button className="btn" onClick={createPool}>Créer un nouveau pool</button>
+        <button className="btn bg-base-100" onClick={createPool}>Créer un nouveau pool</button>
       </div>
     </div >
   );
