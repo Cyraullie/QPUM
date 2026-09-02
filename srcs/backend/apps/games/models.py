@@ -4,37 +4,37 @@ from apps.users.models import Team
 
 # Create your models here.
 class Game(models.Model):
-    code = models.CharField(
-        max_length=8,
-        unique=True,
-        editable=False
-    )
-    pool = models.ForeignKey(Pool, on_delete=models.CASCADE, related_name="games")
-    teams = models.ManyToManyField(
-        Team,
-        through="GameTeam",
-        related_name="games"
-    )
-    start_date = models.DateTimeField(null=True)
-    end_date = models.DateTimeField(null=True)
-    max_teams = models.IntegerField(default=50)
-    room = models.CharField(max_length=255, null=False, default="")
-    
-    
+	code = models.CharField(
+		max_length=8,
+		unique=True,
+		editable=False
+	)
+	pool = models.ForeignKey(Pool, on_delete=models.CASCADE, related_name="games")
+	teams = models.ManyToManyField(
+		Team,
+		through="GameTeam",
+		related_name="games"
+	)
+	start_date = models.DateTimeField(null=True)
+	end_date = models.DateTimeField(null=True)
+	max_teams = models.IntegerField(default=50)
+	room = models.CharField(max_length=255, null=False, default="")
+	
+	
 class GameTeam(models.Model):
-    game = models.ForeignKey(
-        Game,
-        on_delete=models.CASCADE,
-        related_name="game_teams"
-    )
-    team = models.ForeignKey(
-        Team,
-        on_delete=models.CASCADE,
-        related_name="game_teams"
-    )
+	game = models.ForeignKey(
+		Game,
+		on_delete=models.CASCADE,
+		related_name="game_teams"
+	)
+	team = models.ForeignKey(
+		Team,
+		on_delete=models.CASCADE,
+		related_name="game_teams"
+	)
+	life = models.IntegerField(default=4)
+	score = models.IntegerField(default=0)
+	is_ready = models.BooleanField(default=False)
 
-    score = models.IntegerField(default=0)
-    is_ready = models.BooleanField(default=False)
-
-    class Meta:
-        unique_together = ("game", "team")
+	class Meta:
+		unique_together = ("game", "team")
