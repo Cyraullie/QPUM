@@ -3,7 +3,7 @@ import QuizInformations from "./QuizInformations";
 import QuizElements from "./QuizElements";
 
 export default function QuizPage() {
-  const [infoStage, setInfoStage] = useState<boolean>(true);
+  const [infoStage, setInfoStage] = useState<boolean>(false);
 
 
   return (

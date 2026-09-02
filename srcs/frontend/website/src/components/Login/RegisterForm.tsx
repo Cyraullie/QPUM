@@ -90,7 +90,7 @@ export default function RegisterForm({
         />
 
         <button
-          className="btn btn-neutral mt-4 mx-auto mb-4"
+          className="btn mt-4 mx-auto mb-4"
           onClick={(e) => {
             checkAndSend();
             e.preventDefault();
