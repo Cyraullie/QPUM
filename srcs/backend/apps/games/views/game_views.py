@@ -61,8 +61,8 @@ def list_all_games(request):
       		{
 				"id": game.id,
 				"code": game.code,
-				"start": game.start_date.strftime("%H:%m"),
-				"end": game.end_date.strftime("%H:%m"),
+				"start": game.start_date.strftime("%H:%M"),
+				"end": game.end_date.strftime("%H:%M"),
 				"max_teams": game.max_teams,
 				"nb_teams": len(game.teams.all()),
 				"room": game.room,
