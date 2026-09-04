@@ -54,8 +54,9 @@ def list_all_games(request):
 	for game in games:
 		is_registered = False
 		
-		if member.team in game.teams.all():
-			is_registered = True
+		if member is not None:
+			if member.team in game.teams.all():
+				is_registered = True
   
 		data.append(
       		{
