@@ -145,7 +145,6 @@ def list_all_teams(request):
 	teams = Team.objects.all()
 	return Response(TeamSerializer(teams, many=True).data, status=200)
 
-
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated])
 def update_team(request, id):
@@ -307,3 +306,9 @@ def leaderboard(request, session_id):
 		"leaderboard": leaderboard,
 		"team_rank": me
 	})
+
+@api_view(["GET"])
+@permission_classes([IsSuperUser])
+def list_qualified(request):
+	teams = Team.objects.filter(is_qualified=True)
+	return Response(TeamSerializer(teams, many=True).data, status=200)
