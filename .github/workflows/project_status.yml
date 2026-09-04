@@ -223,7 +223,7 @@ jobs:
       # ==========================================================
       # PULL REQUEST OPENED
       # ==========================================================
-      - name: Set issue to In Review
+      - name: Set issue to To Review
         if: github.event_name == 'pull_request' && github.event.action == 'opened'
         env:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
@@ -373,19 +373,19 @@ jobs:
             fi
 
             # ==================================================
-            # Find "In Review"
+            # Find "To Review"
             # ==================================================
 
             IN_REVIEW_ID=$(jq -r '
               .data.node.fields.nodes[]
               | select(.name == "Status")
               | .options[]
-              | select(.name == "In Review")
+              | select(.name == "To Review")
               | .id
             ' project.json)
 
             if [ -z "$IN_REVIEW_ID" ] || [ "$IN_REVIEW_ID" = "null" ]; then
-              echo "\"In Review\" option not found. Skipping project."
+              echo "\"To Review\" option not found. Skipping project."
               continue
             fi
 
@@ -422,7 +422,7 @@ jobs:
               -f field="$STATUS_FIELD_ID" \
               -f status="$IN_REVIEW_ID"
 
-            echo "Issue #$ISSUE_NUMBER -> In Review"
+            echo "Issue #$ISSUE_NUMBER -> To Review"
 
           done
 
