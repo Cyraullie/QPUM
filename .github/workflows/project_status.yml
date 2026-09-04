@@ -303,9 +303,6 @@ jobs:
               ' \
               -f projectId="$PROJECT_ID")
 
-            echo "Status field response:"
-            echo "$STATUS_FIELD" | jq .
-
             FIELD_ID=$(echo "$STATUS_FIELD" | jq -r '
               .data.node.fields.nodes[]
               | select(.name == "Status")
