@@ -308,3 +308,9 @@ def leaderboard(request, session_id):
 		"leaderboard": leaderboard,
 		"team_rank": me
 	})
+
+@api_view(["GET"])
+@permission_classes([IsSuperUser])
+def list_qualified(request):
+	teams = Team.objects.filter(is_qualified=True)
+	return Response(TeamSerializer(teams, many=True).data, status=200)

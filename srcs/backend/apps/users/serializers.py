@@ -64,11 +64,12 @@ class TeamSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "is_valid",
-            "score",
+            "is_qualified",
         ]
 
         extra_kwargs = {
             "id": {"read_only": True},
+            "is_qualified": {"read_only": True},
         }
     
     def create(self, validated_data):
