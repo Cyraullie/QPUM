@@ -3,12 +3,12 @@ import QuizInformations from "./QuizInformations";
 import QuizElements from "./QuizElements";
 
 export default function QuizPage() {
-  const [infoStage, setInfoStage] = useState<boolean>(false);
+	const [infoStage, setInfoStage] = useState<boolean>(true);
 
 
-  return (
-    <>
-      {infoStage ? <QuizInformations /> : <QuizElements />}
-    </>
-  );
+	return (
+		<>
+			{infoStage ? <QuizInformations /> : <QuizElements />}
+		</>
+	);
 }
