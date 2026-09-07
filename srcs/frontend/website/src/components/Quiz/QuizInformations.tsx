@@ -19,7 +19,7 @@ export default function QuizInformations() {
 			<div className="col-span-2 flex flex-col">
 				<GameRules />
 				<div className="flex justify-center items-center flex-1 ">
-					<button className={"btn bg-success text-success-content py-15 px-30" + (hasClicked ? " btn-disabled" : "")} onClick={handleReady}>{buttonMessage}</button>
+					<button className={"btn bg-success py-15 px-30" + (hasClicked ? " btn-disabled" : "")} onClick={handleReady}>{buttonMessage}</button>
 				</div>
 			</div>
 		</div>
