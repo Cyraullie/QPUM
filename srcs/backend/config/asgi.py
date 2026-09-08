@@ -17,13 +17,14 @@ django.setup()
 from channels.routing import ProtocolTypeRouter, URLRouter
 from django.core.asgi import get_asgi_application
 from .middleware import JwtAuthMiddleware
-import apps.games.routing
+from apps.games.routing import  websocket_urlpatterns
+
+django_asgi_app = get_asgi_application()
+
 
 application = ProtocolTypeRouter({
     "http": get_asgi_application(),
     "websocket": JwtAuthMiddleware(
-        URLRouter(
-            apps.games.routing.websocket_urlpatterns
-            )
-    ),
+            URLRouter(websocket_urlpatterns)
+        ),
 })
