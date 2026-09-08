@@ -44,3 +44,36 @@ def super_user(request, user_id):
 		user.is_superuser = True
 	user.save()
 	return Response({"success": True}, status=200)
+
+def check_num_admin():
+    nb = User.objects.filter(is_superuser=True).count()
+    return nb > 1
+
+@api_view(["DELETE"])
+@permission_classes([IsSuperUser])
+def delete_user(request, user_id):
+	user = User.objects.filter(id=user_id).first()
+	if not user:
+		return Response({"success": False}, status=404)
+	if user.is_superuser:
+		if not check_num_admin():
+			return Response({"success": False}, status=403)
+	user.delete()
+	return Response({"success": True}, status=200)
+    
+@api_view(["DELETE"])
+@permission_classes([IsAuthenticated])
+def delete_me(request):
+	user = User.objects.filter(id=request.user.id).first()
+	if not user:
+		return Response({"success": False}, status=404)
+	if user.is_superuser:
+		if not check_num_admin():
+			return Response({"success": False}, status=403)
+	user.delete()
+	return Response({"success": True}, status=200)
+ 
+
+
+
+
