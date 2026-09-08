@@ -21,7 +21,7 @@
   --color-neutral-content: #DDD6FF;
   --color-info: #40023f;
   --color-info-content: #DDD6FF;
-  --color-success: #08862d;
+  --color-success: #8678da;
   --color-success-content: oklch(37% 0.077 168.94);
   --color-warning: #ffd63c;
   --color-warning-content: oklch(41% 0.112 45.904);
@@ -70,4 +70,16 @@
   .card {
 		@apply border border-accent w-80 bg-base-300 flex flex-col items-center gap-1 p-5
 	}
+}
+
+@utility btn {
+  @apply bg-secondary border-hidden
+}
+
+.btn-nav {
+  @apply btn-ghost
+}
+
+.bordered {
+  @apply border-3 border-base-300 rounded-2xl
 }
