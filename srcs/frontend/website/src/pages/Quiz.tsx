@@ -5,7 +5,7 @@ import Menu from "../components/Quiz/superUser/Menu";
 
 export default function Quiz() {
 	const [joined, setJoined] = useState<boolean>(false);
-	const superUser: boolean = (false);
+	const superUser: boolean = (true);
 
 	return (
 		<div className=" page-content">
