@@ -25,10 +25,22 @@ def list_users(request):
 			"username": user.username,
 			"email": user.email,
 			"superuser": user.is_superuser,
-			"lastName": user.last_name,
-			"firstName": user.first_name,
 			"teamName": None if not member else member.team.name,
 			"leader":  None if not member else member.is_leader
 		})
- 
+
 	return Response(data, status=200)
+
+
+@api_view(["POST"])
+@permission_classes([IsSuperUser])
+def super_user(request, user_id):
+	user = User.objects.filter(id=user_id).first()
+	if not user:
+		return Response({"success": False}, status=404)
+	if user.is_superuser:
+		user.is_superuser = False
+	else:
+		user.is_superuser = True
+	user.save()
+	return Response({"success": True}, status=200)
