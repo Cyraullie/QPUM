@@ -48,6 +48,7 @@ CSRF_TRUSTED_ORIGINS = os.environ.get("DJANGO_TRUSTED_ORIGINS", "http://localhos
 # Application definition
 
 INSTALLED_APPS = [
+    "django_extensions",
 	'corsheaders',
     'django.contrib.admin',
     'django.contrib.auth',

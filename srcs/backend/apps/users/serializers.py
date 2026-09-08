@@ -26,8 +26,6 @@ class UserSerializer(serializers.ModelSerializer):
             "password",
             "last_login",
             "username",
-            "first_name",
-            "last_name",
             "date_joined",
             "email",
         ]
