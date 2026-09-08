@@ -1,0 +1,540 @@
+name: Update Project Issue Status
+
+on:
+  create:
+  pull_request:
+    types:
+      - opened
+      - closed
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  update-project-status:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # ============================================================
+      # Branch created -> In Progress
+      # ============================================================
+      - name: Set issue to In Progress
+        if: >
+          github.event_name == 'create' &&
+          github.event.ref_type == 'branch'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          BRANCH_NAME: ${{ github.event.ref }}
+        run: |
+          echo "Branch created: $BRANCH_NAME"
+
+          ISSUE_NUMBER=$(echo "$BRANCH_NAME" | grep -oE '^[0-9]+')
+
+          if [ -z "$ISSUE_NUMBER" ]; then
+            echo "No issue number found in branch name."
+            exit 0
+          fi
+
+          echo "Issue number: #$ISSUE_NUMBER"
+
+          # Get issue ID
+          ISSUE_ID=$(gh api graphql \
+            -f query='
+              query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  issue(number: $number) {
+                    id
+                  }
+                }
+              }
+            ' \
+            -f owner="${{ github.repository_owner }}" \
+            -f repo="${{ github.event.repository.name }}" \
+            -F number="$ISSUE_NUMBER" \
+            --jq '.data.repository.issue.id')
+
+          if [ -z "$ISSUE_ID" ]; then
+            echo "Issue not found."
+            exit 0
+          fi
+
+          echo "Issue ID: $ISSUE_ID"
+
+          # Get all Projects containing this issue
+          PROJECT_ITEMS=$(gh api graphql \
+            -f query='
+              query($issueId: ID!) {
+                node(id: $issueId) {
+                  ... on Issue {
+                    projectItems(first: 100) {
+                      nodes {
+                        id
+                        project {
+                          id
+                          number
+                          owner {
+                            ... on User {
+                              login
+                            }
+                            ... on Organization {
+                              login
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ' \
+            -f issueId="$ISSUE_ID")
+
+          echo "Projects containing issue:"
+          echo "$PROJECT_ITEMS"
+
+          # Process every project
+          echo "$PROJECT_ITEMS" | jq -c '.data.node.projectItems.nodes[]' | while read -r ITEM; do
+
+            PROJECT_ID=$(echo "$ITEM" | jq -r '.project.id')
+            ITEM_ID=$(echo "$ITEM" | jq -r '.id')
+
+            echo "----------------------------------------"
+            echo "Project ID: $PROJECT_ID"
+            echo "Item ID: $ITEM_ID"
+
+            # Get Status field
+            STATUS_FIELD=$(gh api graphql \
+              -f query='
+                query($projectId: ID!) {
+                  node(id: $projectId) {
+                    ... on ProjectV2 {
+                      fields(first: 100) {
+                        nodes {
+                          ... on ProjectV2SingleSelectField {
+                            id
+                            name
+                            options {
+                              id
+                              name
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ' \
+              -f projectId="$PROJECT_ID")
+
+            FIELD_ID=$(echo "$STATUS_FIELD" | jq -r '
+              .data.node.fields.nodes[]
+              | select(.name == "Status")
+              | .id
+            ')
+
+            if [ -z "$FIELD_ID" ] || [ "$FIELD_ID" = "null" ]; then
+              echo "Status field not found. Skipping project."
+              continue
+            fi
+
+            STATUS_ID=$(echo "$STATUS_FIELD" | jq -r '
+              .data.node.fields.nodes[]
+              | select(.name == "Status")
+              | .options[]
+              | select(.name == "In Progress")
+              | .id
+            ')
+
+            if [ -z "$STATUS_ID" ] || [ "$STATUS_ID" = "null" ]; then
+              echo "\"In Progress\" option not found. Skipping project."
+              continue
+            fi
+
+            echo "Status field ID: $FIELD_ID"
+            echo "In Progress option ID: $STATUS_ID"
+
+            # Update project item
+            gh api graphql \
+              -f query='
+                mutation(
+                  $project: ID!
+                  $item: ID!
+                  $field: ID!
+                  $status: String!
+                ) {
+                  updateProjectV2ItemFieldValue(
+                    input: {
+                      projectId: $project
+                      itemId: $item
+                      fieldId: $field
+                      value: {
+                        singleSelectOptionId: $status
+                      }
+                    }
+                  ) {
+                    projectV2Item {
+                      id
+                    }
+                  }
+                }
+              ' \
+              -f project="$PROJECT_ID" \
+              -f item="$ITEM_ID" \
+              -f field="$FIELD_ID" \
+              -f status="$STATUS_ID"
+
+            echo "Issue #$ISSUE_NUMBER set to In Progress."
+
+          done
+
+
+      # ============================================================
+      # PR opened -> To Review
+      # ============================================================
+      - name: Set issue to To Review
+        if: >
+          github.event_name == 'pull_request' &&
+          github.event.action == 'opened'
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
+        run: |
+          echo "PR #${{ github.event.pull_request.number }} opened"
+          echo "Branch: $BRANCH_NAME"
+
+          ISSUE_NUMBER=$(echo "$BRANCH_NAME" | grep -oE '^[0-9]+')
+
+          if [ -z "$ISSUE_NUMBER" ]; then
+            echo "No issue number found in branch name."
+            exit 0
+          fi
+
+          echo "Issue number: #$ISSUE_NUMBER"
+
+          # Get issue ID
+          ISSUE_ID=$(gh api graphql \
+            -f query='
+              query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  issue(number: $number) {
+                    id
+                  }
+                }
+              }
+            ' \
+            -f owner="${{ github.repository_owner }}" \
+            -f repo="${{ github.event.repository.name }}" \
+            -F number="$ISSUE_NUMBER" \
+            --jq '.data.repository.issue.id')
+
+          if [ -z "$ISSUE_ID" ]; then
+            echo "Issue not found."
+            exit 0
+          fi
+
+          echo "Issue ID: $ISSUE_ID"
+
+          # Get all Projects containing this issue
+          PROJECT_ITEMS=$(gh api graphql \
+            -f query='
+              query($issueId: ID!) {
+                node(id: $issueId) {
+                  ... on Issue {
+                    projectItems(first: 100) {
+                      nodes {
+                        id
+                        project {
+                          id
+                          number
+                          owner {
+                            ... on User {
+                              login
+                            }
+                            ... on Organization {
+                              login
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ' \
+            -f issueId="$ISSUE_ID")
+
+          echo "Projects containing issue:"
+          echo "$PROJECT_ITEMS"
+
+          # Process every project
+          echo "$PROJECT_ITEMS" | jq -c '.data.node.projectItems.nodes[]' | while read -r ITEM; do
+
+            PROJECT_ID=$(echo "$ITEM" | jq -r '.project.id')
+            ITEM_ID=$(echo "$ITEM" | jq -r '.id')
+
+            echo "----------------------------------------"
+            echo "Project ID: $PROJECT_ID"
+            echo "Item ID: $ITEM_ID"
+
+            # Get Status field
+            STATUS_FIELD=$(gh api graphql \
+              -f query='
+                query($projectId: ID!) {
+                  node(id: $projectId) {
+                    ... on ProjectV2 {
+                      fields(first: 100) {
+                        nodes {
+                          ... on ProjectV2SingleSelectField {
+                            id
+                            name
+                            options {
+                              id
+                              name
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ' \
+              -f projectId="$PROJECT_ID")
+
+            FIELD_ID=$(echo "$STATUS_FIELD" | jq -r '
+              .data.node.fields.nodes[]
+              | select(.name == "Status")
+              | .id
+            ')
+
+            if [ -z "$FIELD_ID" ] || [ "$FIELD_ID" = "null" ]; then
+              echo "Status field not found. Skipping project."
+              continue
+            fi
+
+            STATUS_ID=$(echo "$STATUS_FIELD" | jq -r '
+              .data.node.fields.nodes[]
+              | select(.name == "Status")
+              | .options[]
+              | select(.name == "To Review")
+              | .id
+            ')
+
+            if [ -z "$STATUS_ID" ] || [ "$STATUS_ID" = "null" ]; then
+              echo "\"To Review\" option not found. Skipping project."
+              continue
+            fi
+
+            echo "Status field ID: $FIELD_ID"
+            echo "To Review option ID: $STATUS_ID"
+
+            # Update project item
+            gh api graphql \
+              -f query='
+                mutation(
+                  $project: ID!
+                  $item: ID!
+                  $field: ID!
+                  $status: String!
+                ) {
+                  updateProjectV2ItemFieldValue(
+                    input: {
+                      projectId: $project
+                      itemId: $item
+                      fieldId: $field
+                      value: {
+                        singleSelectOptionId: $status
+                      }
+                    }
+                  ) {
+                    projectV2Item {
+                      id
+                    }
+                  }
+                }
+              ' \
+              -f project="$PROJECT_ID" \
+              -f item="$ITEM_ID" \
+              -f field="$FIELD_ID" \
+              -f status="$STATUS_ID"
+
+            echo "Issue #$ISSUE_NUMBER set to To Review."
+
+          done
+
+
+      # ============================================================
+      # PR merged -> Done
+      # ============================================================
+      - name: Set issue to Done
+        if: >
+          github.event_name == 'pull_request' &&
+          github.event.action == 'closed' &&
+          github.event.pull_request.merged == true
+        env:
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          BRANCH_NAME: ${{ github.event.pull_request.head.ref }}
+        run: |
+          echo "PR #${{ github.event.pull_request.number }} merged"
+          echo "Branch: $BRANCH_NAME"
+
+          ISSUE_NUMBER=$(echo "$BRANCH_NAME" | grep -oE '^[0-9]+')
+
+          if [ -z "$ISSUE_NUMBER" ]; then
+            echo "No issue number found in branch name."
+            exit 0
+          fi
+
+          echo "Issue number: #$ISSUE_NUMBER"
+
+          # Get issue ID
+          ISSUE_ID=$(gh api graphql \
+            -f query='
+              query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  issue(number: $number) {
+                    id
+                  }
+                }
+              }
+            ' \
+            -f owner="${{ github.repository_owner }}" \
+            -f repo="${{ github.event.repository.name }}" \
+            -F number="$ISSUE_NUMBER" \
+            --jq '.data.repository.issue.id')
+
+          if [ -z "$ISSUE_ID" ]; then
+            echo "Issue not found."
+            exit 0
+          fi
+
+          echo "Issue ID: $ISSUE_ID"
+
+          # Get all Projects containing this issue
+          PROJECT_ITEMS=$(gh api graphql \
+            -f query='
+              query($issueId: ID!) {
+                node(id: $issueId) {
+                  ... on Issue {
+                    projectItems(first: 100) {
+                      nodes {
+                        id
+                        project {
+                          id
+                          number
+                          owner {
+                            ... on User {
+                              login
+                            }
+                            ... on Organization {
+                              login
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ' \
+            -f issueId="$ISSUE_ID")
+
+          echo "Projects containing issue:"
+          echo "$PROJECT_ITEMS"
+
+          # Process every project
+          echo "$PROJECT_ITEMS" | jq -c '.data.node.projectItems.nodes[]' | while read -r ITEM; do
+
+            PROJECT_ID=$(echo "$ITEM" | jq -r '.project.id')
+            ITEM_ID=$(echo "$ITEM" | jq -r '.id')
+
+            echo "----------------------------------------"
+            echo "Project ID: $PROJECT_ID"
+            echo "Item ID: $ITEM_ID"
+
+            # Get Status field
+            STATUS_FIELD=$(gh api graphql \
+              -f query='
+                query($projectId: ID!) {
+                  node(id: $projectId) {
+                    ... on ProjectV2 {
+                      fields(first: 100) {
+                        nodes {
+                          ... on ProjectV2SingleSelectField {
+                            id
+                            name
+                            options {
+                              id
+                              name
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ' \
+              -f projectId="$PROJECT_ID")
+
+            FIELD_ID=$(echo "$STATUS_FIELD" | jq -r '
+              .data.node.fields.nodes[]
+              | select(.name == "Status")
+              | .id
+            ')
+
+            if [ -z "$FIELD_ID" ] || [ "$FIELD_ID" = "null" ]; then
+              echo "Status field not found. Skipping project."
+              continue
+            fi
+
+            STATUS_ID=$(echo "$STATUS_FIELD" | jq -r '
+              .data.node.fields.nodes[]
+              | select(.name == "Status")
+              | .options[]
+              | select(.name == "Done")
+              | .id
+            ')
+
+            if [ -z "$STATUS_ID" ] || [ "$STATUS_ID" = "null" ]; then
+              echo "\"Done\" option not found. Skipping project."
+              continue
+            fi
+
+            echo "Status field ID: $FIELD_ID"
+            echo "Done option ID: $STATUS_ID"
+
+            # Update project item
+            gh api graphql \
+              -f query='
+                mutation(
+                  $project: ID!
+                  $item: ID!
+                  $field: ID!
+                  $status: String!
+                ) {
+                  updateProjectV2ItemFieldValue(
+                    input: {
+                      projectId: $project
+                      itemId: $item
+                      fieldId: $field
+                      value: {
+                        singleSelectOptionId: $status
+                      }
+                    }
+                  ) {
+                    projectV2Item {
+                      id
+                    }
+                  }
+                }
+              ' \
+              -f project="$PROJECT_ID" \
+              -f item="$ITEM_ID" \
+              -f field="$FIELD_ID" \
+              -f status="$STATUS_ID"
+
+            echo "Issue #$ISSUE_NUMBER set to Done."
+
+          done
