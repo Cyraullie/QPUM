@@ -37,7 +37,7 @@ export default function QuestionsDatabase() {
   return (
     <div className="page-content">
       <div className="flex items-center">
-        <NavLink to={"/quiz"} className="btn bg-base-100 absolute">
+        <NavLink to={"/quiz"} className="btn absolute">
           <FaArrowLeft />
         </NavLink>
         <h1 className="w-full justify-center text-center">Base de données des questions</h1>
@@ -46,7 +46,7 @@ export default function QuestionsDatabase() {
         pools.map((pool) => {
           const [showNewQuestion, setShowNewQuestion] = useState<boolean>(false);
           return (
-            <div className="border rounded-2xl collapse collapse-arrow mt-4">
+            <div className="bordered bg-base-100 collapse collapse-arrow mt-4">
               <input type="checkbox" name="profile-radio" />
               <div className="collapse-title flex items-center gap-6 justify-center">
                 <h3 className="text-center">Pool de question numéro {pool.id}</h3>
@@ -70,7 +70,7 @@ export default function QuestionsDatabase() {
                   }
 
                   return (
-                    <div className={(question.id === 0 ? "" : "border-t border-base-100") + " flex justify-between p-2"} >
+                    <div className={(question.id === 0 ? "" : "border-t-2 border-base-200") + " flex justify-between p-2"} >
                       <p className="flex items-center">{question.id + 1}.</p>
                       <div className="w-full px-6">
                         {isModifyingQuestion ?
@@ -79,17 +79,17 @@ export default function QuestionsDatabase() {
                               <label className="input join-item w-full">
                                 <input type="text" value={question.question} required />
                               </label>
-                              <button className="btn bg-base-100 join-item" onClick={modifyQuestion} ref={questionButtonRef}>Confirmer</button>
+                              <button className="btn join-item" onClick={modifyQuestion} ref={questionButtonRef}>Confirmer</button>
                             </div>
                             {isModifyingAnswer ?
                               <div className="join w-full">
                                 <label className="input join-item w-full">
                                   <input type="text" value={question.answer} required />
                                 </label>
-                                <button className="btn bg-base-100 join-item" onClick={modifyAnswer} ref={answerButtonRef}>Confirmer</button>
+                                <button className="btn join-item" onClick={modifyAnswer} ref={answerButtonRef}>Confirmer</button>
                               </div>
                               :
-                              <p className="border-t border-base-100 p-2 flex justify-center w-full bg-success">{question.answer}</p>
+                              <p className="border-t-2 border-base-100 p-2 flex justify-center w-full bg-success">{question.answer}</p>
                             }
                           </>
                           :
@@ -102,10 +102,10 @@ export default function QuestionsDatabase() {
                                     <label className="input join-item w-full">
                                       <input type="text" value={question.answer} required />
                                     </label>
-                                    <button className="btn bg-base-100 join-item" onClick={modifyAnswer} ref={answerButtonRef}>Confirmer</button>
+                                    <button className="btn join-item" onClick={modifyAnswer} ref={answerButtonRef}>Confirmer</button>
                                   </div>
                                   :
-                                  <p className="border-t border-base-100 p-2 flex justify-center w-full bg-success">{question.answer}</p>
+                                  <p className="border-t-2 border-base-100 p-2 flex justify-center w-full bg-success">{question.answer}</p>
                                 }
                               </>
                               : null}
@@ -114,8 +114,8 @@ export default function QuestionsDatabase() {
                       </div>
                       <div>
                         <div className="flex">
-                          <button className="btn bg-base-100 " onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? <IoIosArrowUp /> : <IoIosArrowDown />}</button>
-                          <button className="btn bg-base-100 " onClick={() => setIsModifyingQuestion(!isModifyingQuestion)}><FaPen /></button>
+                          <button className="btn " onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? <IoIosArrowUp /> : <IoIosArrowDown />}</button>
+                          <button className="btn " onClick={() => setIsModifyingQuestion(!isModifyingQuestion)}><FaPen /></button>
                           <div className="dropdown dropdown-bottom dropdown-end">
                             <div tabIndex={0} role="button" className="btn bg-error"><FaXmark /></div>
                             <ul tabIndex={-1} className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
@@ -125,7 +125,7 @@ export default function QuestionsDatabase() {
                         </div>
                         {showAnswer ?
                           <div className="flex justify-center">
-                            <button className="btn bg-base-100 w-fit" onClick={() => setIsModifyingAnswer(!isModifyingAnswer)}><FaPen /></button>
+                            <button className="btn w-fit" onClick={() => setIsModifyingAnswer(!isModifyingAnswer)}><FaPen /></button>
                           </div>
                           : null}
                       </div>
@@ -133,15 +133,15 @@ export default function QuestionsDatabase() {
                   );
                 })}
                 <div className="flex justify-end p-2">
-                  <button className="btn bg-base-100" onClick={() => setShowNewQuestion(!showNewQuestion)}>Ajouter une nouvelle question</button>
+                  <button className="btn " onClick={() => setShowNewQuestion(!showNewQuestion)}>Ajouter une nouvelle question</button>
                 </div>
                 {showNewQuestion ?
                   (
-                    <div className="p-4 w-full flex flex-col gap-2 border rounded-2xl border-accent">
+                    <div className="p-4 w-full flex flex-col gap-2 bordered ">
                       <input className="input w-full" type="text" placeholder="La question" required />
                       <input className="input w-full" type="text" placeholder="La réponse" required />
                       <div className="flex justify-end">
-                        <button className="btn bg-base-100 " onClick={createNewQuestion}>Confirmer</button>
+                        <button className="btn " onClick={createNewQuestion}>Confirmer</button>
                       </div>
                     </div>
                   ) : null}
@@ -151,7 +151,7 @@ export default function QuestionsDatabase() {
         })
       }
       <div className="flex justify-end p-4">
-        <button className="btn bg-base-100" onClick={createPool}>Créer un nouveau pool</button>
+        <button className="btn " onClick={createPool}>Créer un nouveau pool</button>
       </div>
     </div >
   );

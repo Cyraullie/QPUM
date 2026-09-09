@@ -4,7 +4,7 @@ import { NavHashLink } from "react-router-hash-link";
 
 export default function Navbar() {
   return (
-    <div className="navbar bg-base-100 shadow-sm ">
+    <div className="navbar bg-base-300 shadow-sm ">
       <div className="navbar-start">
         <div className="dropdown">
           <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
@@ -26,7 +26,7 @@ export default function Navbar() {
           </div>
           <ul
             tabIndex={-1}
-            className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
+            className="menu menu-sm dropdown-content bg-base-300 rounded-box z-1 mt-3 w-52 p-2 shadow"
           >
             <li>
               <NavLink to="/info">Informations</NavLink>
@@ -68,7 +68,7 @@ export default function Navbar() {
             </li>
           </ul>
         </div>
-        <NavLink to="/" className="btn btn-ghost text-xl max-lg:hidden">
+        <NavLink to="/" className="btn-nav text-xl max-lg:hidden">
           Question pour un majorant
         </NavLink>
       </div>
@@ -79,7 +79,7 @@ export default function Navbar() {
               <div tabIndex={0} role="button" className="btn-ghost">
                 QPUM <MdKeyboardArrowDown className="inline" />
               </div>
-              <ul tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
+              <ul tabIndex={-1} className="dropdown-content menu bg-base-300 rounded-box z-1 w-52 p-2 shadow-sm">
                 <li>
                   <NavHashLink to="/#event">L'événement</NavHashLink>
                 </li>
