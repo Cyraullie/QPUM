@@ -1,0 +1,109 @@
+from rest_framework.views import APIView
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+
+from apps.games.models import Game, GameTeam
+from apps.users.models import Team, Member
+from apps.games.serializers import GameSerializer
+from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
+
+# Create your views here.
+
+class GameListCreateView(APIView):
+
+	def get_permissions(self):
+		if self.request.method == "POST":
+			return [
+				IsSuperUser(),
+			]
+
+		if self.request.method == "GET":
+			return [
+				IsUserLambda(),
+			]
+
+		return super().get_permissions()
+
+	def get(self, request):
+		return list_all_games(request)
+
+	def post(self, request):
+		return create_game(request)
+
+
+def create_game(request):
+	serializer = GameSerializer(data=request.data)
+	if not serializer.is_valid():
+
+		errors = {}
+	
+		for field, messages in serializer.errors.items():
+			errors[field] = messages[0]
+	
+		return Response(errors, status=400)
+	game = serializer.save()
+	
+	
+	return Response(GameSerializer(game).data)
+
+def list_all_games(request):
+	games = Game.objects.all()
+	data = []
+	member = Member.objects.filter(user=request.user).first()
+	for game in games:
+		is_registered = False
+		
+		if member is not None:
+			if member.team in game.teams.all():
+				is_registered = True
+  
+		data.append(
+      		{
+				"id": game.id,
+				"code": game.code,
+				"start": game.start_date.strftime("%H:%M"),
+				"end": game.end_date.strftime("%H:%M"),
+				"max_teams": game.max_teams,
+				"nb_teams": len(game.teams.all()),
+				"room": game.room,
+				"registered": is_registered
+			}
+		)
+	return Response(data, status=200)
+
+@api_view(["POST"])
+@permission_classes([IsUserLambda])
+def join_game(request, code):
+	member = Member.objects.filter(user=request.user).first()
+	if not member.is_leader:
+		return Response({"success": False, "error": "Not leader of this team"}, status=403)
+	try:
+		game = Game.objects.get(code=code)
+	except Game.DoesNotExist:
+		return Response(
+			{"success": False, "error": "Game not found"},
+			status=404
+		)
+
+	try:
+		team = Team.objects.get(id=member.team_id)
+	except Team.DoesNotExist:
+		return Response(
+			{"success": False, "error": "Team not found"},
+			status=404
+		)
+	game_teams = GameTeam.objects.filter(team=member.team)
+	for game_team in game_teams:
+		if game_team.game.end_date > game.start_date:
+			return Response({"success": False, "error": "You cannot register 2 sessions with the same schedule"}, status=403)
+			
+	game.teams.add(team)
+
+	return Response({
+		"success": True,
+		"message": "Team joined the game"
+	})
+ 
+#TODO endpoint to start a game (websocket) ?
+#TODO endpoint to unregister to a session
