@@ -7,9 +7,9 @@ export default function Planning() {
   const fakeSessions = createFakeSessions();
   const [selectedSess, setSelecredSess] = useState<sessionT>();
 
-  function sendSelectedSessions()  {
-	  //TODO: Envoyer au back
-	  console.log("Session selectionnée: " + selectedSess)
+  function sendSelectedSessions() {
+    //TODO: Envoyer au back
+    console.log("Session selectionnée: " + selectedSess)
   }
 
   return (
@@ -35,7 +35,7 @@ export default function Planning() {
               return (
                 <tr
                   className={
-                    session.registered ? "bg-secondary" : "" + " rounded-2xl"
+                    session.registered ? "bg-primary" : "" + " rounded-2xl"
                   }
                 >
                   <td>
@@ -48,7 +48,7 @@ export default function Planning() {
                         type="radio"
                         name="choice"
                         className="radio radio-neutral"
-						onClick={() => setSelecredSess(session)}
+                        onClick={() => setSelecredSess(session)}
                         disabled={
                           session.nb_teams < session.max_teams ? false : true
                         }
@@ -60,14 +60,14 @@ export default function Planning() {
                   </td>
                   <td>{session.room}</td>
                   <td
-                    
+
                   > <p className={
-                      session.nb_teams < session.max_teams
-                        ? " text-center bg-success rounded-2xl"
-                        : "text-center bg-error rounded-2xl"
-                    }>
-                    {session.nb_teams}/{session.max_teams}
-					</p>
+                    session.nb_teams < session.max_teams
+                      ? " text-center bg-success rounded-2xl"
+                      : "text-center bg-error rounded-2xl"
+                  }>
+                      {session.nb_teams}/{session.max_teams}
+                    </p>
                   </td>
                 </tr>
               );
