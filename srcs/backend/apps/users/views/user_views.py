@@ -2,7 +2,11 @@ from rest_framework.views import APIView
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
+from rest_framework import status
 
+from django.contrib.auth.hashers import check_password
+from django.core.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
 from django.db.models import Count
 
 from apps.users.models import Member, Team, User
@@ -39,6 +43,8 @@ def super_user(request, user_id):
 	if not user:
 		return Response({"success": False}, status=404)
 	if user.is_superuser:
+		if not check_num_admin():
+			return Response({"success": False}, status=403)
 		user.is_superuser = False
 	else:
 		user.is_superuser = True
@@ -72,8 +78,74 @@ def delete_me(request):
 			return Response({"success": False}, status=403)
 	user.delete()
 	return Response({"success": True}, status=200)
- 
 
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def update_me(request):
+	if not ("username" in request.data or "email" in request.data):
+		return Response(
+			{"error": "Missing information"},
+			status=400
+		)
 
+	serializer = UserSerializer(request.user, data=request.data, partial=True)
+	if serializer.is_valid():
+		serializer.save()
+		return Response(serializer.data)
+	return Response(serializer.errors, status=400)
 
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def change_password(request):
+	old_password = request.data.get("old_password")
+	new_password = request.data.get("new_password")
+	new_password2 = request.data.get("new_password2")
+	
+	if not old_password:
+		return Response(
+			{"error": "Old password required"},
+			status=status.HTTP_400_BAD_REQUEST
+		)
 
+	if check_password(old_password, request.user.password):
+		if not new_password:
+			return Response(
+				{"error": "Password required"},
+				status=status.HTTP_400_BAD_REQUEST
+			)
+		
+		if not new_password2:
+			return Response(
+				{"error": "Password2 required"},
+				status=status.HTTP_400_BAD_REQUEST
+			)
+	
+	
+		if new_password == new_password2:
+			try:
+				user = User.objects.get(id=request.user.id)
+				validate_password(new_password, user)
+				user.set_password(new_password)
+				user.save()
+				return Response(
+					{"valid": True},
+					status=200
+				)
+				
+			except ValidationError as e:
+				for error in e.messages:
+					return Response(
+						{"error": (f"Password validation error: {error}")},
+						status=400
+					)
+	
+		else:
+			return Response(
+				{"error": "Not the same password"},
+				status=400
+			)
+	else:
+		return Response(
+			{"error": "Old password incorrect"},
+			status=status.HTTP_400_BAD_REQUEST
+		)
