@@ -17,7 +17,7 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="max-flex-1 border border-accent rounded-2xl mb-4 bg-base-100">
+      <div className="max-flex-1 bordered mb-4 bg-base-100">
         {sortedTeams.map((team, index) => {
           return (
             <div className="flex p-4" key={index}>
@@ -33,7 +33,7 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
         })
         }
       </div>
-      <div className="flex border border-accent rounded-2xl p-4 justify-between bg-secondary">
+      <div className="flex bordered p-4 justify-between bg-primary">
         <div className="flex w-full justify-start">{yourTeam.rank}</div>
         <div className="flex w-full justify-center">{yourTeam.name}</div>
         {isInfo ?

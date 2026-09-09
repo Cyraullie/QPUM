@@ -1,6 +1,7 @@
-import { FaCheck } from "react-icons/fa";
+import { FaArrowLeft, FaCheck } from "react-icons/fa";
 import createFakeAccountList from "../../../utils/testFunction/createFakeAccountList";
 import { FaXmark } from "react-icons/fa6";
+import { NavLink } from "react-router-dom";
 
 export default function AccountMgmt() {
 	const fakeAccountList = createFakeAccountList();
@@ -11,7 +12,12 @@ export default function AccountMgmt() {
 	}
 	return (
 		<div className="page-content">
-			<h1>Gérer les comptes</h1>
+			<div className="flex items-center">
+				<NavLink to={"/quiz"} className="btn bg-base-100 absolute">
+					<FaArrowLeft />
+				</NavLink>
+				<h1 className="w-full justify-center text-center">Gérer les comptes</h1>
+			</div>
 			<table className="w-full">
 				<thead>
 					<tr>
