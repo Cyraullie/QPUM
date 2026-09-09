@@ -8,7 +8,7 @@ export default function Timer() {
 
 
   return (
-    <div className="radial-progress h-15 w-15 text-accent bg-base-100" style={{ "--value": timeLeft / totalTime * 100 } as React.CSSProperties} role="progressbar" aria-valuenow={timeLeft} aria-valuemax={totalTime}>
+    <div className="radial-progress h-15 w-15 text-secondary bg-base-100" style={{ "--value": timeLeft / totalTime * 100 } as React.CSSProperties} role="progressbar" aria-valuenow={timeLeft} aria-valuemax={totalTime}>
       {timeLeft}s
     </div>
   );
