@@ -9,6 +9,7 @@ from apps.users.models import Member, Team
 from apps.games.models import Game
 from apps.users.serializers import TeamSerializer, MemberSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
+from apps.users.views.verification_views import IsEmailVerified
 
 #TODO block modification of the team if it's in a game
 #TODO disqualified teams
@@ -37,7 +38,7 @@ class TeamListCreateView(APIView):
         return create_team(request)
 
 
-@permission_classes([IsUserLambda])
+@permission_classes([IsUserLambda, IsEmailVerified])
 def create_team(request):
 	if Member.objects.filter(user=request.user).exists():
 		return Response({"success": False, "error": "Already in a team"}, status=403)
@@ -62,7 +63,7 @@ def create_team(request):
 	return Response(TeamSerializer(team).data)
 
 @api_view(["POST"])
-@permission_classes([IsUserLambda])
+@permission_classes([IsUserLambda, IsEmailVerified])
 def join_team(request, id):
 	if Member.objects.filter(user=request.user, is_accepted=True).exists():
 		return Response({"success": False, "error": "Already in a team"}, status=403)
@@ -89,7 +90,7 @@ def join_team(request, id):
 	return Response({"success": True}, status=200)
 
 @api_view(["POST"])
-@permission_classes([IsUserLambda])
+@permission_classes([IsUserLambda, IsEmailVerified])
 def accept_member(request, member_id):
 	member = Member.objects.filter(user=request.user).first()
 	if not member.is_leader:
@@ -107,7 +108,7 @@ def accept_member(request, member_id):
 	return Response({"success": True}, status=200)
 
 @api_view(["POST"])
-@permission_classes([IsUserLambda])
+@permission_classes([IsUserLambda, IsEmailVerified])
 def deny_member(request, member_id):
 	member = Member.objects.filter(user=request.user).first()
 	if not member.is_leader:
@@ -119,7 +120,7 @@ def deny_member(request, member_id):
 	return Response({"success": True}, status=200)
 
 @api_view(["GET"])
-@permission_classes([IsUserLambda])
+@permission_classes([IsUserLambda, IsEmailVerified])
 def list_pending_member(request):
 	member = Member.objects.filter(user=request.user).first()
 	if not member.is_leader:
@@ -128,10 +129,8 @@ def list_pending_member(request):
 	members = Member.objects.filter(team=member.team, is_accepted=False)
 	return Response(MemberSerializer(members, many=True).data, status=200)
  
- 
- 
 @api_view(["GET"])
-@permission_classes([IsUserLambda])
+@permission_classes([IsUserLambda, IsEmailVerified])
 def list_open_teams(request):
 
 	teams = Team.objects.annotate(
@@ -142,13 +141,13 @@ def list_open_teams(request):
 	
 	return Response(TeamSerializer(teams, many=True).data, status=200)
 
-@permission_classes([IsSuperUser])
+@permission_classes([IsSuperUser, IsEmailVerified])
 def list_all_teams(request):
 	teams = Team.objects.all()
 	return Response(TeamSerializer(teams, many=True).data, status=200)
 
 @api_view(["PATCH"])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsEmailVerified])
 def update_team(request, id):
 	team = Team.objects.filter(id=id).first()
 	if not team:
@@ -162,7 +161,7 @@ def update_team(request, id):
 		if not member.is_leader:
 			return Response({"success": False, "error": "Not team's leader"}, status=403)
 	    
-		if request.data.get("is_valid") or request.data.get("score"):
+		if request.data.get("is_valid"):
 			return Response({"success": False, "error": "Not premission to modify that"}, status=403)
  
 	serializer = TeamSerializer(team, data=request.data, partial=True)
@@ -178,7 +177,7 @@ def update_team(request, id):
 	return Response(TeamSerializer(team).data, status=200)
 
 @api_view(["POST"])
-@permission_classes([IsUserLambda])
+@permission_classes([IsUserLambda, IsEmailVerified])
 def leave_team(request):
 	member = Member.objects.filter(user=request.user).first()
 	if not member:
@@ -203,7 +202,7 @@ def leave_team(request):
 	return Response({"success": True}, status=200)
 
 @api_view(["POST"])
-@permission_classes([IsAuthenticated])
+@permission_classes([IsAuthenticated, IsEmailVerified])
 def kick_player(request, member_id):
 	member = Member.objects.filter(id=member_id).first()
 	if not member:
@@ -242,7 +241,7 @@ def kick_player(request, member_id):
 
 
 @api_view(["POST"])
-@permission_classes([IsSuperUser])
+@permission_classes([IsSuperUser, IsEmailVerified])
 def change_leader(request, member_id):
 	member = Member.objects.filter(id=member_id).first()
 	if not member:
@@ -308,3 +307,9 @@ def leaderboard(request, session_id):
 		"leaderboard": leaderboard,
 		"team_rank": me
 	})
+
+@api_view(["GET"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def list_qualified(request):
+	teams = Team.objects.filter(is_qualified=True)
+	return Response(TeamSerializer(teams, many=True).data, status=200)

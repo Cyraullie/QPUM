@@ -133,15 +133,76 @@ uv sync
 
 ---
 
+## Updating database schema
+
+To synchronize the database schema use :
+
+```bash
+uv run python manage.py graph_models -a -o schema.png
+```
+
 ## Project structure
 
 ```
 backend/
-├── apps/
-|   ├── 
-├── config/          # Django project configuration
+├── apps
+│   ├── games
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── __init__.py
+│   │   ├── migrations
+│   │   ├── models.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   ├── views
+│   │   └── views.py
+│   ├── __init__.py
+│   ├── questions
+│   │   ├── admin.py
+│   │   ├── apps.py
+│   │   ├── __init__.py
+│   │   ├── migrations
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── tests.py
+│   │   ├── urls.py
+│   │   └── views
+│   │       ├── __init__.py
+│   │       ├── pool_views.py
+│   │       └── question_views.py
+│   └── users
+│       ├── admin.py
+│       ├── apps.py
+│       ├── auth
+│       │   ├── authentication.py
+│       │   └── __init__.py
+│       ├── authentication.py
+│       ├── __init__.py
+│       ├── migrations
+│       ├── models.py
+│       ├── serializers.py
+│       ├── tests.py
+│       ├── urls.py
+│       └── views
+│           ├── auth_views.py
+│           ├── autorization_views.py
+│           ├── __init__.py
+│           ├── team_views.py
+│           └── user_views.py
+├── config					# Django project configuration
+│   ├── asgi.py
+│   ├── auth.py
+│   ├── __init__.py
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+├── Dockerfile
+├── entrypoint.sh
 ├── manage.py
-├── pyproject.toml   # Project metadata and dependencies
-├── uv.lock          # Locked dependency versions
-└── README.md
+├── pyproject.toml			# Project metadata and dependencies
+├── README.md
+├── schema.png				# Database schema
+└── uv.lock					# Locked dependency versions
+
 ```
+

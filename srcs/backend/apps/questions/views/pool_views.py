@@ -6,10 +6,11 @@ from rest_framework.permissions import IsAuthenticated
 from django.db.models import Q
 
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
+from apps.users.views.verification_views import IsEmailVerified
 
 
 @api_view(["POST"])
-@permission_classes([IsSuperUser])
+@permission_classes([IsSuperUser, IsEmailVerified])
 def create_pool(request):
 	serializer = PoolSerializer(data=request.data)
 	if not serializer.is_valid():

@@ -1,10 +1,14 @@
 from django.urls import path
 from .views.auth_views import register, login
-from .views.team_views import TeamListCreateView, leaderboard, list_pending_member, accept_member, deny_member, change_leader, join_team, list_open_teams, update_team, leave_team, kick_player
+from .views.team_views import TeamListCreateView, list_qualified, leaderboard, list_pending_member, accept_member, deny_member, change_leader, join_team, list_open_teams, update_team, leave_team, kick_player
+from .views.user_views import list_users, super_user, delete_user, delete_me, update_me, change_password
+from .views.verification_views import send_code, validate_code
 
 urlpatterns = [
     path("login/", login),
     path("register/", register),
+    path("email_send/", send_code),
+	path("token_verify/", validate_code),
     
 	path("teams/", TeamListCreateView.as_view()),
     path("teams/<int:id>/join/", join_team),
@@ -17,4 +21,12 @@ urlpatterns = [
     path("teams/members/<int:member_id>/deny/", deny_member),
     path("teams/members/", list_pending_member),
     path("teams/leaderboard/<int:session_id>/", leaderboard),
+    path("teams/qualified/", list_qualified),
+    
+    path("users/", list_users),
+    path("users/<int:user_id>/", super_user),
+    path("users/<int:user_id>/delete/", delete_user),
+    path("users/delete/", delete_me),
+    path("users/update/", update_me),
+    path("users/password/", change_password),
 ]
