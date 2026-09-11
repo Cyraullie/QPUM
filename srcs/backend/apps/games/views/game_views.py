@@ -7,6 +7,7 @@ from apps.games.models import Game, GameTeam
 from apps.users.models import Team, Member
 from apps.games.serializers import GameSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
+from apps.users.views.verification_views import IsEmailVerified
 
 # Create your views here.
 
@@ -16,11 +17,13 @@ class GameListCreateView(APIView):
 		if self.request.method == "POST":
 			return [
 				IsSuperUser(),
+    			IsEmailVerified()
 			]
 
 		if self.request.method == "GET":
 			return [
 				IsUserLambda(),
+    			IsEmailVerified()
 			]
 
 		return super().get_permissions()
@@ -73,7 +76,7 @@ def list_all_games(request):
 	return Response(data, status=200)
 
 @api_view(["POST"])
-@permission_classes([IsUserLambda])
+@permission_classes([IsUserLambda, IsEmailVerified])
 def join_game(request, code):
 	member = Member.objects.filter(user=request.user).first()
 	if not member.is_leader:

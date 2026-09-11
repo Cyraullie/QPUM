@@ -26,8 +26,6 @@ class UserSerializer(serializers.ModelSerializer):
             "password",
             "last_login",
             "username",
-            "first_name",
-            "last_name",
             "date_joined",
             "email",
         ]
@@ -49,7 +47,6 @@ class UserSerializer(serializers.ModelSerializer):
     def update(self, instance, validated_data):
         
         validated_data.pop("password", None)
-        validated_data.pop("email", None)
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
     
