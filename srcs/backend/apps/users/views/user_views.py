@@ -13,10 +13,10 @@ from apps.users.models import Member, Team, User
 from apps.games.models import Game
 from apps.users.serializers import UserSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
-
+from apps.users.views.verification_views import IsEmailVerified
 
 @api_view(["GET"])
-@permission_classes([IsSuperUser])
+@permission_classes([IsSuperUser, IsEmailVerified])
 def list_users(request):
 	users = User.objects.all()
 	
@@ -37,7 +37,7 @@ def list_users(request):
 
 
 @api_view(["POST"])
-@permission_classes([IsSuperUser])
+@permission_classes([IsSuperUser, IsEmailVerified])
 def super_user(request, user_id):
 	user = User.objects.filter(id=user_id).first()
 	if not user:
@@ -56,7 +56,7 @@ def check_num_admin():
     return nb > 1
 
 @api_view(["DELETE"])
-@permission_classes([IsSuperUser])
+@permission_classes([IsSuperUser, IsEmailVerified])
 def delete_user(request, user_id):
 	user = User.objects.filter(id=user_id).first()
 	if not user:
