@@ -22,7 +22,6 @@ export default function AccountMgmt() {
 				<thead>
 					<tr>
 						<th className="text-center p-4">Pseudonyme</th>
-						<th className="text-center p-4">Adresse email</th>
 						<th className="text-center p-4">Nom d'équipe</th>
 						<th className="text-center p-4">Chef d'équipe</th>
 						<th className="text-center p-4">Admin</th>
@@ -33,7 +32,6 @@ export default function AccountMgmt() {
 						return (
 							<tr className="p-4 border-t-2 border-base-200">
 								<td className="text-center p-2">{account.username}</td>
-								<td className="text-center p-2">{account.email}</td>
 								<td className="text-center p-2">{account.superuser || !account.teamName ? <p className="text-error">Pas d'équipe</p> : (account.teamName)}</td>
 								<td className="text-center p-2">{account.leader ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" />}</td>
 								<td className="text-center p-2">
