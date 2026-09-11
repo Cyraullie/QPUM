@@ -51,7 +51,6 @@ class QuestionSerializer(serializers.ModelSerializer):
 
 	def update(self, instance, validated_data):
 		
-		validated_data.pop("name", None)
 		for attr, value in validated_data.items():
 			setattr(instance, attr, value)
 	

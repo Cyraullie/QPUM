@@ -63,5 +63,45 @@ def list_question(request):
 				)
 			),
 		})
+	questions = Question.objects.filter(pool_id=None)
+	
+	data.append({
+		"pool": None,
+		"questions": list(
+			questions.values(
+				"id",
+				"question",
+				"answer",
+				"type",
+			)
+		)
+	})
 
 	return Response(data, status=200)
+
+@api_view(["PATCH"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def update_question(request, question_id):
+	if not ("question" in request.data or "answer" in request.data or "pool_id" in request.data):
+		return Response(
+			{"error": "Missing information"},
+			status=400
+		)
+	
+	question = Question.objects.filter(id=question_id).first()
+	serializer = QuestionSerializer(question, data=request.data, partial=True)
+	if serializer.is_valid():
+		serializer.save()
+		return Response(serializer.data)
+	return Response(serializer.errors, status=400)
+
+
+
+@api_view(["DELETE"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def delete_question(request, question_id):
+	question = Question.objects.filter(id=question_id).first()
+	if not question:
+		return Response({"success": False}, status=404)
+	question.delete()
+	return Response({"success": True}, status=200)
