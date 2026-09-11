@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('users', '0002_member_is_accepted'),
+        ("users", "0003_remove_team_score"),
     ]
 
     operations = [
         migrations.AddField(
-            model_name='team',
-            name='is_qualified',
+            model_name="team",
+            name="is_qualified",
             field=models.BooleanField(default=False),
         ),
     ]

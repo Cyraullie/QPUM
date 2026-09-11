@@ -13,7 +13,11 @@ dependencies = [
     "djangorestframework",
     "djangorestframework-simplejwt>=5.5.1",
     "mysqlclient>=2.2.8",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "pytest-django>=4.12.0",
     "python-dotenv",
+    "tool>=0.8.0",
 ]
 
 [dependency-groups]

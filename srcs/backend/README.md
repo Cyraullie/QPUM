@@ -133,6 +133,16 @@ uv sync
 
 ---
 
+## Test
+
+To run all the test do:
+uv run manage.py test
+
+And to run only a specific file test do:
+uv run manage.py test {path.to.the.test.file}
+
+---
+
 ## Project structure
 
 ```
