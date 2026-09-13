@@ -13,7 +13,7 @@ export default function AccountMgmt() {
 	return (
 		<div className="page-content">
 			<div className="flex items-center">
-				<NavLink to={"/quiz"} className="btn bg-base-100 absolute">
+				<NavLink to={"/quiz"} className="btn absolute">
 					<FaArrowLeft />
 				</NavLink>
 				<h1 className="w-full justify-center text-center">Gérer les comptes</h1>
