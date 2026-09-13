@@ -9,7 +9,8 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
     name: "carotte",
     score: 34,
     rank: 5,
-    ready: false
+    ready: false,
+    qualified: false,
   }
   const fakeTeam = createFakeTeam();
 
@@ -20,7 +21,17 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
       <div className="max-flex-1 bordered mb-4 bg-base-100">
         {sortedTeams.map((team, index) => {
           return (
-            <div className="flex p-4" key={index}>
+            <div className={"flex p-4" +
+              (team.name === yourTeam.name ? " bg-accent text-accent-content" : "") +
+              (isInfo ? " bg-accent text-accent-content" :
+                (team.qualified ?
+                  (team.name === yourTeam.name ?
+                    " bg-warning text-warning-content"
+                    :
+                    " text-warning")
+                  : ""))}
+              key={index}
+            >
               <div className="flex w-full justify-start">{team.rank}</div>
               <div className="flex w-full justify-center">{team.name}</div>
               {isInfo ?
@@ -33,7 +44,13 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
         })
         }
       </div>
-      <div className="flex bordered p-4 justify-between bg-primary">
+      <div className={"flex bordered p-4 justify-between" +
+        (isInfo ?
+          " bg-accent text-accent-content"
+          :
+          (yourTeam.qualified ? " bg-warning text-warning-content"
+            : " bg-accent text-accent-content"))
+      }>
         <div className="flex w-full justify-start">{yourTeam.rank}</div>
         <div className="flex w-full justify-center">{yourTeam.name}</div>
         {isInfo ?

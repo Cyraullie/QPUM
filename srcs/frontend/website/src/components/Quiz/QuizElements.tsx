@@ -85,7 +85,7 @@ export default function QuizElements() {
 							{hearts.map((heart) => {
 								return (
 									(heart ? <FaHeart className="text-primary" />
-										: <FaHeartBroken className="text-primary" />
+										: <FaHeartBroken className="text-base-300" />
 									)
 								);
 							})}
