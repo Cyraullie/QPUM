@@ -4,6 +4,14 @@ from apps.users.models import Team
 
 # Create your models here.
 class Game(models.Model):
+	STATUS_CHOICES = [
+		("C", "Created"),
+		("O", "Open"),
+		("S", "Start"),
+		("E", "End"),
+	]
+    
+    
 	code = models.CharField(
 		max_length=8,
 		unique=True,
@@ -19,6 +27,7 @@ class Game(models.Model):
 	end_date = models.DateTimeField(null=True)
 	max_teams = models.IntegerField(default=50)
 	room = models.CharField(max_length=255, null=False, default="")
+	status = models.CharField(max_length=9, choices=STATUS_CHOICES, default="C")
 	
 	
 class GameTeam(models.Model):
