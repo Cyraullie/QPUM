@@ -44,6 +44,7 @@ ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS","localhost").split(",")
 CSRF_TRUSTED_ORIGINS = os.environ.get("DJANGO_TRUSTED_ORIGINS", "http://localhost:5173").split(",")
 
 ASGI_APPLICATION = 'config.asgi.application'
+FRONTEND_URL=CSRF_TRUSTED_ORIGINS[0]
 
 # CHANNEL_LAYERS = {
 #     "default": {
@@ -59,6 +60,7 @@ ASGI_APPLICATION = 'config.asgi.application'
 INSTALLED_APPS = [
     'channels',
     'corsheaders',
+    "django_extensions",
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -89,7 +91,16 @@ MIDDLEWARE = [
 CORS_ALLOWED_ORIGINS =os.environ.get("CORS_ALLOWED_ORIGINS","").split(",")  ### This should only be applicable in dev mode: tbc if we need to remove in prod to be safe
 
 CORS_ALLOW_CREDENTIALS = os.getenv("CORS_ALLOW_CREDENTIALS") == "True"
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 
+EMAIL_HOST = os.getenv("EMAIL_HOST")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", 587))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")
+
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL")
 
 ROOT_URLCONF = 'config.urls'
 

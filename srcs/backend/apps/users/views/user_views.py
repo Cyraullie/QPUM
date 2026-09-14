@@ -1,0 +1,151 @@
+from rest_framework.views import APIView
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
+from rest_framework.permissions import IsAuthenticated
+from rest_framework import status
+
+from django.contrib.auth.hashers import check_password
+from django.core.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
+from django.db.models import Count
+
+from apps.users.models import Member, Team, User
+from apps.games.models import Game
+from apps.users.serializers import UserSerializer
+from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
+from apps.users.views.verification_views import IsEmailVerified
+
+@api_view(["GET"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def list_users(request):
+	users = User.objects.all()
+	
+	data = []
+	
+	for user in users:
+		member = Member.objects.filter(user_id=user.id, is_accepted=True).first()
+		data.append({
+			"id": user.id,
+			"username": user.username,
+			"email": user.email,
+			"superuser": user.is_superuser,
+			"teamName": None if not member else member.team.name,
+			"leader":  None if not member else member.is_leader
+		})
+
+	return Response(data, status=200)
+
+
+@api_view(["POST"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def super_user(request, user_id):
+	user = User.objects.filter(id=user_id).first()
+	if not user:
+		return Response({"success": False}, status=404)
+	if user.is_superuser:
+		if not check_num_admin():
+			return Response({"success": False}, status=403)
+		user.is_superuser = False
+	else:
+		user.is_superuser = True
+	user.save()
+	return Response({"success": True}, status=200)
+
+def check_num_admin():
+    nb = User.objects.filter(is_superuser=True).count()
+    return nb > 1
+
+@api_view(["DELETE"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def delete_user(request, user_id):
+	user = User.objects.filter(id=user_id).first()
+	if not user:
+		return Response({"success": False}, status=404)
+	if user.is_superuser:
+		if not check_num_admin():
+			return Response({"success": False}, status=403)
+	user.delete()
+	return Response({"success": True}, status=200)
+    
+@api_view(["DELETE"])
+@permission_classes([IsAuthenticated])
+def delete_me(request):
+	user = User.objects.filter(id=request.user.id).first()
+	if not user:
+		return Response({"success": False}, status=404)
+	if user.is_superuser:
+		if not check_num_admin():
+			return Response({"success": False}, status=403)
+	user.delete()
+	return Response({"success": True}, status=200)
+
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def update_me(request):
+	if not ("username" in request.data or "email" in request.data):
+		return Response(
+			{"error": "Missing information"},
+			status=400
+		)
+
+	serializer = UserSerializer(request.user, data=request.data, partial=True)
+	if serializer.is_valid():
+		serializer.save()
+		return Response(serializer.data)
+	return Response(serializer.errors, status=400)
+
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def change_password(request):
+	old_password = request.data.get("old_password")
+	new_password = request.data.get("new_password")
+	new_password2 = request.data.get("new_password2")
+	
+	if not old_password:
+		return Response(
+			{"error": "Old password required"},
+			status=status.HTTP_400_BAD_REQUEST
+		)
+
+	if check_password(old_password, request.user.password):
+		if not new_password:
+			return Response(
+				{"error": "Password required"},
+				status=status.HTTP_400_BAD_REQUEST
+			)
+		
+		if not new_password2:
+			return Response(
+				{"error": "Password2 required"},
+				status=status.HTTP_400_BAD_REQUEST
+			)
+	
+	
+		if new_password == new_password2:
+			try:
+				user = User.objects.get(id=request.user.id)
+				validate_password(new_password, user)
+				user.set_password(new_password)
+				user.save()
+				return Response(
+					{"valid": True},
+					status=200
+				)
+				
+			except ValidationError as e:
+				for error in e.messages:
+					return Response(
+						{"error": (f"Password validation error: {error}")},
+						status=400
+					)
+	
+		else:
+			return Response(
+				{"error": "Not the same password"},
+				status=400
+			)
+	else:
+		return Response(
+			{"error": "Old password incorrect"},
+			status=status.HTTP_400_BAD_REQUEST
+		)

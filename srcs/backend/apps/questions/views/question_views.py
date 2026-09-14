@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 from django.db.models import Q
 
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
+from apps.users.views.verification_views import IsEmailVerified
 
 
 class QuestionListCreateView(APIView):
@@ -15,11 +16,13 @@ class QuestionListCreateView(APIView):
         if self.request.method == "POST":
             return [
                 IsSuperUser(),
+                IsEmailVerified()
             ]
 
         if self.request.method == "GET":
             return [
                 IsSuperUser(),
+                IsEmailVerified()
             ]
 
         return super().get_permissions()
