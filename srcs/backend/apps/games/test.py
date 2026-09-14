@@ -38,6 +38,8 @@ class SessionConsumerTests(TransactionTestCase):
         self.other_user = User.objects.create_user(
             username="player2", email="email_player_2", password="pw"
         )
+        self.user.email_verified = True
+        self.other_user.email_verified = True
 
         self.pool = Pool.objects.create(name="pool_name")
         self.team = Team.objects.create(name="Team A")
@@ -97,7 +99,6 @@ class SessionConsumerTests(TransactionTestCase):
         self.assertFalse(connected)
 
     async def test_unverified_email_user_is_closed_with_4003(self):
-        self.skipTest("email_verified check is currently commented out")
         self.user.email_verified = False
         await self.user.asave()
         communicator = build_communicator(code=self.game.code, user=self.user)

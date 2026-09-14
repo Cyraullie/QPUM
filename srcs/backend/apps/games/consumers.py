@@ -15,10 +15,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.close(code=4003)
             return
 
-        # the verified email feature is not currently here
-        # if not self.user.email_verified:
-        #     await self.close(code=4003)
-        #     return
+        if not self.user.email_verified:
+            await self.close(code=4003)
+            return
 
         await self.accept()
 
