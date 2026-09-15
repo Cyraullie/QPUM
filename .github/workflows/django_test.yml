@@ -44,6 +44,8 @@ jobs:
       DB_PORT: 3306
       DB_USER: django
       DB_PASSWORD: django
+      CORS_ALLOW_CREDENTIALS: False
+      CORS_ALLOWED_ORIGINS: "null"
 
     steps:
       - name: Checkout code
