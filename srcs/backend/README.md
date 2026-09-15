@@ -133,6 +133,16 @@ uv sync
 
 ---
 
+## Test
+
+To run all the test do:
+uv run manage.py test
+
+And to run only a specific file test do:
+uv run manage.py test {path.to.the.test.file}
+
+---
+
 ## Updating database schema
 
 To synchronize the database schema use :
@@ -199,10 +209,9 @@ backend/
 ├── Dockerfile
 ├── entrypoint.sh
 ├── manage.py
-├── pyproject.toml			# Project metadata and dependencies
+├── pyproject.toml   # Project metadata and dependencies
+├── uv.lock          # Locked dependency versions
 ├── README.md
-├── schema.png				# Database schema
-└── uv.lock					# Locked dependency versions
-
+└── schema.png		# Database schema
 ```
 

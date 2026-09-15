@@ -3,6 +3,8 @@ from apps.questions.models import Pool
 from apps.users.models import Team
 
 # Create your models here.
+
+
 class Game(models.Model):
 	STATUS_CHOICES = [
 		("C", "Created"),
@@ -31,19 +33,11 @@ class Game(models.Model):
 	
 	
 class GameTeam(models.Model):
-	game = models.ForeignKey(
-		Game,
-		on_delete=models.CASCADE,
-		related_name="game_teams"
-	)
-	team = models.ForeignKey(
-		Team,
-		on_delete=models.CASCADE,
-		related_name="game_teams"
-	)
-	life = models.IntegerField(default=4)
-	score = models.IntegerField(default=0)
-	is_ready = models.BooleanField(default=False)
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="game_teams")
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="game_teams")
+    life = models.IntegerField(default=4)
+    score = models.IntegerField(default=0)
+    is_ready = models.BooleanField(default=False)
 
-	class Meta:
-		unique_together = ("game", "team")
+    class Meta:
+        unique_together = ("game", "team")

@@ -5,41 +5,79 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
     dependencies = [
-        ('questions', '0001_initial'),
-        ('users', '0003_remove_team_score'),
+        ("questions", "0001_initial"),
+        ("users", "0001_initial"),
     ]
 
     operations = [
         migrations.CreateModel(
-            name='Game',
+            name="Game",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('code', models.CharField(editable=False, max_length=8, unique=True)),
-                ('start_date', models.DateTimeField(null=True)),
-                ('end_date', models.DateTimeField(null=True)),
-                ('pool', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='games', to='questions.pool')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("code", models.CharField(editable=False, max_length=8, unique=True)),
+                ("start_date", models.DateTimeField(null=True)),
+                ("end_date", models.DateTimeField(null=True)),
+                (
+                    "pool",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="games",
+                        to="questions.pool",
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='GameTeam',
+            name="GameTeam",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('score', models.IntegerField(default=0)),
-                ('is_ready', models.BooleanField(default=False)),
-                ('game', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='game_teams', to='games.game')),
-                ('team', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='game_teams', to='users.team')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("score", models.IntegerField(default=0)),
+                ("is_ready", models.BooleanField(default=False)),
+                (
+                    "game",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="game_teams",
+                        to="games.game",
+                    ),
+                ),
+                (
+                    "team",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="game_teams",
+                        to="users.team",
+                    ),
+                ),
             ],
             options={
-                'unique_together': {('game', 'team')},
+                "unique_together": {("game", "team")},
             },
         ),
         migrations.AddField(
-            model_name='game',
-            name='teams',
-            field=models.ManyToManyField(related_name='games', through='games.GameTeam', to='users.team'),
+            model_name="game",
+            name="teams",
+            field=models.ManyToManyField(
+                related_name="games", through="games.GameTeam", to="users.team"
+            ),
         ),
     ]
