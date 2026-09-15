@@ -38,7 +38,10 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
+      
+      - name: Move in backend folder
+        run: cd srcs/backend
+        
       - name: Install system dependencies (mysqlclient)
         run: |
           sudo apt-get update
