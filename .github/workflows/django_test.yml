@@ -2,9 +2,9 @@ name: Django Tests
 
 on:
   push:
-    branches: [ 90-chore-github-workflow-create-worflow ]
+    branches: [ 90-choregithub-workflow-create-worflow ]
   pull_request:
-    branches: [ 90-chore-github-workflow-create-worflow ]
+    branches: [ 90-choregithub-workflow-create-worflow ]
 
 jobs:
   test:
@@ -72,4 +72,3 @@ jobs:
 
       - name: Run tests
         run: uv run python manage.py test
-        
