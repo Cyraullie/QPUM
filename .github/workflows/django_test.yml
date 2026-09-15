@@ -38,6 +38,7 @@ jobs:
       DJANGO_SETTINGS_MODULE: config.settings
       DATABASE_URL: mysql://django:django@127.0.0.1:3306/test_db
       SECRET_KEY: dummy-secret-key-for-ci
+      DB_ENGINE: mysql
 
     steps:
       - name: Checkout code
