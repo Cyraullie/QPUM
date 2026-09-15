@@ -88,7 +88,8 @@ def join_game(request, code):
 			{"success": False, "error": "Game not found"},
 			status=404
 		)
-
+	if game.status != "C":
+		return Response({"success": False, "error": "Subscibtion to this session not open"}, status=403)
 	try:
 		team = Team.objects.get(id=member.team_id)
 	except Team.DoesNotExist:
