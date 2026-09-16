@@ -1,10 +1,13 @@
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Game
 from channels.db import database_sync_to_async
-from asgiref.sync import sync_to_async
 import json
 
-ADMIN_ACTION_HANDLER = {}
+ADMIN_ACTION_HANDLER = {
+    "next": "handle_next_question",
+    "pause": "handle_pause_question",
+    "resolve": "handle_resolve_complain",
+}
 
 PLAYER_ACTION_HANDLER = {
     "answer": "handle_answer",
@@ -14,6 +17,7 @@ PLAYER_ACTION_HANDLER = {
 
 class SessionConsumer(AsyncWebsocketConsumer):
     async def connect(self):
+        # TODO check code to connect
         self.code = self.scope["url_route"]["kwargs"]["code"]
         self.group_name = f"room_{self.code}"
         self.user = self.scope.get("user")
@@ -65,18 +69,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 text_data=json.dumps({"type": "error", "message": "Invalid JSON"})
             )
 
-    @database_sync_to_async
-    def check_room(self):
-        try:
-            game = Game.objects.get(code=self.code)
-            for team in game.teams.all():
-                for member in team.members.all():
-                    if member == self.user:
-                        return True
-            return False
-        except Game.DoesNotExist:
-            return None
-
     async def get_action(self, data):
         action = data.get("action")
         if type(action) != str:
@@ -98,8 +90,72 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
             return getattr(self, user_action)
 
+    async def handle_next_question(self, payload):
+        # TODO
+        # check if the question is finished and pass to the
+        # next question and send it to every user
+        pass
+
+    async def handle_pause_question(self, payload):
+        # TODO
+        # pause the timer and prevent player for
+        # responding
+        pass
+
+    async def handle_resolve_complain(self, payload):
+        # TODO
+        # let an admin choose if the complain of a user
+        # is right and accept the answer giving him
+        # the point for the question
+        pass
+
     async def handle_answer(self, payload):
         answer = payload.get("answer")
         if not answer and type(answer) != str:
             await self.error("invalid payload")
             return
+
+        question = await self.actual_question()
+        if not question:
+            return
+
+        if question == answer:
+            # give points
+            self.send("Correct response !")
+        else:
+            # remove life
+            self.send("Incorrect response...")
+
+    async def handle_complain(self, payload):
+        # TODO
+        # send a message to the admin with the
+        # user/team complaining
+        # there is 2 type of complaining:
+        # - the question seems false
+        # - the player answer seems right
+        pass
+
+    @database_sync_to_async
+    def actual_question(self):
+        # TODO
+        # fetch the question currently playing in the game
+        game = Game.objects.get(code=self.code)
+        question = game.actual_question
+        if not question:
+            self.error("The game haven't started yet.")
+            return None
+        return question
+
+    # actual_question is the value in Game
+
+    @database_sync_to_async
+    def check_room(self):
+        try:
+            game = Game.objects.get(code=self.code)
+            for team in game.teams.all():
+                for member in team.members.all():
+                    if member == self.user:
+                        return True
+            return False
+        except Game.DoesNotExist:
+            return None
