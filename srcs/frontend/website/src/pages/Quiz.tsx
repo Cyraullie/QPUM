@@ -6,7 +6,7 @@ import { NavLink } from "react-router-dom";
 
 export default function Quiz() {
 	const [joined, setJoined] = useState<boolean>(false);
-	const superUser: boolean = (true);
+	const superUser: boolean = (false);
 
 	return (
 		<div className=" page-content">

@@ -65,8 +65,10 @@ export default function QuizElements() {
 			<ListTeam isInfo={false} />
 			<div className="col-span-2 flex flex-col">
 				<div className="flex justify-end p-4">Question {counterQuestions + 1}/{questions.length} </div>
-				<div className="flex bordered w-full p-6 justify-center bg-base-100">
-					{questions[counterQuestions].question}
+				<div className="flex bordered w-full p-6 bg-base-100 ">
+					<p className="text-center font-black w-full">
+						{questions[counterQuestions].question}
+					</p>
 				</div>
 				<div className="w-full flex justify-end">
 					<div className="dropdown dropdown-center">
@@ -79,7 +81,7 @@ export default function QuizElements() {
 				</div>
 				<div className="flex-1"></div>
 				<div className="flex w-full justify-end py-2 gap-6 items-end">
-					<div className="flex flex-col gap-1 bordered bg-base-100 p-2">
+					<div className="flex flex-col gap-1 bordered bg-base-100 p-4 px-8">
 						<div className="flex items-center gap-1">
 							Essais restants :
 							{hearts.map((heart) => {
@@ -112,7 +114,7 @@ export default function QuizElements() {
 					<Timer />
 				</div>
 				<div className="flex justify-center join w-full py-2">
-					<label className="input join-item">
+					<label className="input join-item w-full">
 						<input
 							type="text"
 							placeholder="Votre réponse"
