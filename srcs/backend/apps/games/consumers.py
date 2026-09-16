@@ -147,16 +147,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def actual_question(self):
-        # TODO
-        # fetch the question currently playing in the game
         game = Game.objects.get(code=self.code)
         question = game.actual_question
         if not question:
             self.error("The game haven't started yet.")
             return None
         return question
-
-    # actual_question is the value in Game
 
     @database_sync_to_async
     def check_room(self):
