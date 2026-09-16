@@ -4,6 +4,7 @@ from channels.db import database_sync_to_async
 import json
 
 ADMIN_ACTION_HANDLER = {
+    "start": "handle_start_game",
     "next": "handle_next_question",
     "pause": "handle_pause_question",
     "resolve": "handle_resolve_complain",
@@ -90,6 +91,14 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
             return getattr(self, user_action)
 
+    async def handle_start_game(self, payload):
+        # TODO
+        # - start the game for all player
+        # - link game.actual_question to the
+        #   first question of the pool
+        # - send the question to all player
+        pass
+
     async def handle_next_question(self, payload):
         # TODO
         # check if the question is finished and pass to the
@@ -121,6 +130,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if question == answer:
             # give points
+            # and send the new leaderboard
             self.send("Correct response !")
         else:
             # remove life
