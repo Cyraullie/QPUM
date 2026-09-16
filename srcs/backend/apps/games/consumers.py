@@ -145,6 +145,14 @@ class SessionConsumer(AsyncWebsocketConsumer):
         # - the player answer seems right
         pass
 
+    async def send_question_informations(self):
+        question = await self.actual_question()
+        if not question:
+            return
+
+        # TODO
+        # send the question info to all player
+
     @database_sync_to_async
     def actual_question(self):
         game = Game.objects.get(code=self.code)
