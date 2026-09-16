@@ -52,8 +52,8 @@ def super_user(request, user_id):
 	return Response({"success": True}, status=200)
 
 def check_num_admin():
-    nb = User.objects.filter(is_superuser=True).count()
-    return nb > 1
+	nb = User.objects.filter(is_superuser=True).count()
+	return nb > 1
 
 @api_view(["DELETE"])
 @permission_classes([IsSuperUser, IsEmailVerified])
@@ -66,7 +66,7 @@ def delete_user(request, user_id):
 			return Response({"success": False}, status=403)
 	user.delete()
 	return Response({"success": True}, status=200)
-    
+	
 @api_view(["DELETE"])
 @permission_classes([IsAuthenticated])
 def delete_me(request):
@@ -149,3 +149,33 @@ def change_password(request):
 			{"error": "Old password incorrect"},
 			status=status.HTTP_400_BAD_REQUEST
 		)
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated, IsEmailVerified])
+def profile(request):
+	data = []
+	user = User.objects.filter(id=request.user.id).first()
+
+	
+	data_m = []
+	if not user.is_superuser:
+		team = Member.objects.filter(user=user).first().team
+		members = Member.objects.filter(team=team)
+		for member in members:
+			data_m.append({
+				"id": member.user.id,
+				"username": member.user.username,
+				"is_leader": member.is_leader
+			})
+	
+	data.append({
+		"id": user.id,
+		"username": user.username,
+		"email": user.email,
+		"team": None if user.is_superuser else {
+			"name": team.name,
+			"members": data_m
+		}
+	})
+	
+	return Response(data, status=200)
