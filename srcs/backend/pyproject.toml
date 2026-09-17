@@ -26,5 +26,6 @@ dev = [
     "ruff",
     "pytest",
     "pytest-django",
+    "pygraphviz>=2.0.1",
 ]
 

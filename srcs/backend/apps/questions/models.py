@@ -13,5 +13,5 @@ class Question(models.Model):
     question = models.TextField()
     answer = models.TextField()
     type = models.CharField(max_length=10, choices=TYPES_CHOICES, default="open")
-    pool = models.ForeignKey(Pool, on_delete=models.CASCADE, related_name="questions")
+    pool = models.ForeignKey(Pool, blank=True, null=True, on_delete=models.SET_NULL, related_name="questions")
         
