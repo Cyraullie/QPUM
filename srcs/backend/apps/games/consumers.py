@@ -37,10 +37,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
         check = await self.check_room()
 
         if check is None:
-            await self.error(text_data="Game does not exist.")
+            await self.error("Game does not exist.")
             await self.close()
         elif not check:
-            await self.error(text_data="You didn't subscribed for that room.")
+            await self.error("You didn't subscribed for that room.")
             await self.close()
 
         await self.send(text_data="connection enabled")

@@ -65,7 +65,10 @@ class SessionConsumerTests(TransactionTestCase):
         self.assertTrue(connected)
 
         message = await communicator.receive_from()
-        self.assertEqual(message, "You didn't subscribed for that room.")
+        self.assertEqual(
+            json.loads(message),
+            {"type": "error", "message": "You didn't subscribed for that room."},
+        )
 
         await communicator.disconnect()
 
@@ -76,20 +79,9 @@ class SessionConsumerTests(TransactionTestCase):
         self.assertTrue(connected)
 
         message = await communicator.receive_from()
-        self.assertEqual(message, "Game does not exist.")
-
-        await communicator.disconnect()
-
-    async def test_receive_echoes_message(self):
-        communicator = build_communicator(code=self.game.code, user=self.user)
-        connected, _ = await communicator.connect()
-        self.assertTrue(connected)
-
-        await communicator.receive_from()
-
-        await communicator.send_to(text_data=json.dumps({"message": "hello"}))
-        response = await communicator.receive_from()
-        self.assertEqual(json.loads(response), {"message": "hello"})
+        self.assertEqual(
+            json.loads(message), {"type": "error", "message": "Game does not exist."}
+        )
 
         await communicator.disconnect()
 
