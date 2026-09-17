@@ -1,7 +1,7 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { FaSearch } from "react-icons/fa";
-import { createFakeTeam } from "../utils/testFunction/createFakeTeam";
 import type { teamT } from "../utils/type/teamType";
+import { createFakeTeam } from "../utils/testFunction/createFakeTeam";
 
 export default function Team() {
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
@@ -13,9 +13,7 @@ export default function Team() {
   const yourTeam: teamT = {
     id: 0,
     name: "carotte",
-    score: 34,
-    rank: 5,
-    is_ready: false
+    is_valid: true
   }
 
   const searchedTeams = fakeTeam.filter((team) => {
