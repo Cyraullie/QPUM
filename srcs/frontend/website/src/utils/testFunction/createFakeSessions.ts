@@ -1,0 +1,66 @@
+import type { sessionT } from "../type/sessionType";
+
+export default function createFakeSessions(): sessionT[] {
+  return [
+    {
+      id: 0,
+      start: "13:00",
+      end: "14:00",
+      max_teams: 50,
+      nb_teams: 50,
+      room: "Le studio d'Alex",
+      code: "C4C4",
+	  registered: false,
+    },
+    {
+      id: 1,
+      start: "13:00",
+      end: "14:00",
+      max_teams: 70,
+      nb_teams: 67,
+      room: "La chambre du frère à kiki",
+      code: "B1T3",
+	  registered: false,
+    },
+    {
+      id: 2,
+      start: "14:00",
+      end: "15:00",
+      max_teams: 80,
+      nb_teams: 69,
+      room: "La chambre à Cyril",
+      code: "PR0UT",
+	  registered: true,
+    },
+    {
+      id: 3,
+      start: "15:00",
+      end: "16:00",
+      max_teams: 50,
+      nb_teams: 42,
+      room: "La chambre de bourgeoise à Dana",
+      code: "CR0TT3",
+	  registered: false,
+    },
+    {
+      id: 4,
+      start: "16:00",
+      end: "17:00",
+      max_teams: 50,
+      nb_teams: 50,
+      room: "Asgard",
+      code: "P1P1",
+	  registered: false,
+    },
+    {
+      id: 5,
+      start: "17:00",
+      end: "18:00",
+      max_teams: 700,
+      nb_teams: 666,
+      room: "Foundation",
+      code: "C0N",
+	  registered: false,
+    },
+  ];
+}

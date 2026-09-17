@@ -47,7 +47,7 @@ export default function RegisterForm({
   }
 
   return (
-    <fieldset className="fieldset bg-base-300 border-primary rounded-box w-xs border p-4 mx-auto">
+    <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
       <legend className="fieldset-legend">Inscription</legend>
       <form className="flex flex-col">
         {failure ? (
@@ -90,7 +90,7 @@ export default function RegisterForm({
         />
 
         <button
-          className="btn btn-neutral mt-4 mx-auto mb-4"
+          className="btn mt-4 mx-auto mb-4"
           onClick={(e) => {
             checkAndSend();
             e.preventDefault();

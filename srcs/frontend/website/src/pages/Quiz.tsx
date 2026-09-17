@@ -1,42 +1,38 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useState } from "react";
 import QuizPage from "../components/Quiz/QuizPage";
+import Planning from "../components/Quiz/Planning";
+import Menu from "../components/Quiz/superUser/Menu";
+import { NavLink } from "react-router-dom";
 
 export default function Quiz() {
-  const [code, setCode] = useState<string>("");
-  const codeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCode(e.target.value);
-  };
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const [joined, setJoined] = useState<boolean>(false);
+	const [joined, setJoined] = useState<boolean>(false);
+	const superUser: boolean = (false);
 
-  const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === "Enter")
-      buttonRef.current?.click();
-  };
-
-  function handleCode() {
-    // TODO: this function
-    console.log("code quiz room");
-  }
-
-  return (
-    <div className="h-[calc(100vh-6rem)] page-content">
-      <label className="toggle" >
-        <input type="checkbox" onClick={() => setJoined(!joined)} />
-      </label >
-      {joined ?
-        <QuizPage />
-        :
-        <>
-          <h1 className="h-20">Bienvenue au quiz !</h1>
-          <div className="grid grid-cols-2">
-            <div>
-              <h2>As-tu déjà créé / rejoint une équipe ?</h2>
-
-            </div>
-
-          </div>
-        </>}
-    </div>
-  );
+	return (
+		<div className=" page-content">
+			{superUser ?
+				<Menu />
+				:
+				(
+					<>
+						<label className="toggle" >
+							<input type="checkbox" onClick={() => setJoined(!joined)} />
+						</label >
+						{joined ?
+							<QuizPage />
+							:
+							<>
+								<h1 className="h-20">Bienvenue au quiz !</h1>
+								<h2>As-tu déjà créé / rejoint une équipe ?</h2>
+								<div className="flex justify-center">
+									<NavLink to={"/team"} className="btn">
+										<p>Va en rejoindre une</p>
+									</NavLink>
+								</div>
+								<Planning />
+							</>}
+					</>
+				)}
+		</div>
+	);
 }
