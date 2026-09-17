@@ -17,10 +17,14 @@ PLAYER_ACTION_HANDLER = {
 
 
 class SessionConsumer(AsyncWebsocketConsumer):
-    def question_message(self, event)
-        self.send(text_data=json.dumps({
-            "message" event["message"]
-        }))
+    def question_message(self, event):
+        self.send(
+            text_data=json.dumps(
+                {
+                    "message": event["message"],
+                }
+            )
+        )
 
     async def connect(self):
         # TODO check code to connect
@@ -47,10 +51,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.error(text_data="You didn't subscribed for that room.")
             await self.close()
 
-        await self.channel_layers.group_add(
-            self.group_name,
-            self.channel_name
-        )
+        await self.channel_layers.group_add(self.group_name, self.channel_name)
 
         await self.send(text_data="connection enabled")
 
@@ -113,6 +114,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         # TODO
         # check if the question is finished and pass to the
         # next question and send it to every user
+        # setup every life value to 3
         pass
 
     async def handle_pause_question(self, payload):
@@ -164,11 +166,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
             self.group_name,
             {
                 "type": "question_message",
-                "message": {
-                    "type": question.type,
-                    "question": question.question
-                }
-            }
+                "message": {"type": question.type, "question": question.question},
+            },
         )
 
     @database_sync_to_async
