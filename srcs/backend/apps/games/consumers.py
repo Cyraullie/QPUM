@@ -27,7 +27,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     async def connect(self):
-        # TODO check code to connect
         self.code = self.scope["url_route"]["kwargs"]["code"]
         self.group_name = f"room_{self.code}"
         self.user = self.scope.get("user")
