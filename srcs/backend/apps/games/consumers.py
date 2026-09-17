@@ -51,7 +51,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.error("You didn't subscribed for that room.")
             await self.close()
 
-        await self.channel_layers.group_add(self.group_name, self.channel_name)
+        await self.channel_layer.group_add(self.group_name, self.channel_name)
 
         await self.send(text_data="connection enabled")
 
@@ -169,7 +169,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not question:
             return
 
-        await self.channel_layers.group_send(
+        await self.channel_layer.group_send(
             self.group_name,
             {
                 "type": "question_message",
