@@ -26,3 +26,29 @@ def create_pool(request):
 	
 	return Response(PoolSerializer(pool).data)
 
+@api_view(["PATCH"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def update_pool(request, pool_id):
+	if not "name" in request.data:
+		return Response(
+			{"error": "Missing information"},
+			status=400
+		)
+	
+	pool = Pool.objects.filter(id=pool_id).first()
+	serializer = PoolSerializer(pool, data=request.data, partial=True)
+	if serializer.is_valid():
+		serializer.save()
+		return Response(serializer.data)
+	return Response(serializer.errors, status=400)
+
+
+
+@api_view(["DELETE"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def delete_pool(request, pool_id):
+	pool = Pool.objects.filter(id=pool_id).first()
+	if not pool:
+		return Response({"success": False}, status=404)
+	pool.delete()
+	return Response({"success": True}, status=200)
