@@ -8,6 +8,7 @@ ADMIN_ACTION_HANDLER = {
     "next": "handle_next_question",
     "pause": "handle_pause_question",
     "resolve": "handle_resolve_complain",
+    "timer": "handle_end_timer",
 }
 
 PLAYER_ACTION_HANDLER = {
@@ -116,6 +117,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
         # let an admin choose if the complain of a user
         # is right and accept the answer giving him
         # the point for the question
+        pass
+
+    async def handle_end_timer(self, payload):
+        # TODO
+        # handle the message from the admin that
+        # the timer have finished and
+        # send the answer to all player
         pass
 
     async def handle_answer(self, payload):
