@@ -17,6 +17,11 @@ PLAYER_ACTION_HANDLER = {
 
 
 class SessionConsumer(AsyncWebsocketConsumer):
+    def question_message(self, event)
+        self.send(text_data=json.dumps({
+            "message" event["message"]
+        }))
+
     async def connect(self):
         # TODO check code to connect
         self.code = self.scope["url_route"]["kwargs"]["code"]
@@ -41,6 +46,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
         elif not check:
             await self.error(text_data="You didn't subscribed for that room.")
             await self.close()
+
+        await self.channel_layers.group_add(
+            self.group_name,
+            self.channel_name
+        )
 
         await self.send(text_data="connection enabled")
 
@@ -150,8 +160,16 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not question:
             return
 
-        # TODO
-        # send the question info to all player
+        await self.channel_layers.group_send(
+            self.group_name,
+            {
+                "type": "question_message",
+                "message": {
+                    "type": question.type,
+                    "question": question.question
+                }
+            }
+        )
 
     @database_sync_to_async
     def actual_question(self):
