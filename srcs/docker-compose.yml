@@ -41,6 +41,20 @@ services:
     networks:
       - qpum_network
 
+  redis:
+    image: redis:7-alpine
+    profiles: [dev, prod, serv]
+    container_name: redis
+    restart: unless-stopped
+    command: ["redis-server"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - qpum_network
+      
   backend:
     build:
       context: ./backend
