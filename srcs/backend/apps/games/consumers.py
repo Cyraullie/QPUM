@@ -18,8 +18,16 @@ PLAYER_ACTION_HANDLER = {
 
 
 class SessionConsumer(AsyncWebsocketConsumer):
+    def question_message(self, event):
+        self.send(
+            text_data=json.dumps(
+                {
+                    "message": event["message"],
+                }
+            )
+        )
+
     async def connect(self):
-        # TODO check code to connect
         self.code = self.scope["url_route"]["kwargs"]["code"]
         self.group_name = f"room_{self.code}"
         self.user = self.scope.get("user")
@@ -42,6 +50,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
         elif not check:
             await self.error("You didn't subscribed for that room.")
             await self.close()
+
+        await self.channel_layer.group_add(self.group_name, self.channel_name)
 
         await self.send(text_data="connection enabled")
 
@@ -104,6 +114,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         # TODO
         # check if the question is finished and pass to the
         # next question and send it to every user
+        # setup every life value to 3
         pass
 
     async def handle_pause_question(self, payload):
@@ -158,13 +169,18 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not question:
             return
 
-        # TODO
-        # send the question info to all player
+        await self.channel_layer.group_send(
+            self.group_name,
+            {
+                "type": "question_message",
+                "message": {"type": question.type, "question": question.question},
+            },
+        )
 
     @database_sync_to_async
     def actual_question(self):
         game = Game.objects.get(code=self.code)
-        question = game.actual_question
+        question = game.question_timer.question
         if not question:
             self.error("The game haven't started yet.")
             return None
