@@ -1,0 +1,222 @@
+import itertools
+from datetime import timedelta
+from django.utils import timezone
+from rest_framework.test import APITestCase
+from django.contrib.auth import get_user_model
+from apps.users.models import Team, Member
+from apps.games.models import Game, GameTeam
+from apps.questions.models import Pool
+
+User = get_user_model()
+
+
+class GamesTestsBase(APITestCase):
+
+	_team_counter = itertools.count(1)
+
+	def create_user(self, username="user", password="pass1234", is_superuser=False, email_verified=True):
+		user = User.objects.create_user(
+			username=username,
+			password=password,
+			email=f"{username}@test.com",
+			email_verified=email_verified,
+		)
+		user.is_superuser = is_superuser
+		user.save()
+		return user
+
+	def create_team_with_leader(self, leader):
+		team = Team.objects.create(name=f"Team {next(self._team_counter)}")
+		Member.objects.create(team=team, user=leader, is_leader=True, is_accepted=True)
+		return team
+
+	def create_pool(self):
+		return Pool.objects.create()
+
+	def create_game(self, pool=None, status="C", start_date=None, end_date=None, max_teams=50, room="Room 1"):
+		pool = pool or self.create_pool()
+		start_date = start_date or timezone.now() + timedelta(hours=1)
+		end_date = end_date or start_date + timedelta(hours=2)
+		return Game.objects.create(
+			code=str(uuid_like()),
+			pool=pool,
+			status=status,
+			start_date=start_date,
+			end_date=end_date,
+			max_teams=max_teams,
+			room=room,
+		)
+
+
+def uuid_like():
+	import uuid
+	return str(uuid.uuid4())[:8].upper()
+
+
+class ListGamesTests(GamesTestsBase):
+
+	def setUp(self):
+		self.pool = self.create_pool()
+		self.leader = self.create_user("leader")
+		self.team = self.create_team_with_leader(self.leader)
+		self.game1 = self.create_game(pool=self.pool, room="Room 1")
+		self.game2 = self.create_game(pool=self.pool, room="Room 2")
+
+	def test_list_games_as_lambda(self):
+		self.client.force_authenticate(user=self.leader)
+		response = self.client.get("/games/")
+		self.assertEqual(response.status_code, 200)
+		self.assertEqual(len(response.data), 2)
+
+	def test_list_games_shows_registered_true(self):
+		GameTeam.objects.create(game=self.game1, team=self.team)
+		self.client.force_authenticate(user=self.leader)
+		response = self.client.get("/games/")
+		game1_entry = next(g for g in response.data if g["id"] == self.game1.id)
+		game2_entry = next(g for g in response.data if g["id"] == self.game2.id)
+		self.assertTrue(game1_entry["registered"])
+		self.assertFalse(game2_entry["registered"])
+
+	def test_list_games_nb_teams_count(self):
+		GameTeam.objects.create(game=self.game1, team=self.team)
+		self.client.force_authenticate(user=self.leader)
+		response = self.client.get("/games/")
+		game1_entry = next(g for g in response.data if g["id"] == self.game1.id)
+		self.assertEqual(game1_entry["nb_teams"], 1)
+
+	def test_list_games_unauthenticated(self):
+		response = self.client.get("/games/")
+		self.assertEqual(response.status_code, 401)
+
+
+class CreateGameTests(GamesTestsBase):
+
+	def setUp(self):
+		self.superuser = self.create_user("admin", is_superuser=True)
+		self.lambda_user = self.create_user("lambda")
+		self.pool = self.create_pool()
+
+	def valid_payload(self, **overrides):
+		start = timezone.now() + timedelta(days=1)
+		end = start + timedelta(hours=2)
+		payload = {
+			"pool": self.pool.id,
+			"start_date": start.isoformat(),
+			"end_date": end.isoformat(),
+			"max_teams": 20,
+			"room": "Room A",
+		}
+		payload.update(overrides)
+		return payload
+
+
+	def test_create_game_success(self):
+		self.client.force_authenticate(user=self.superuser)
+		response = self.client.post("/games/", self.valid_payload())
+		self.assertEqual(response.status_code, 200)
+		self.assertTrue(Game.objects.filter(room="Room A").exists())
+
+	def test_create_game_generates_code(self):
+		self.client.force_authenticate(user=self.superuser)
+		response = self.client.post("/games/", self.valid_payload())
+		game = Game.objects.get(room="Room A")
+		self.assertEqual(len(game.code), 8)
+
+	def test_create_game_end_before_start_rejected(self):
+		start = timezone.now() + timedelta(days=1)
+		end = start - timedelta(hours=1)
+		self.client.force_authenticate(user=self.superuser)
+		response = self.client.post("/games/", self.valid_payload(
+			start_date=start.strftime("%d/%m/%Y %H:%M"),
+			end_date=end.strftime("%d/%m/%Y %H:%M"),
+		))
+		self.assertEqual(response.status_code, 400)
+
+	def test_create_game_as_lambda_forbidden(self):
+		self.client.force_authenticate(user=self.lambda_user)
+		response = self.client.post("/games/", self.valid_payload())
+		self.assertEqual(response.status_code, 403)
+
+	def test_create_game_unauthenticated(self):
+		response = self.client.post("/games/", self.valid_payload())
+		self.assertEqual(response.status_code, 401)
+
+	def test_create_game_invalid_pool(self):
+		self.client.force_authenticate(user=self.superuser)
+		response = self.client.post("/games/", self.valid_payload(pool=9999))
+		self.assertEqual(response.status_code, 400)
+
+
+class JoinGameTests(GamesTestsBase):
+
+	def setUp(self):
+		self.leader = self.create_user("leader")
+		self.team = self.create_team_with_leader(self.leader)
+		self.pool = self.create_pool()
+		self.client.force_authenticate(user=self.leader)
+
+	def test_join_game_success(self):
+		game = self.create_game(pool=self.pool, status="C")
+		response = self.client.post(f"/games/{game.code}/join/")
+		self.assertEqual(response.status_code, 200)
+		self.assertTrue(response.data["success"])
+		self.assertTrue(GameTeam.objects.filter(game=game, team=self.team).exists())
+
+	def test_join_game_not_leader(self):
+		other_user = self.create_user("member")
+		Member.objects.create(team=self.team, user=other_user, is_accepted=True)
+		self.client.force_authenticate(user=other_user)
+		game = self.create_game(pool=self.pool, status="C")
+		response = self.client.post(f"/games/{game.code}/join/")
+		self.assertEqual(response.status_code, 403)
+
+	def test_join_game_not_found(self):
+		response = self.client.post("/games/UNKNOWN1/join/")
+		self.assertEqual(response.status_code, 404)
+
+	def test_join_game_wrong_status(self):
+		game = self.create_game(pool=self.pool, status="O")
+		response = self.client.post(f"/games/{game.code}/join/")
+		self.assertEqual(response.status_code, 403)
+
+	def test_join_game_overlapping_schedule_rejected(self):
+		game1 = self.create_game(
+			pool=self.pool,
+			status="C",
+			start_date=timezone.now() + timedelta(hours=1),
+			end_date=timezone.now() + timedelta(hours=3),
+		)
+		GameTeam.objects.create(game=game1, team=self.team)
+
+		game2 = self.create_game(
+			pool=self.pool,
+			status="C",
+			start_date=timezone.now() + timedelta(hours=2),  # chevauche game1
+			end_date=timezone.now() + timedelta(hours=4),
+		)
+		response = self.client.post(f"/games/{game2.code}/join/")
+		self.assertEqual(response.status_code, 403)
+
+	def test_join_game_non_overlapping_schedule_allowed(self):
+		game1 = self.create_game(
+			pool=self.pool,
+			status="C",
+			start_date=timezone.now() + timedelta(hours=1),
+			end_date=timezone.now() + timedelta(hours=2),
+		)
+		GameTeam.objects.create(game=game1, team=self.team)
+
+		game2 = self.create_game(
+			pool=self.pool,
+			status="C",
+			start_date=timezone.now() + timedelta(hours=3),  # après la fin de game1
+			end_date=timezone.now() + timedelta(hours=4),
+		)
+		response = self.client.post(f"/games/{game2.code}/join/")
+		self.assertEqual(response.status_code, 200)
+
+	def test_join_game_unauthenticated(self):
+		self.client.force_authenticate(user=None)
+		game = self.create_game(pool=self.pool, status="C")
+		response = self.client.post(f"/games/{game.code}/join/")
+		self.assertEqual(response.status_code, 401)
