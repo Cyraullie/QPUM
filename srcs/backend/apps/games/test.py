@@ -41,7 +41,7 @@ class SessionConsumerTests(TransactionTestCase):
         self.user.email_verified = True
         self.other_user.email_verified = True
 
-        self.pool = Pool.objects.create(name="pool_name")
+        self.pool = Pool.objects.create()
         self.team = Team.objects.create(name="Team A")
         self.game = Game.objects.create(code="ABC123", pool=self.pool)
         self.game.teams.add(self.team)
