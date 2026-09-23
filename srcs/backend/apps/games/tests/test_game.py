@@ -220,3 +220,72 @@ class JoinGameTests(GamesTestsBase):
 		game = self.create_game(pool=self.pool, status="C")
 		response = self.client.post(f"/games/{game.code}/join/")
 		self.assertEqual(response.status_code, 401)
+  
+class JoinGameMaxTeamsTests(GamesTestsBase):
+    def setUp(self):
+        self.pool = self.create_pool()
+        self.game = self.create_game(pool=self.pool, status="C", max_teams=1)
+
+        # Une équipe rejoint déjà la game pour atteindre la limite (max_teams=1)
+        self.filler_leader = self.create_user("filler_leader")
+        self.filler_team = self.create_team_with_leader(self.filler_leader)
+        GameTeam.objects.create(game=self.game, team=self.filler_team)
+
+        self.leader = self.create_user("leader")
+        self.team = self.create_team_with_leader(self.leader)
+        self.client.force_authenticate(user=self.leader)
+
+    def test_join_game_rejected_when_max_teams_reached(self):
+        response = self.client.post(f"/games/{self.game.code}/join/")
+        self.assertEqual(response.status_code, 403)
+        self.assertFalse(GameTeam.objects.filter(game=self.game, team=self.team).exists())
+
+
+class UnregisterGameTests(GamesTestsBase):
+
+    def setUp(self):
+        self.leader = self.create_user("leader")
+        self.team = self.create_team_with_leader(self.leader)
+        self.pool = self.create_pool()
+        self.client.force_authenticate(user=self.leader)
+
+    def test_unregister_success(self):
+        game = self.create_game(pool=self.pool, status="C")
+        GameTeam.objects.create(game=game, team=self.team)
+
+        response = self.client.delete(f"/games/{game.code}/unjoin/")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["success"])
+        self.assertFalse(GameTeam.objects.filter(game=game, team=self.team).exists())
+
+    def test_unregister_not_leader(self):
+        other_user = self.create_user("member")
+        Member.objects.create(team=self.team, user=other_user, is_accepted=True)
+        game = self.create_game(pool=self.pool, status="C")
+        GameTeam.objects.create(game=game, team=self.team)
+
+        self.client.force_authenticate(user=other_user)
+        response = self.client.delete(f"/games/{game.code}/unjoin/")
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(GameTeam.objects.filter(game=game, team=self.team).exists())
+
+    def test_unregister_game_not_found(self):
+        response = self.client.delete("/games/UNKNOWN1/unjoin/")
+        self.assertEqual(response.status_code, 404)
+
+    def test_unregister_rejected_when_status_not_created(self):
+        for status in ["O", "S", "E"]:
+            with self.subTest(status=status):
+                game = self.create_game(pool=self.pool, status=status)
+                GameTeam.objects.create(game=game, team=self.team)
+
+                response = self.client.delete(f"/games/{game.code}/unjoin/")
+                self.assertEqual(response.status_code, 403)
+                # l'inscription ne doit pas être supprimée puisque refusée
+                self.assertTrue(GameTeam.objects.filter(game=game, team=self.team).exists())
+
+    def test_unregister_unauthenticated(self):
+        self.client.force_authenticate(user=None)
+        game = self.create_game(pool=self.pool, status="C")
+        response = self.client.delete(f"/games/{game.code}/unjoin/")
+        self.assertEqual(response.status_code, 401)
