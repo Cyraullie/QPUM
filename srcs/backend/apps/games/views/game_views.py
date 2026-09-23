@@ -131,8 +131,7 @@ def unregister_game(request, code):
 			{"success": False, "error": "Team not found"},
 			status=404
 		)
-	GameTeam.objects.filter(team=member.team, game=game).first().delete()
-	#game.teams.delete(team)
+	GameTeam.objects.filter(team=team, game=game).first().delete()
 	return Response({
 		"success": True,
 		"message": "Team unregister to this game"
