@@ -3,8 +3,8 @@ export type teamT = {
 	name: string,
 	score: number,
 	rank: number,
-	ready: boolean,
-	qualified: boolean
+	is_ready: boolean,
+	is_qualified: boolean
 }
 
 export const defaultTeam: teamT = {
@@ -12,6 +12,6 @@ export const defaultTeam: teamT = {
 	name: "",
 	score: 0,
 	rank: 0,
-	ready: false,
-	qualified: false
+	is_ready: false,
+	is_qualified: false
 }

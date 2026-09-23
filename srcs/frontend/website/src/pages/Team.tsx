@@ -1,7 +1,8 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { FaCrown, FaSearch } from "react-icons/fa";
+import { FaCheck, FaCrown, FaSearch } from "react-icons/fa";
 import { createFakeTeam } from "../utils/testFunction/createFakeTeam";
 import type { accountT } from "../utils/type/accountType";
+import { FaXmark } from "react-icons/fa6";
 
 export default function Team() {
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
@@ -20,18 +21,33 @@ export default function Team() {
       name: "carotte",
       members: [
         {
-          "id": 3,
+          "id": 1,
           "username": "cyraulliee",
           "is_leader": true
         },
         {
-          "id": 6,
+          "id": 0,
           "username": "cyraullieeee",
           "is_leader": false
-        }
+        },
+        {
+          "id": 2,
+          "username": "cyraullieeee",
+          "is_leader": false
+        },
+        {
+          "id": 3,
+          "username": "cyraullieeee",
+          "is_leader": false
+        },
+        {
+          "id": 5,
+          "username": "cyraullieeee",
+          "is_leader": false
+        },
       ]
     },
-    is_leader: false,
+    is_leader: true,
   }
 
   const searchedTeams = fakeTeam.filter((team) => {
@@ -52,7 +68,7 @@ export default function Team() {
 
   return (
     <div className="page-content">
-      <div className="bordered bg-base-100 p-4 pb-8">
+      <div className="bordered bg-base-100 p-4 pb-8 mt-4">
         <h2>Ton équipe</h2>
         {yourUser.team ? (
           <div className="flex">
@@ -62,12 +78,19 @@ export default function Team() {
             </div>
             <div className="w-1/2">
               <h3>Les membres de ton équipe</h3>
-              <div className="w-full justify-center flex gap-2 items-center">
+              <div className="w-full flex-col justify-center px-24">
                 {yourUser.team.members.map((member: { id: number, username: string, is_leader: boolean }) => {
                   return (
-                    <div>
-                      <p >{member.username}</p>
-                      {member.is_leader ? <FaCrown /> : null}
+                    <div className="flex items-center justify-between py-1">
+                      <div className="w-full flex justify-center">{member.is_leader ? <FaCrown className="text-warning" /> : <div />}</div>
+                      <p className="w-full text-center">{member.username}</p>
+                      {yourUser.is_leader ?
+                        <div className="w-full justify-center flex gap-2">
+                          {member.is_leader ? null : <button className="btn"><FaCheck /></button>}
+                          <button className="btn"><FaXmark /></button>
+                        </div>
+                        :
+                        <div className="w-full py-1 flex justify-center">{yourUser.id === member.id ? <button className="btn"><FaXmark /></button> : <div className="py-4" />}</div>}
                     </div>
                   );
                 })}
@@ -78,9 +101,9 @@ export default function Team() {
           : <p className="flex justify-center">Tu n'as pas encore d'équipe.</p>
         }
       </div>
-      <div className="pt-4 grid grid-cols-2">
+      <div className="grid grid-cols-2">
         <div>
-          <h2>Crée ton équipe !</h2>
+          <h2>Crée ton équipe!</h2>
           <p className="flex justify-center p-4">Choisis ton nom d'équipe et entre le dans le champ ci-dessous.</p>
           <div className="flex justify-center w-full py-2">
             <label className="input">
@@ -94,7 +117,7 @@ export default function Team() {
           </div>
         </div>
         <div>
-          <h2>Trouve ton équipe !</h2>
+          <h2>Trouve ton équipe!</h2>
           <div className="w-full flex justify-center">
             <div className="w-80">
               <label className="input">
@@ -128,6 +151,6 @@ export default function Team() {
           </div>
         </div>
       </div>
-    </div >
+    </div>
   );
 }

@@ -48,12 +48,6 @@ export default function AccountMgmt() {
                 <td className="text-center p-2">{account.is_leader ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" />}</td>
                 <td className="text-center p-2">
                   <button className="btn" onClick={handleConfirm}>{msgBtnConfirm}</button>
-                  {/* <div className="dropdown dropdown-bottom dropdown-center">
-                    <div tabIndex={0} role="button" className="btn">{account.superuser ? "Ne plus être admin" : "Donner les droits admin"}</div>
-                    <ul tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
-                      <button className="btn " onClick={makeOrNotSuperuser}>Confirmer</button>
-                    </ul>
-                  </div> */}
                 </td>
               </tr>
             );

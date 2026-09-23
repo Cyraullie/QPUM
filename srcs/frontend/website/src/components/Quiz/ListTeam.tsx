@@ -9,8 +9,8 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
 		name: "carotte",
 		score: 34,
 		rank: 5,
-		ready: false,
-		qualified: false,
+		is_is_ready: false,
+		is_qualified: false,
 	}
 	const fakeTeam = createFakeTeam();
 
@@ -24,7 +24,7 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
 						<div className={"flex p-4" +
 							(team.name === yourTeam.name ? " bg-accent text-accent-content" : "") +
 							(isInfo ? " " :
-								(team.qualified ?
+								(team.is_qualified ?
 									(team.name === yourTeam.name ?
 										" bg-warning text-warning-content"
 										:
@@ -35,7 +35,7 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
 							<div className="flex w-full justify-start">{team.rank}</div>
 							<div className="flex w-full justify-center">{team.name}</div>
 							{isInfo ?
-								<div className="flex w-full justify-end items-center">{team.ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" />}</div>
+								<div className="flex w-full justify-end items-center">{team.is_ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" />}</div>
 								:
 								<div className="flex w-full justify-end">{team.score}</div>
 							}
@@ -48,13 +48,13 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
 				(isInfo ?
 					" bg-accent text-accent-content"
 					:
-					(yourTeam.qualified ? " bg-warning text-warning-content"
+					(yourTeam.is_qualified ? " bg-warning text-warning-content"
 						: " bg-accent text-accent-content"))
 			}>
 				<div className="flex w-full justify-start">{yourTeam.rank}</div>
 				<div className="flex w-full justify-center">{yourTeam.name}</div>
 				{isInfo ?
-					<div className="flex w-full justify-end items-center">{yourTeam.ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" scale={1.5} />}</div>
+					<div className="flex w-full justify-end items-center">{yourTeam.is_ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" scale={1.5} />}</div>
 					:
 					<div className="flex w-full justify-end size-6">{yourTeam.score}</div>
 				}
