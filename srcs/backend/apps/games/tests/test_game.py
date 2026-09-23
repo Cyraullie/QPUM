@@ -281,7 +281,6 @@ class UnregisterGameTests(GamesTestsBase):
 
                 response = self.client.delete(f"/games/{game.code}/unjoin/")
                 self.assertEqual(response.status_code, 403)
-                # l'inscription ne doit pas être supprimée puisque refusée
                 self.assertTrue(GameTeam.objects.filter(game=game, team=self.team).exists())
 
     def test_unregister_unauthenticated(self):
