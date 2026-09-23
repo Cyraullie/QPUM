@@ -1,7 +1,8 @@
 
 import createFakeSessions from "../../../utils/testFunction/createFakeSessions";
 import type { sessionT } from "../../../utils/type/sessionType";
-
+import { FaArrowRight } from "react-icons/fa";
+import { NavLink } from "react-router";
 
 
 export default function InGameMgmt() {
@@ -19,12 +20,16 @@ export default function InGameMgmt() {
         sessions.map((session) => {
           return (
             <div className="bordered bg-base-100 collapse mt-4">
-          <div  className="collapse-title flex items-center gap-6 justify-center">
-            <h3 className="flex items-center">{session.id + 1}.
-               {session.start} - {session.end} 
-                {session.room}
-            <button onClick={launchSession}></button></h3>
-          </div>
+              <div  className="collapse-title flex items-center gap-6 justify-center">
+                <h3 className="flex items-center">
+                  {session.id + 1}.
+                  {session.start} - {session.end} 
+                  {session.room}
+                  <NavLink to={"/quiz"} className="btn">
+                    <FaArrowRight />
+                  </NavLink>
+                </h3>
+              </div>
           </div>
         );
         })
