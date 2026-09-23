@@ -83,6 +83,8 @@ def update_question(request, question_id):
 		)
 	
 	question = Question.objects.filter(id=question_id).first()
+	if question is None:
+		return Response({"error": "Not found"}, status=404)
 	serializer = QuestionSerializer(question, data=request.data, partial=True)
 	if serializer.is_valid():
 		serializer.save()
