@@ -97,6 +97,9 @@ def join_game(request, code):
 			{"success": False, "error": "Team not found"},
 			status=404
 		)
+	if game.teams.count() >= game.max_teams:
+		return Response({"success": False, "error": "Game is full"}, status=403)
+
 	game_teams = GameTeam.objects.filter(team=member.team)
 	for game_team in game_teams:
 		if game_team.game.end_date > game.start_date:
