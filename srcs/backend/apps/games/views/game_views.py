@@ -108,6 +108,32 @@ def join_game(request, code):
 		"success": True,
 		"message": "Team joined the game"
 	})
- 
-#TODO endpoint to start a game (websocket) ?
-#TODO endpoint to unregister to a session
+
+@api_view(["DELETE"])
+@permission_classes([IsUserLambda, IsEmailVerified])
+def unregister_game(request, code):
+	member = Member.objects.filter(user=request.user).first()
+	if not member.is_leader:
+		return Response({"success": False, "error": "Not leader of this team"}, status=403)
+	try:
+		game = Game.objects.get(code=code)
+	except Game.DoesNotExist:
+		return Response(
+			{"success": False, "error": "Game not found"},
+			status=404
+		)
+	if game.status != "C":
+		return Response({"success": False, "error": "Subscibtion to this session not open"}, status=403)
+	try:
+		team = Team.objects.get(id=member.team_id)
+	except Team.DoesNotExist:
+		return Response(
+			{"success": False, "error": "Team not found"},
+			status=404
+		)
+	GameTeam.objects.filter(team=member.team, game=game).first().delete()
+	#game.teams.delete(team)
+	return Response({
+		"success": True,
+		"message": "Team unregister to this game"
+	})
