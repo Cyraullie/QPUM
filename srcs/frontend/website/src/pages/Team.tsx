@@ -1,15 +1,20 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { FaSearch } from "react-icons/fa";
+import type { teamT } from "../utils/type/teamType";
 import { createFakeTeam } from "../utils/testFunction/createFakeTeam";
 
 export default function Team() {
-
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
   const fakeTeam = createFakeTeam();
   const [name, setName] = useState<string>("");
   const nameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
   };
+  const yourTeam: teamT = {
+    id: 0,
+    name: "carotte",
+    is_valid: true
+  }
 
   const searchedTeams = fakeTeam.filter((team) => {
     if (!name) return true;
@@ -64,12 +69,12 @@ export default function Team() {
             </div>
           </div>
           <div className="p-4 flex justify-center">
-            <div className="w-80 bg-base-100 rounded-2xl">
+            <div className="w-80 bg-base-100 bordered">
               {searchedTeams.length > 0 ?
                 (searchedTeams.slice(0, 5).map((team) => {
                   return (
                     <div className="flex justify-center">
-                      <div className={"flex justify-between size-fit p-2 w-80" + (searchedTeams.indexOf(team) === 0 ? "" : " border-t-2 border-accent")}>
+                      <div className={"flex justify-between size-fit p-2 w-80" + (searchedTeams.indexOf(team) === 0 ? "" : " border-t-2 border-base-200")}>
                         <p className="flex items-center p-2">{team.name}</p>
                         <button className="btn">Joindre</button>
                       </div>

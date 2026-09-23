@@ -65,12 +65,14 @@ export default function QuizElements() {
 			<ListTeam isInfo={false} />
 			<div className="col-span-2 flex flex-col">
 				<div className="flex justify-end p-4">Question {counterQuestions + 1}/{questions.length} </div>
-				<div className="flex border border-accent rounded-2xl w-full p-6 justify-center">
-					{questions[counterQuestions].question}
+				<div className="flex bordered w-full p-6 bg-base-100 ">
+					<p className="text-center font-black w-full">
+						{questions[counterQuestions].question}
+					</p>
 				</div>
 				<div className="w-full flex justify-end">
 					<div className="dropdown dropdown-center">
-						<div tabIndex={0} role="button" className="btn m-1 bg-base-300"><FaHandPaper /></div>
+						<div tabIndex={0} role="button" className="btn m-1"><FaHandPaper /></div>
 						<ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
 							<li className="whitespace-nowrap" onClick={handleReclamation}><a>La question semble fausse.</a></li>
 							<li className="whitespace-nowrap" onClick={handleReclamation}><a>Ma réponse semble correcte.</a></li>
@@ -79,13 +81,13 @@ export default function QuizElements() {
 				</div>
 				<div className="flex-1"></div>
 				<div className="flex w-full justify-end py-2 gap-6 items-end">
-					<div className="flex flex-col gap-1 border border-accent rounded-2xl p-2">
+					<div className="flex flex-col gap-1 bordered bg-base-100 p-4 px-8">
 						<div className="flex items-center gap-1">
 							Essais restants :
 							{hearts.map((heart) => {
 								return (
-									(heart ? <FaHeart className="text-secondary" />
-										: <FaHeartBroken className="text-secondary" />
+									(heart ? <FaHeart className="text-primary" />
+										: <FaHeartBroken className="text-base-300" />
 									)
 								);
 							})}
@@ -112,7 +114,7 @@ export default function QuizElements() {
 					<Timer />
 				</div>
 				<div className="flex justify-center join w-full py-2">
-					<label className="input join-item">
+					<label className="input join-item w-full">
 						<input
 							type="text"
 							placeholder="Votre réponse"

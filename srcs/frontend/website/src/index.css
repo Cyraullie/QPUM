@@ -3,38 +3,38 @@
 
 
 @plugin "daisyui/theme" {
-  name: "light";
-  default: true;
-  prefersdark: true;
-  color-scheme: "light";
-  --color-base-100: oklch(42.1% 0.207 272.046);
-  --color-base-200: #1E0099;
-  --color-base-300: oklch(22.1% 0.207 272.046);
-  --color-base-content: #DDD6FF;
-  --color-primary: #A40F50;
-  --color-primary-content: #DDD6FF;
-  --color-secondary: #8678da;
-  --color-secondary-content: #DDD6FF;
-  --color-accent: #DDD6FF;
-  --color-accent-content: #090019;
-  --color-neutral: #090019;
-  --color-neutral-content: #DDD6FF;
-  --color-info: #40023f;
-  --color-info-content: #DDD6FF;
-  --color-success: #08862d;
-  --color-success-content: oklch(37% 0.077 168.94);
-  --color-warning: #ffd63c;
-  --color-warning-content: oklch(41% 0.112 45.904);
-  --color-error: #d84c22;
-  --color-error-content: oklch(27% 0.105 12.094);
-  --radius-selector: 2rem;
-  --radius-field: 1rem;
-  --radius-box: 1rem;
-  --size-selector: 0.25rem;
-  --size-field: 0.25rem;
-  --border: 2px;
-  --depth: 1;
-  --noise: 0;
+	name: "light";
+	default: true;
+	prefersdark: true;
+	color-scheme: "light";
+	--color-base-100: oklch(26.7% 0.095 283.762);
+	--color-base-200: #0e0135;
+	--color-base-300: oklch(6.7% 0.095 283.762);
+	--color-base-content: #DDD6FF;
+	--color-primary: #A40F50;
+	--color-primary-content: #DDD6FF;
+	--color-secondary: #8678da;
+	--color-secondary-content: #DDD6FF;
+	--color-accent: #DDD6FF;
+	--color-accent-content: #090019;
+	--color-neutral: #090019;
+	--color-neutral-content: #DDD6FF;
+	--color-info: #40023f;
+	--color-info-content: #DDD6FF;
+	--color-success: #419985;
+	--color-success-content: #090019;
+	--color-warning: #ffd63c;
+	--color-warning-content: #090019;
+	--color-error: #A40F50;
+	--color-error-content: #090019;
+	--radius-selector: 2rem;
+	--radius-field: 1rem;
+	--radius-box: 1rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 2px;
+	--depth: 1;
+	--noise: 0;
 }
 
 /* @font-face { */
@@ -44,30 +44,44 @@
 /* } */
 
 @layer base {
-  body {
-    font-family: "JetBrains Mono";
-    @apply text-justify bg-base-200 ;
-  }
-  h1 {
-    @apply text-4xl text-center my-6;
-  }
+	body {
+		font-family: "JetBrains Mono";
+		@apply text-justify bg-base-200;
+	}
 
-  h2 {
-    @apply text-3xl text-center my-4;
-  }
+	h1 {
+		@apply text-4xl text-center my-6;
+	}
 
-  h3 {
-    @apply text-2xl text-center my-4;
-  }
+	h2 {
+		@apply text-3xl text-center my-4;
+	}
 
-  h4 {
-    @apply text-xl;
-  }
+	h3 {
+		@apply text-2xl text-center my-4;
+	}
 
-  .page-content {
-    @apply mx-26 ;
-  }
-  .card {
+	h4 {
+		@apply text-xl;
+	}
+
+	.page-content {
+		@apply mx-26;
+	}
+
+	.card {
 		@apply border border-accent w-80 bg-base-300 flex flex-col items-center gap-1 p-5
 	}
+}
+
+@utility btn {
+	@apply bg-secondary border-hidden
+}
+
+.btn-nav {
+	@apply btn-ghost
+}
+
+.bordered {
+	@apply border-3 border-base-300 rounded-2xl
 }

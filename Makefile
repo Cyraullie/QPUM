@@ -102,32 +102,32 @@ fclean:
 	@$(COMPOSE) --profile "*" down -v --rmi local --remove-orphans
 
 #serv-build-cache: down
-#	@$(COMPOSE) build --no-cache django
+#	@$(COMPOSE) build --no-cache backend
 #	@$(SERV_COMPOSE) build --no-cache nginx_serv
 #	@$(MAKE) serv-up
 #
 #prod-build-cache: down
-#	@$(COMPOSE) build --no-cache django
+#	@$(COMPOSE) build --no-cache backend
 #	@$(PROD_COMPOSE) build --no-cache nginx_prod
 #	@$(MAKE) prod-up
 
 dev-build-cache: down
-	@$(COMPOSE) build --no-cache django
+	@$(COMPOSE) build --no-cache backend
 	@$(COMPOSE) build --no-cache frontend
 	@$(MAKE) dev-up
 
 #serv-build: down
-#	@$(COMPOSE) build django
+#	@$(COMPOSE) build backend
 #	@$(SERV_COMPOSE) build nginx_serv
 #	@$(MAKE) serv-up
 #
 #prod-build: down
-#	@$(COMPOSE) build django
+#	@$(COMPOSE) build backend
 #	@$(PROD_COMPOSE) build nginx_prod
 #	@$(MAKE) prod-up
 
 dev-build: down
-	@$(COMPOSE) build django
+	@$(COMPOSE) build backend
 	@$(COMPOSE) build frontend
 	@$(MAKE) dev-up
 
