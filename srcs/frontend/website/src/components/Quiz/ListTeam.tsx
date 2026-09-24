@@ -3,7 +3,7 @@ import { FaXmark } from "react-icons/fa6";
 import type { leaderboardT } from "../../utils/type/leaderboardType";
 import { createFakeLeaderboard } from "../../utils/testFunction/createFakeLeaderboard";
 
-export default function ListTeam({ isInfo }: { isInfo: boolean }) {
+export default function ListTeam({ isInfo, superuser }: { isInfo: boolean, superuser:boolean }) {
 	const yourTeam: leaderboardT = {
 		id: 0,
 		name: "carotte",
@@ -22,7 +22,7 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
 				{sortedTeams.map((team, index) => {
 					return (
 						<div className={"flex p-4" +
-							(team.name === yourTeam.name ? " bg-accent text-accent-content" : "") +
+							(team.name === yourTeam.name && !superuser ? " bg-accent text-accent-content" : "") +
 							(isInfo ? " " :
 								(team.is_qualified ?
 									(team.name === yourTeam.name ?
@@ -44,6 +44,7 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
 				})
 				}
 			</div>
+			{superuser ? null : (
 			<div className={"flex bordered p-4 justify-between" +
 				(isInfo ?
 					" bg-accent text-accent-content"
@@ -59,6 +60,7 @@ export default function ListTeam({ isInfo }: { isInfo: boolean }) {
 					<div className="flex w-full justify-end size-6">{yourTeam.score}</div>
 				}
 			</div>
+			)}
 		</div>
 	);
 }
