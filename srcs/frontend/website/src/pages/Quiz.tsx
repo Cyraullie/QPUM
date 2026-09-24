@@ -1,18 +1,13 @@
 import { useState } from "react";
 import QuizPage from "../components/Quiz/QuizPage";
 import Planning from "../components/Quiz/Planning";
-import Menu from "../components/Quiz/superUser/Menu";
 import { NavLink } from "react-router-dom";
 
 export default function Quiz() {
 	const [joined, setJoined] = useState<boolean>(false);
-	const superUser: boolean = (false);
 
 	return (
 		<div className=" page-content">
-			{superUser ?
-				<Menu />
-				:
 				(
 					<>
 						<label className="toggle" >
@@ -32,7 +27,7 @@ export default function Quiz() {
 								<Planning />
 							</>}
 					</>
-				)}
+				)
 		</div>
 	);
 }
