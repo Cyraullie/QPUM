@@ -1,7 +1,7 @@
 export type accountT = {
   username: string,
   email: string,
-  superuser: boolean,
+  is_superuser: boolean,
   teamName: string,
-  leader: boolean
+  is_leader: boolean
 }

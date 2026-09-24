@@ -4,9 +4,9 @@ export default function Profile() {
   const yourAccount: accountT = {
     username: "meh",
     email: "meh@meh.com",
-    superuser: false,
+    is_superuser: false,
     teamName: "hi",
-    leader: true
+    is_leader: true
   }
 
   return (
