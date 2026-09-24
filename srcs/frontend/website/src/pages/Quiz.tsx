@@ -21,7 +21,7 @@ export default function Quiz() {
 					<input type="checkbox" onClick={() => setJoined(!joined)} />
 				</label >
 				{joined ?
-					<QuizPage superuser={superuser} />
+					<QuizPage superuser={superuser} status={sessionState}/>
 					:
 					<>
 						<h1 className="h-20">Bienvenue au quiz !</h1>
