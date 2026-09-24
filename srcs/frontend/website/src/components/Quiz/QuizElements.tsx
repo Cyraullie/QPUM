@@ -72,10 +72,10 @@ export default function QuizElements() {
 				</div>
 				<div className="w-full flex justify-end">
 					<div className="dropdown dropdown-center">
-						<div tabIndex={0} role="button" className="btn m-1"><FaHandPaper /></div>
+						<div tabIndex={0} role="button" className="btn m-1" title="Signaler"><FaHandPaper /></div>
 						<ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
-							<li className="whitespace-nowrap" onClick={handleReclamation}><a>La question semble fausse.</a></li>
-							<li className="whitespace-nowrap" onClick={handleReclamation}><a>Ma réponse semble correcte.</a></li>
+							<li className="whitespace-nowrap" onClick={handleReclamation}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
+							<li className="whitespace-nowrap" onClick={handleReclamation}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
 						</ul>
 					</div>
 				</div>
