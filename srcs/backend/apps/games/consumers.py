@@ -1,8 +1,8 @@
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Game, Questiontimer
+from ..users.models import Members
 from channels.db import database_sync_to_async
 from django.utils import timezone
-import time
 import json
 
 ADMIN_ACTION_HANDLER = {
@@ -107,6 +107,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
     async def handle_start_game(self, payload):
         await self.set_game_status("Start")
         await self.first_question()
+        await self.reset_team_life()
         await self.send_question_informations()
 
     async def handle_next_question(self, payload):
@@ -177,6 +178,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     @database_sync_to_async
+    def reset_team_life(self):
+        game_team = self.get_game_team()
+        game_team.life = 3
+        game_team.save()
+
+    @database_sync_to_async
     def set_game_status(self, status: str):
         game = Game.objects.get(code=self.code)
         game.status = status
@@ -206,6 +213,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game.question_timer.question = questions[0]
 
         game.save()
+
+    @database_sync_to_async
+    def get_game_team(self):
+        member = Members.objects.filter(user_id=self.user.id)
+        return member.team.game_team
 
     @database_sync_to_async
     def check_room(self):
