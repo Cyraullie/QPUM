@@ -9,7 +9,7 @@ export default function InGameMgmt() {
   const sessions: sessionT[] = createFakeSessions();
 
 	function launchSession() {
-		//TODO: for the back
+		//TODO: for the back (set session status to O if on status C)
 		console.log("launch session")
 	}
 
@@ -29,7 +29,7 @@ export default function InGameMgmt() {
                   {session.id + 1}.
                   {session.start} - {session.end} 
                   {session.room}
-                  <NavLink to={"/quiz"} className="btn">
+                  <NavLink to={"/quiz"} state={{ joined: true, code: session.code, superuser: true, state: session.status }} onClick={launchSession} className="btn">
                     <FaArrowRight />
                   </NavLink>
                 </h3>
