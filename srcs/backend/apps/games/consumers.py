@@ -1,6 +1,8 @@
 from channels.generic.websocket import AsyncWebsocketConsumer
-from .models import Game
+from .models import Game, Questiontimer
 from channels.db import database_sync_to_async
+from django.utils import timezone
+import time
 import json
 
 ADMIN_ACTION_HANDLER = {
@@ -103,12 +105,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
             return getattr(self, user_action)
 
     async def handle_start_game(self, payload):
-        # TODO
-        # - start the game for all player
-        # - link game.actual_question to the
-        #   first question of the pool
-        # - send the question to all player
-        pass
+        await self.set_game_status("Start")
+        await self.first_question()
+        await self.send_question_informations()
 
     async def handle_next_question(self, payload):
         # TODO
@@ -178,6 +177,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     @database_sync_to_async
+    def set_game_status(self, status: str):
+        game = Game.objects.get(code=self.code)
+        game.status = status
+        game.save()
+
+    @database_sync_to_async
     def actual_question(self):
         game = Game.objects.get(code=self.code)
         question = game.question_timer.question
@@ -185,6 +190,22 @@ class SessionConsumer(AsyncWebsocketConsumer):
             self.error("The game haven't started yet.")
             return None
         return question
+
+    @database_sync_to_async
+    def create_question_timer(self):
+        return Questiontimer.objects.create()
+
+    @database_sync_to_async
+    def first_question(self):
+        game = Game.objects.get(self.code)
+        questions = game.pool.questions.all()
+
+        question_timer = self.create_question_timer()
+        question_timer.started_at = timezone.now()
+        game.question_timer = self.create_question_timer()
+        game.question_timer.question = questions[0]
+
+        game.save()
 
     @database_sync_to_async
     def check_room(self):
