@@ -1,7 +1,7 @@
 
 import createFakeSessions from "../../../utils/testFunction/createFakeSessions";
 import type { sessionT } from "../../../utils/type/sessionType";
-import { FaArrowRight } from "react-icons/fa";
+import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { NavLink } from "react-router";
 
 
@@ -15,6 +15,10 @@ export default function InGameMgmt() {
 
   return (
     <div className="page-content">
+
+    <NavLink to={"/admin"} className="btn absolute">
+      <FaArrowLeft />
+    </NavLink>
       <h1>In game managment</h1>
       {
         sessions.map((session) => {
