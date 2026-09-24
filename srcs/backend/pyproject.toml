@@ -5,11 +5,20 @@ description = "Django backend application"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "channels>=4.3.2",
+    "channels-redis>=4.3.0",
+    "daphne>=4.2.3",
     "django",
     "django-cors-headers>=4.9.0",
+    "django-extensions>=4.1",
     "djangorestframework",
+    "djangorestframework-simplejwt>=5.5.1",
     "mysqlclient>=2.2.8",
+    "pytest>=9.1.1",
+    "pytest-asyncio>=1.4.0",
+    "pytest-django>=4.12.0",
     "python-dotenv",
+    "tool>=0.8.0",
 ]
 
 [dependency-groups]
@@ -17,5 +26,6 @@ dev = [
     "ruff",
     "pytest",
     "pytest-django",
+    "pygraphviz>=2.0.1",
 ]
 

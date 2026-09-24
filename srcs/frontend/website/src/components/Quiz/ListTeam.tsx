@@ -1,20 +1,20 @@
 import { FaCheck } from "react-icons/fa";
-import type { teamT } from "../../utils/type/teamType";
 import { FaXmark } from "react-icons/fa6";
-import { createFakeTeam } from "../../utils/testFunction/createFakeTeam";
+import type { leaderboardT } from "../../utils/type/leaderboardType";
+import { createFakeLeaderboard } from "../../utils/testFunction/createFakeLeaderboard";
 
 export default function ListTeam({ isInfo }: { isInfo: boolean }) {
-	const yourTeam: teamT = {
+	const yourTeam: leaderboardT = {
 		id: 0,
 		name: "carotte",
 		score: 34,
 		rank: 5,
-		is_is_ready: false,
+		is_ready: false,
 		is_qualified: false,
 	}
-	const fakeTeam = createFakeTeam();
+	const fakeLeaderboard = createFakeLeaderboard();
 
-	const sortedTeams = fakeTeam.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
+	const sortedTeams = fakeLeaderboard.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
 
 	return (
 		<div className="flex flex-col h-full">
