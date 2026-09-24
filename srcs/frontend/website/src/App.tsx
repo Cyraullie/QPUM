@@ -13,6 +13,7 @@ import QuestionsDatabase from "./components/Quiz/superUser/QuestionsDatabase";
 import AccountMgmt from "./components/Quiz/superUser/AccountMgmt";
 import SessionMgmt from "./components/Quiz/superUser/SessionMgmt";
 import InGameMgmt from "./components/Quiz/superUser/InGameMgmt";
+import Profile from "./pages/Profile";
 
 function App() {
   return (
@@ -25,14 +26,15 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/quiz" element={<Quiz />} />
         <Route path="/team" element={<Team />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/devteam" element={<AboutDevTeam />}></Route>
-		<Route path="/database" element={<QuestionsDatabase />} />
-		<Route path="/account-mgmt" element={<AccountMgmt />} />
-		<Route path="/session-mgmt" element={<SessionMgmt />} />
-		<Route path="/ingame-mgmt" element={<InGameMgmt />} />
+        <Route path="/database" element={<QuestionsDatabase />} />
+        <Route path="/account-mgmt" element={<AccountMgmt />} />
+        <Route path="/session-mgmt" element={<SessionMgmt />} />
+        <Route path="/ingame-mgmt" element={<InGameMgmt />} />
         <Route path="/*" element={<NotFound />} />
       </Routes>
-	  <Footer />
+      <Footer />
     </BrowserRouter>
   );
 }
