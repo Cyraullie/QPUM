@@ -1,4 +1,4 @@
-name: Update Project Issue Status
+name: Update frontend Project Issue Status
 
 on:
   create:
@@ -6,7 +6,7 @@ on:
     types:
       - opened
       - closed
-  branch:
+  branches:
     - frontend
 permissions:
   contents: read
