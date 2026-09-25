@@ -1,7 +1,8 @@
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Game, QuestionTimer
+from apps.users.models import Member
 from channels.db import database_sync_to_async
-from django.utils.timezone import timezone
+from django.utils import timezone
 import json
 
 ADMIN_ACTION_HANDLER = {
@@ -104,19 +105,23 @@ class SessionConsumer(AsyncWebsocketConsumer):
             return getattr(self, user_action)
 
     async def handle_start_game(self, payload):
-        # TODO
-        # - start the game for all player
-        # - link game.actual_question to the
-        #   first question of the pool
-        # - send the question to all player
-        pass
+        await self.set_game_status("Start")
+        await self.first_question()
+        await self.reset_team_life()
+        await self.send_question_informations()
 
     async def handle_next_question(self, payload):
-        # TODO
-        # check if the question is finished and pass to the
-        # next question and send it to every user
-        # setup every life value to 3
-        pass
+        timer = await self.is_question_finished()
+        if not timer:
+            self.error(
+                "Can't pass to the next question, the question is not yet finished."
+            )
+            return
+
+        await self.link_next_question()
+        # function to reset team_life is in an other branch
+        # juste need to merge and put it here
+        await self.send_question_informations()
 
     async def handle_pause_question(self, payload):
         if await self.is_paused():
@@ -206,6 +211,46 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game.question_timer.status = status
         game.save()
 
+    def next_question(self):
+        game = Game.objects.get(code=self.code)
+        question_timer = game.question.timer
+        questions = game.pool.questions.all()
+
+        index = questions.index(question_timer.question)
+        if index == len(questions):
+            self.error("This is the last question.")
+            return
+
+        return questions[index + 1]
+
+    @database_sync_to_async
+    def link_next_question(self):
+        question_timer = Game.objects.get(code=self.code)
+        question_timer.accumulated_pause = 0
+        question_timer.started_at = timezone.now()
+        question_timer.question = self.next_question()
+        question_timer.save()
+
+    @database_sync_to_async
+    def is_question_finished(self):
+        question_timer = Game.objects.get(code=self.code).question_timer
+        diff = timezone.now - question_timer.started_at
+        rounded = round(diff.total_second())
+
+        elapsed = rounded - question_timer.accumulated_pause
+        return elapsed >= question_timer.duration_seconds
+
+    def reset_team_life(self):
+        game_team = self.get_game_team()
+        game_team.life = 3
+        game_team.save()
+
+    @database_sync_to_async
+    def set_game_status(self, status: str):
+        game = Game.objects.get(code=self.code)
+        game.status = status
+        game.save()
+
     @database_sync_to_async
     def actual_question(self):
         game = Game.objects.get(code=self.code)
@@ -214,6 +259,28 @@ class SessionConsumer(AsyncWebsocketConsumer):
             self.error("The game haven't started yet.")
             return None
         return question
+
+    @database_sync_to_async
+    def create_question_timer(self):
+        return Questiontimer.objects.create()
+
+    @database_sync_to_async
+    def first_question(self):
+        game = Game.objects.get(self.code)
+        questions = game.pool.questions.all()
+
+        question_timer = self.create_question_timer()
+        question_timer.started_at = timezone.now()
+        game.question_timer = self.create_question_timer()
+        game.question_timer.question = questions[0]
+        game.question_timer.status = QuestionTimer.Status.Running
+
+        game.save()
+
+    @database_sync_to_async
+    def get_game_team(self):
+        member = Members.objects.filter(user_id=self.user.id)
+        return member.team.game_team
 
     @database_sync_to_async
     def check_room(self):
