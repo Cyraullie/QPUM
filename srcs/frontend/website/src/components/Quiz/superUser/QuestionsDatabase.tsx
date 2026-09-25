@@ -37,7 +37,7 @@ export default function QuestionsDatabase() {
   return (
     <div className="page-content">
       <div className="flex items-center">
-        <NavLink to={"/quiz"} className="btn absolute">
+        <NavLink to={"/admin"} className="btn absolute">
           <FaArrowLeft />
         </NavLink>
         <h1 className="w-full justify-center text-center">Base de données des questions</h1>

@@ -13,6 +13,7 @@ import QuestionsDatabase from "./components/Quiz/superUser/QuestionsDatabase";
 import AccountMgmt from "./components/Quiz/superUser/AccountMgmt";
 import SessionMgmt from "./components/Quiz/superUser/SessionMgmt";
 import InGameMgmt from "./components/Quiz/superUser/InGameMgmt";
+import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
 
 function App() {
@@ -32,6 +33,7 @@ function App() {
         <Route path="/account-mgmt" element={<AccountMgmt />} />
         <Route path="/session-mgmt" element={<SessionMgmt />} />
         <Route path="/ingame-mgmt" element={<InGameMgmt />} />
+        <Route path="/admin" element={<Admin />} />
         <Route path="/*" element={<NotFound />} />
       </Routes>
       <Footer />

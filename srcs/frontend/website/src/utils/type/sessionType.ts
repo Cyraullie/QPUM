@@ -5,6 +5,7 @@ export type sessionT = {
 	end: string;
 	max_teams: number;
 	nb_teams: number;
+	status: string;
 	room: string;
 	code: string;
 	registered: boolean;

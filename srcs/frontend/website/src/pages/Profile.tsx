@@ -59,7 +59,7 @@ export default function Profile() {
         <p className="font-black flex items-center">Ton pseudo</p>
         <p className="flex items-center">{yourAccount.username}</p>
         <button className="btn" onClick={() => usernameModalRef.current?.showModal()}>Modifier</button>
-        <UsernameChange accountUsername={yourAccount.username} usernameModalRef={usernameModalRef} />
+        <UsernameChange usernameModalRef={usernameModalRef} />
 
         <p className="font-black flex items-center">Ton adresse email</p>
         <p className="flex items-center">{yourAccount.email}</p>

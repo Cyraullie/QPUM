@@ -21,17 +21,15 @@ export default function PasswordChange({ passwordModalRef }: { passwordModalRef:
         <p className="text-center">Choisis un nouveau mot de passe dans le champ ci-dessous.</p>
         <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
           <legend className="fieldset-legend">Mot de passe</legend>
-          <form className="flex flex-col">
-            <label className="input">
-              <input
-                type="password"
-                placeholder="Mot de passe"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                onKeyDown={handleKeyPassword}
-              />
-            </label>
-          </form>
+          <label className="input">
+            <input
+              type="password"
+              placeholder="Mot de passe"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              onKeyDown={handleKeyPassword}
+            />
+          </label>
           <div className="modal-action flex justify-between">
             <button className="btn" onClick={() => passwordModalRef.current?.close()}> Annuler</button>
             <button className="btn" ref={passwordButtonRef} onClick={handleModifyPassword}> Confirmer</button>

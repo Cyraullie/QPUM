@@ -21,16 +21,14 @@ export default function EmailChange({ accountEmail, emailModalRef }: { accountEm
         <p className="text-center">Choisis une nouvelle adresse email dans le champ ci-dessous.</p>
         <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
           <legend className="fieldset-legend">Adresse email</legend>
-          <form className="flex flex-col">
-            <input
-              type="email"
-              className="input"
-              placeholder="Adresse email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={handleKeyEmail}
-            />
-          </form>
+          <input
+            type="email"
+            className="input"
+            placeholder="Adresse email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={handleKeyEmail}
+          />
           <div className="modal-action flex justify-between">
             <button className="btn" onClick={() => emailModalRef.current?.close()}> Annuler</button>
             <button className="btn" ref={emailButtonRef} onClick={handleModifyEmail}> Confirmer</button>
