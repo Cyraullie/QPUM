@@ -165,7 +165,8 @@ def profile(request):
 			data_m.append({
 				"id": member.user.id,
 				"username": member.user.username,
-				"is_leader": member.is_leader
+				"is_leader": member.is_leader,
+				"is_pending": True if not member.is_accepted else False
 			})
 	
 	data.append({
