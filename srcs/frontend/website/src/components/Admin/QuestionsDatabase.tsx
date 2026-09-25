@@ -45,6 +45,16 @@ export default function QuestionsDatabase() {
       {
         pools.map((pool) => {
           const [showNewQuestion, setShowNewQuestion] = useState<boolean>(false);
+          const [msgOnButton, setMsgOnButton] = useState<string>("Ajouter une nouvelle question");
+
+          function handleNewQuestion() {
+            if (!showNewQuestion)
+              setMsgOnButton("Annuler");
+            else
+              setMsgOnButton("Ajouter une nouvelle question");
+            setShowNewQuestion(!showNewQuestion);
+          }
+
           return (
             <div className="bordered bg-base-100 collapse collapse-arrow mt-4">
               <input type="checkbox" name="profile-radio" />
@@ -73,71 +83,61 @@ export default function QuestionsDatabase() {
                     <div className={(question.id === 0 ? "" : "border-t-2 border-base-200") + " flex justify-between p-2"} >
                       <p className="flex items-center">{question.id + 1}.</p>
                       <div className="w-full px-6">
-                        {isModifyingQuestion ?
-                          <>
-                            <div className="join w-full">
-                              <label className="input join-item w-full">
-                                <input type="text" value={question.question} required />
-                              </label>
-                              <button className="btn join-item" onClick={modifyQuestion} ref={questionButtonRef}>Confirmer</button>
-                            </div>
-                            {isModifyingAnswer ?
-                              <div className="join w-full">
-                                <label className="input join-item w-full">
-                                  <input type="text" value={question.answer} required />
-                                </label>
-                                <button className="btn join-item" onClick={modifyAnswer} ref={answerButtonRef}>Confirmer</button>
-                              </div>
-                              :
-                              <p className="border-t-2 border-base-100 p-2 flex justify-center w-full bg-success">{question.answer}</p>
-                            }
-                          </>
-                          :
-                          <>
-                            <p className="flex items-center w-full p-2 justify-center ">{question.question}</p>
-                            {showAnswer ?
+                        <div className="flex ">
+                          <div className={"w-full mb-1" + (isModifyingQuestion ? " join px-2" : "")}>
+                            {isModifyingQuestion ?
                               <>
-                                {isModifyingAnswer ?
-                                  <div className="join w-full">
-                                    <label className="input join-item w-full">
-                                      <input type="text" value={question.answer} required />
-                                    </label>
-                                    <button className="btn join-item" onClick={modifyAnswer} ref={answerButtonRef}>Confirmer</button>
-                                  </div>
-                                  :
-                                  <p className="border-t-2 border-base-100 p-2 flex justify-center w-full bg-success">{question.answer}</p>
-                                }
+                                <label className="input join-item w-full">
+                                  <input type="text" value={question.question} onKeyDown={handleKeyQuestion} required />
+                                </label>
+                                <button className="btn join-item" onClick={modifyQuestion} ref={questionButtonRef}>Confirmer</button>
                               </>
-                              : null}
-                          </>
-                        }
-                      </div>
-                      <div>
-                        <div className="flex">
-                          <button className="btn " onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? <IoIosArrowUp /> : <IoIosArrowDown />}</button>
-                          <button className="btn " onClick={() => setIsModifyingQuestion(!isModifyingQuestion)}><FaPen /></button>
-                          <div className="dropdown dropdown-bottom dropdown-end">
-                            <div tabIndex={0} role="button" className="btn bg-error"><FaXmark /></div>
-                            <ul tabIndex={-1} className="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
-                              <button className="btn bg-error" onClick={deleteQuestion}>Confirmer</button>
-                            </ul>
+                              :
+                              <p className="flex items-center w-full p-2 justify-center ">{question.question}</p>
+                            }
+                          </div>
+                          <div className="flex gap-1">
+                            <button className="btn " onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? <IoIosArrowUp /> : <IoIosArrowDown />}</button>
+                            <button className="btn " onClick={() => setIsModifyingQuestion(!isModifyingQuestion)}><FaPen /></button>
+                            <div className="dropdown dropdown-bottom dropdown-center">
+                              <div tabIndex={0} role="button" className="btn bg-error"><FaXmark /></div>
+                              <ul tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
+                                <button className="btn bg-error" onClick={deleteQuestion}>Confirmer</button>
+                              </ul>
+                            </div>
                           </div>
                         </div>
                         {showAnswer ?
-                          <div className="flex justify-center">
-                            <button className="btn w-fit" onClick={() => setIsModifyingAnswer(!isModifyingAnswer)}><FaPen /></button>
+                          <div className="w-full flex">
+                            <div className={"w-full mt-1" + (isModifyingAnswer ? " join px-2" : "")}>
+                              {isModifyingAnswer ?
+                                <>
+                                  < label className="input join-item w-full">
+                                    <input type="text" value={question.answer} onKeyDown={handleKeyAnswer} required />
+                                  </label>
+                                  <button className="btn join-item" onClick={modifyAnswer} ref={answerButtonRef}>Confirmer</button>
+                                </>
+                                :
+                                <p className="border-t-2 border-base-100 p-2 flex justify-center w-full bg-success">{question.answer}</p>
+                              }
+                            </div>
+                            < div className="flex justify-center mt-2 w-40">
+                              <button className="btn w-fit" onClick={() => setIsModifyingAnswer(!isModifyingAnswer)}><FaPen /></button>
+                            </div>
                           </div>
-                          : null}
+                          :
+                          null
+                        }
                       </div>
                     </div>
                   );
                 })}
                 <div className="flex justify-end p-2">
-                  <button className="btn " onClick={() => setShowNewQuestion(!showNewQuestion)}>Ajouter une nouvelle question</button>
+                  <button className="btn " onClick={() => handleNewQuestion()}>{msgOnButton}</button>
                 </div>
                 {showNewQuestion ?
                   (
-                    <div className="p-4 w-full flex flex-col gap-2 bordered ">
+                    <div className="p-4 w-full flex flex-col gap-2 bordered">
                       <input className="input w-full" type="text" placeholder="La question" required />
                       <input className="input w-full" type="text" placeholder="La réponse" required />
                       <div className="flex justify-end">
@@ -146,11 +146,11 @@ export default function QuestionsDatabase() {
                     </div>
                   ) : null}
               </div>
-            </div >
+            </div>
           );
         })
       }
-      <div className="flex justify-end p-4">
+      < div className="flex justify-end p-4">
         <button className="btn " onClick={createPool}>Créer un nouveau pool</button>
       </div>
     </div >
