@@ -1,6 +1,6 @@
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Game, QuestionTimer
-from apps.users.models import Members
+from apps.users.models import Member
 from channels.db import database_sync_to_async
 from django.utils import timezone
 import json
