@@ -61,7 +61,10 @@ export default function Navbar() {
               <NavLink to="/admin">Admin</NavLink>
             </li>
             <li>
-              <NavLink to="/team">Team</NavLink>
+              <NavLink to="/team">Équipe</NavLink>
+            </li>
+            <li>
+              <NavLink to="/profile">Profile</NavLink>
             </li>
             <li>
               <NavLink to="/info">Informations pratiques</NavLink>
@@ -111,7 +114,10 @@ export default function Navbar() {
             <NavLink to="/admin">Admin</NavLink>
           </li>
           <li>
-            <NavLink to="/team">Team</NavLink>
+            <NavLink to="/team">Équipe</NavLink>
+          </li>
+          <li>
+            <NavLink to="/profile">Profile</NavLink>
           </li>
           <li>
             <NavLink to="/info">Informations pratiques</NavLink>

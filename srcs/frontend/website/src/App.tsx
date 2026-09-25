@@ -11,6 +11,7 @@ import AboutDevTeam from "./pages/AboutDevTeam";
 import Team from "./pages/Team";
 import SessionMgmt from "./components/Admin/SessionMgmt";
 import Admin from "./pages/Admin";
+import Profile from "./pages/Profile";
 import QuestionsDatabase from "./components/Admin/QuestionsDatabase";
 import AccountMgmt from "./components/Admin/AccountMgmt";
 import InGameMgmt from "./components/Admin/InGameMgmt";
@@ -26,6 +27,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/quiz" element={<Quiz />} />
         <Route path="/team" element={<Team />} />
+        <Route path="/profile" element={<Profile />} />
         <Route path="/devteam" element={<AboutDevTeam />}></Route>
         <Route path="/database" element={<QuestionsDatabase />} />
         <Route path="/account-mgmt" element={<AccountMgmt />} />
