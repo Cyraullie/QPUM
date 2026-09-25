@@ -8,7 +8,8 @@ export type accountT = {
     members: {
       id: number,
       username: string,
-      is_leader: boolean
+      is_leader: boolean,
+      is_pending: boolean,
     }[]
   } | null,
   is_leader: boolean

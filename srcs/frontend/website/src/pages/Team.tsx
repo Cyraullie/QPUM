@@ -1,7 +1,8 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { FaSearch } from "react-icons/fa";
-import type { teamT } from "../utils/type/teamType";
+import { FaCheck, FaCrown, FaSearch } from "react-icons/fa";
 import { createFakeTeam } from "../utils/testFunction/createFakeTeam";
+import type { accountT } from "../utils/type/accountType";
+import { FaXmark } from "react-icons/fa6";
 
 export default function Team() {
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
@@ -10,10 +11,48 @@ export default function Team() {
   const nameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
   };
-  const yourTeam: teamT = {
+  const yourUser: accountT = {
     id: 0,
-    name: "carotte",
-    is_valid: true
+    username: "hey",
+    email: "hi@hi.com",
+    is_superuser: false,
+    // team: null,
+    team: {
+      name: "carotte",
+      members: [
+        {
+          id: 1,
+          username: "cyraulliee",
+          is_leader: true,
+          is_pending: true
+        },
+        {
+          id: 0,
+          username: "cyraullieeee",
+          is_leader: false,
+          is_pending: true
+        },
+        {
+          id: 2,
+          username: "cyraullieeee",
+          is_leader: false,
+          is_pending: false
+        },
+        {
+          id: 3,
+          username: "cyraullieeee",
+          is_leader: false,
+          is_pending: false
+        },
+        {
+          id: 5,
+          username: "cyraullieeee",
+          is_leader: false,
+          is_pending: true
+        },
+      ]
+    },
+    is_leader: true,
   }
 
   const searchedTeams = fakeTeam.filter((team) => {
@@ -35,9 +74,38 @@ export default function Team() {
 
   return (
     <div className="page-content">
-      <div className="w-full">
-        <h1>Ton équipe</h1>
-        <p className="flex justify-center">Tu n'as pas encore d'équipe.</p>
+      <div className="bordered bg-base-100 p-4 pb-8 mt-4">
+        <h2>Ton équipe</h2>
+        {yourUser.team ? (
+          <div className="flex">
+            <div className="w-1/2">
+              <h3>Le nom de ton équipe</h3>
+              <p className="text-center">{yourUser.team.name}</p>
+            </div>
+            <div className="w-1/2">
+              <h3>Les membres de ton équipe</h3>
+              <div className="w-full flex-col justify-center px-24">
+                {yourUser.team.members.map((member: { id: number, username: string, is_leader: boolean }) => {
+                  return (
+                    <div className="flex items-center justify-between py-1">
+                      <div className="w-full flex justify-center">{member.is_leader ? <FaCrown className="text-warning" /> : <div />}</div>
+                      <p className="w-full text-center">{member.username}</p>
+                      {yourUser.is_leader ?
+                        <div className="w-full justify-center flex gap-2">
+                          {member.is_leader ? null : (member.is_pending ? <button className="btn"><FaCheck /></button> : null)}
+                          <button className="btn"><FaXmark /></button>
+                        </div>
+                        :
+                        <div className="w-full py-1 flex justify-center">{yourUser.id === member.id ? <button className="btn"><FaXmark /></button> : <div className="py-4" />}</div>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )
+          : <p className="flex justify-center">Tu n'as pas encore d'équipe.</p>
+        }
       </div>
       <div className="grid grid-cols-2">
         <div>

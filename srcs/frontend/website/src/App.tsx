@@ -9,12 +9,12 @@ import Quiz from "./pages/Quiz";
 import Footer from "./components/global/Footer";
 import AboutDevTeam from "./pages/AboutDevTeam";
 import Team from "./pages/Team";
-import QuestionsDatabase from "./components/Quiz/superUser/QuestionsDatabase";
-import AccountMgmt from "./components/Quiz/superUser/AccountMgmt";
-import SessionMgmt from "./components/Quiz/superUser/SessionMgmt";
-import InGameMgmt from "./components/Quiz/superUser/InGameMgmt";
+import SessionMgmt from "./components/Admin/SessionMgmt";
 import Admin from "./pages/Admin";
 import Profile from "./pages/Profile";
+import QuestionsDatabase from "./components/Admin/QuestionsDatabase";
+import AccountMgmt from "./components/Admin/AccountMgmt";
+import InGameMgmt from "./components/Admin/InGameMgmt";
 
 function App() {
   return (

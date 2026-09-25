@@ -1,68 +1,140 @@
-export default function createFakeAccountList() {
+import type { accountT } from "../type/accountType";
+
+export default function createFakeAccountList(): accountT[] {
   return [
     {
-      "id": 0,
-      "username": "cyraulliee",
-      "email": "cyraulliee@example.com",
-      "superuser": false,
-      "teamName": "test4",
-      "leader": true
+      id: 0,
+      username: "cyraulliee",
+      email: "cyraulliee@example.com",
+      is_superuser: false,
+      team: {
+        name: "meh",
+        members: [
+          {
+            id: 3,
+            username: "cyraulliee",
+            is_leader: true
+          },
+          {
+            id: 6,
+            username: "cyraullieeee",
+            is_leader: false
+          }
+        ],
+      },
+      is_leader: true
     },
     {
-      "id": 1,
-      "username": "cyraulliee",
-      "email": "cyraulliee@example.com",
-      "superuser": false,
-      "teamName": "test4",
-      "leader": true
+      id: 1,
+      username: "cyraulliee",
+      email: "cyraulliee@example.com",
+      is_superuser: false,
+      team: {
+        name: "meh",
+        members: [
+          {
+            id: 3,
+            username: "cyraulliee",
+            is_leader: true
+          },
+          {
+            id: 6,
+            username: "cyraullieeee",
+            is_leader: false
+          }
+        ],
+      },
+      is_leader: true
     },
     {
-      "id": 2,
-      "username": "cyraulliee",
-      "email": "cyraulliee@example.com",
-      "superuser": false,
-      "teamName": "test4",
-      "leader": true
+      id: 2,
+      username: "cyraulliee",
+      email: "cyraulliee@example.com",
+      is_superuser: false,
+      team: {
+        name: "meh",
+        members: [
+          {
+            id: 3,
+            username: "cyraulliee",
+            is_leader: true
+          },
+          {
+            id: 6,
+            username: "cyraullieeee",
+            is_leader: false
+          }
+        ],
+      },
+      is_leader: true
     },
     {
-      "id": 3,
-      "username": "cyraulliee",
-      "email": "cyraulliee@example.com",
-      "superuser": false,
-      "teamName": "test4",
-      "leader": true
+      id: 3,
+      username: "cyraulliee",
+      email: "cyraulliee@example.com",
+      is_superuser: false,
+      team: {
+        name: "meh",
+        members: [
+          {
+            id: 3,
+            username: "cyraulliee",
+            is_leader: true
+          },
+          {
+            id: 6,
+            username: "cyraullieeee",
+            is_leader: false
+          }
+        ],
+      },
+      is_leader: true
     },
     {
-      "id": 4,
-      "username": "cyraullie",
-      "email": "cyraullie@example.com",
-      "superuser": true,
-      "teamName": null,
-      "leader": null
+      id: 4,
+      username: "cyraullie",
+      email: "cyraullie@example.com",
+      is_superuser: true,
+      team: null,
+      is_leader: false
     },
     {
-      "id": 5,
-      "username": "cyraullieee",
-      "email": "cyraullieee@example.com",
-      "superuser": false,
-      "teamName": "test4",
-      "leader": false
+      id: 5,
+      username: "cyraullieee",
+      email: "cyraullieee@example.com",
+      is_superuser: false,
+      team: {
+        name: "meh",
+        members: [
+          {
+            id: 3,
+            username: "cyraulliee",
+            is_leader: true
+          },
+          {
+            id: 6,
+            username: "cyraullieeee",
+            is_leader: false
+          }
+        ],
+      },
+      is_leader: false
     },
     {
-      "id": 6,
-      "username": "cyraullieeee",
-      "email": "cyraullieeee@example.com",
-      "superuser": false,
-      "teamName": null,
-      "leader": null
+      id: 6,
+      username: "cyraullieeee",
+      email: "cyraullieeee@example.com",
+      is_superuser: false,
+      team: null,
+      is_leader: false
     },
     {
-      "id": 7,
-      "username": "cyraullieeeee",
-      "email": "cyraullieeeee@example.com",
-      "superuser": false,
-      "teamName": null,
-      "leader": null
+      id: 7,
+      username: "cyraullieeeee",
+      email: "cyraullieeeee@example.com",
+      is_superuser: true,
+      team: null,
+      is_leader: false
     }
   ];
 }
