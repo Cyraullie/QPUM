@@ -1,10 +1,10 @@
 import { FaXmark } from "react-icons/fa6";
-import createFakePoolList from "../../../utils/testFunction/createFakePoolList";
-import type { poolT } from "../../../utils/type/poolType";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { NavLink } from "react-router-dom";
 import { FaArrowLeft, FaPen } from "react-icons/fa";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
+import createFakePoolList from "../../utils/testFunction/createFakePoolList";
+import type { poolT } from "../../utils/type/poolType";
 
 export default function QuestionsDatabase() {
   const pools: poolT[] = createFakePoolList();
@@ -37,7 +37,7 @@ export default function QuestionsDatabase() {
   return (
     <div className="page-content">
       <div className="flex items-center">
-        <NavLink to={"/quiz"} className="btn absolute">
+        <NavLink to={"/admin"} className="btn absolute">
           <FaArrowLeft />
         </NavLink>
         <h1 className="w-full justify-center text-center">Base de données des questions</h1>
