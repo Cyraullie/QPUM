@@ -124,10 +124,14 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send_question_informations()
 
     async def handle_pause_question(self, payload):
+        if await self.is_paused():
+            await self.unpause()
+            await self.set_question_status(QuestionTimer.Status.RUNNING)
+        else:
+            await self.pause()
+            await self.set_question_status(QuestionTimer.Status.PAUSED)
         # TODO
-        # pause the timer and prevent player for
-        # responding
-        pass
+        # serialize question timer to send it entirely
 
     async def handle_resolve_complain(self, payload):
         # TODO
@@ -184,6 +188,29 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     @database_sync_to_async
+    def unpause(self):
+        question_timer = Game.objects.get(code=self.code).question_timer
+        diff = timezone.now - question_timer.paused_at
+        question_timer.accumulated_pause = diff.total_second()
+        question_timer.save()
+
+    @database_sync_to_async
+    def pause(self):
+        question_timer = Game.objects.get(code=self.code).question_timer
+        question_timer.paused_at = timezone.now()
+        question_timer.save()
+
+    @database_sync_to_async
+    def is_paused(self):
+        game = Game.objects.get(code=self.code)
+        return game.question_timer.status == QuestionTimer.Status.PAUSED
+
+    @database_sync_to_async
+    def set_question_status(self, status):
+        game = Game.objects.get(code=self.code)
+        game.question_timer.status = status
+        game.save()
+
     def next_question(self):
         game = Game.objects.get(code=self.code)
         question_timer = game.question.timer
@@ -212,6 +239,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         elapsed = rounded - question_timer.accumulated_pause
         return elapsed >= question_timer.duration_seconds
+
     def reset_team_life(self):
         game_team = self.get_game_team()
         game_team.life = 3
