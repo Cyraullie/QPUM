@@ -177,7 +177,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             self.group_name,
             {
                 "type": "team_complain",
-                "message": {"complain": complain, "game_team": game_team},
+                "message": {"complain": complain, "game_team": game_team, "username": self.user.username},
             },
         )
 
