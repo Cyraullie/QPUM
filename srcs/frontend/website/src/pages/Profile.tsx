@@ -1,5 +1,8 @@
-import { useRef } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import type { accountT } from "../utils/type/accountType";
+import UsernameChange from "../components/Profile/UsernameChange";
+import EmailChange from "../components/Profile/EmailChange";
+import PasswordChange from "../components/Profile/PasswordChange";
 
 export default function Profile() {
   const yourAccount: accountT = {
@@ -39,15 +42,14 @@ export default function Profile() {
     },
     is_leader: true
   }
-  const confirmModalRef = useRef<HTMLDialogElement>(null);
-
-  function handleModifyUsername() {
-    // TODO: for the back
-
-  }
+  const deleteModalRef = useRef<HTMLDialogElement>(null);
+  const usernameModalRef = useRef<HTMLDialogElement>(null);
+  const emailModalRef = useRef<HTMLDialogElement>(null);
+  const passwordModalRef = useRef<HTMLDialogElement>(null);
 
   function handleAccountDelete() {
     // TODO: for the back
+    console.log("delete account");
   }
 
   return (
@@ -56,23 +58,27 @@ export default function Profile() {
       <div className="bordered bg-base-100 p-8 px-14 grid grid-cols-3 gap-2">
         <p className="font-black flex items-center">Ton pseudo</p>
         <p className="flex items-center">{yourAccount.username}</p>
-        <button className="btn" onClick={handleModifyUsername}>Modifier</button>
+        <button className="btn" onClick={() => usernameModalRef.current?.showModal()}>Modifier</button>
+        <UsernameChange accountUsername={yourAccount.username} usernameModalRef={usernameModalRef} />
 
         <p className="font-black flex items-center">Ton adresse email</p>
         <p className="flex items-center">{yourAccount.email}</p>
-        <button className="btn">Modifier</button>
+        <button className="btn" onClick={() => emailModalRef.current?.showModal()}>Modifier</button>
+        <EmailChange accountEmail={yourAccount.email} emailModalRef={emailModalRef} />
 
         <p className="font-black flex items-center">Ton mot de passe</p>
         <p className="flex items-center">******</p>
-        <button className="btn">Modifier</button>
+        <button className="btn" onClick={() => passwordModalRef.current?.showModal()}>Modifier</button>
+        <PasswordChange passwordModalRef={passwordModalRef} />
+
         <div className="p-4 col-span-2 col-start-2">
-          <button className="btn w-full" onClick={() => confirmModalRef.current?.showModal()}>Supprimer ton compte</button>
-          <dialog id="confirmModal" ref={confirmModalRef} className="modal">
+          <button className="btn w-full" onClick={() => deleteModalRef.current?.showModal()}>Supprimer ton compte</button>
+          <dialog id="deleteModal" ref={deleteModalRef} className="modal">
             <div className="modal-box p-8 px-10">
               <h2>Veux tu vraiment supprimer ton compte ?</h2>
               <p className="text-left p-2">Tu ne feras plus parties d'aucune équipe et tu ne pourras donc pas participer à l'événement.</p>
               <div className="modal-action">
-                <button className="btn" onClick={() => confirmModalRef.current?.close()}> Annuler</button>
+                <button className="btn" onClick={() => deleteModalRef.current?.close()}> Annuler</button>
                 <button className="btn" onClick={handleAccountDelete}> Confirmer</button>
               </div>
             </div>

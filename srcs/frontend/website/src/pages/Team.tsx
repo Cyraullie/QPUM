@@ -30,6 +30,7 @@ export default function Team() {
 
   function handleTeamCreation() {
     //TODO: for the back
+    console.log("create team");
   }
 
   return (
@@ -50,7 +51,7 @@ export default function Team() {
                 onKeyDown={handleKeyDown}
               />
             </label>
-            <button className="btn" onClick={handleTeamCreation}>Confirmer</button>
+            <button className="btn" ref={confirmButtonRef} onClick={handleTeamCreation}>Confirmer</button>
           </div>
         </div>
         <div>
