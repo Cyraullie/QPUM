@@ -1,43 +1,43 @@
 import { FaXmark } from "react-icons/fa6";
-import createFakePoolList from "../../../utils/testFunction/createFakePoolList";
-import type { poolT } from "../../../utils/type/poolType";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { NavLink } from "react-router-dom";
 import { FaArrowLeft, FaPen } from "react-icons/fa";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
+import createFakePoolList from "../../utils/testFunction/createFakePoolList";
+import type { poolT } from "../../utils/type/poolType";
 
 export default function QuestionsDatabase() {
-	const pools: poolT[] = createFakePoolList();
+  const pools: poolT[] = createFakePoolList();
 
-	function createPool() {
-		//TODO: for the back
-		console.log("new pool created");
-	}
+  function createPool() {
+    //TODO: for the back
+    console.log("new pool created");
+  }
 
-	function deleteQuestion() {
-		//TODO: for the back
-		console.log("delete question")
-	}
+  function deleteQuestion() {
+    //TODO: for the back
+    console.log("delete question")
+  }
 
-	function createNewQuestion() {
-		//TODO: for the back
-		console.log("new question")
-	}
+  function createNewQuestion() {
+    //TODO: for the back
+    console.log("new question")
+  }
 
-	function modifyQuestion() {
-		//TODO: for the back
-		console.log("modify question")
-	}
+  function modifyQuestion() {
+    //TODO: for the back
+    console.log("modify question")
+  }
 
-	function modifyAnswer() {
-		//TODO: for the back
-		console.log("modify answer")
-	}
+  function modifyAnswer() {
+    //TODO: for the back
+    console.log("modify answer")
+  }
 
   return (
     <div className="page-content">
       <div className="flex items-center">
-        <NavLink to={"/quiz"} className="btn absolute">
+        <NavLink to={"/admin"} className="btn absolute">
           <FaArrowLeft />
         </NavLink>
         <h1 className="w-full justify-center text-center">Base de données des questions</h1>
@@ -64,10 +64,10 @@ export default function QuestionsDatabase() {
                       questionButtonRef.current?.click();
                   }
 
-									function handleKeyAnswer(event: KeyboardEvent) {
-										if (event.key === "Enter")
-											answerButtonRef.current?.click();
-									}
+                  function handleKeyAnswer(event: KeyboardEvent) {
+                    if (event.key === "Enter")
+                      answerButtonRef.current?.click();
+                  }
 
                   return (
                     <div className={(question.id === 0 ? "" : "border-t-2 border-base-200") + " flex justify-between p-2"} >

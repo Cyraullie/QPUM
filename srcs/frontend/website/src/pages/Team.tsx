@@ -21,29 +21,34 @@ export default function Team() {
       name: "carotte",
       members: [
         {
-          "id": 1,
-          "username": "cyraulliee",
-          "is_leader": true
+          id: 1,
+          username: "cyraulliee",
+          is_leader: true,
+          is_pending: true
         },
         {
-          "id": 0,
-          "username": "cyraullieeee",
-          "is_leader": false
+          id: 0,
+          username: "cyraullieeee",
+          is_leader: false,
+          is_pending: true
         },
         {
-          "id": 2,
-          "username": "cyraullieeee",
-          "is_leader": false
+          id: 2,
+          username: "cyraullieeee",
+          is_leader: false,
+          is_pending: false
         },
         {
-          "id": 3,
-          "username": "cyraullieeee",
-          "is_leader": false
+          id: 3,
+          username: "cyraullieeee",
+          is_leader: false,
+          is_pending: false
         },
         {
-          "id": 5,
-          "username": "cyraullieeee",
-          "is_leader": false
+          id: 5,
+          username: "cyraullieeee",
+          is_leader: false,
+          is_pending: true
         },
       ]
     },
@@ -86,7 +91,7 @@ export default function Team() {
                       <p className="w-full text-center">{member.username}</p>
                       {yourUser.is_leader ?
                         <div className="w-full justify-center flex gap-2">
-                          {member.is_leader ? null : <button className="btn"><FaCheck /></button>}
+                          {member.is_leader ? null : (member.is_pending ? <button className="btn"><FaCheck /></button> : null)}
                           <button className="btn"><FaXmark /></button>
                         </div>
                         :

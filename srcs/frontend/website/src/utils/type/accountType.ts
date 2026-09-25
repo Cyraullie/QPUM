@@ -9,7 +9,7 @@ export type accountT = {
       id: number,
       username: string,
       is_leader: boolean,
-      is_pending: boolean
+      is_pending: boolean,
     }[]
   } | null,
   is_leader: boolean
