@@ -1,6 +1,6 @@
 from channels.generic.websocket import AsyncWebsocketConsumer
-from .models import Game, Questiontimer
-from ..users.models import Members
+from .models import Game, QuestionTimer
+from apps.users.models import Members
 from channels.db import database_sync_to_async
 from django.utils import timezone
 import json
@@ -211,6 +211,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         question_timer.started_at = timezone.now()
         game.question_timer = self.create_question_timer()
         game.question_timer.question = questions[0]
+        game.question_timer.status = QuestionTimer.Status.Running
 
         game.save()
 
