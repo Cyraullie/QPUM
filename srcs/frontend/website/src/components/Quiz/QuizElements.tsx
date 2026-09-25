@@ -5,7 +5,7 @@ import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
 import { createFakeQuestion } from "../../utils/testFunction/createFakeQuestion";
 
-export default function QuizElements() {
+export default function QuizElements({superuser} : {superuser:boolean}) {
 	const questions = createFakeQuestion();
 	const [counterQuestions, setCounterQuestions] = useState<number>(0);
 	const buttonRef = useRef<HTMLButtonElement>(null);
@@ -62,7 +62,7 @@ export default function QuizElements() {
 
 	return (
 		< div className="page-content grid grid-cols-3 gap-10 py-4" >
-			<ListTeam isInfo={false} />
+			<ListTeam isInfo={false} superuser={superuser} />
 			<div className="col-span-2 flex flex-col">
 				<div className="flex justify-end p-4">Question {counterQuestions + 1}/{questions.length} </div>
 				<div className="flex bordered w-full p-6 bg-base-100 ">
@@ -70,6 +70,7 @@ export default function QuizElements() {
 						{questions[counterQuestions].question}
 					</p>
 				</div>
+				{superuser ? null : (
 				<div className="w-full flex justify-end">
 					<div className="dropdown dropdown-center">
 						<div tabIndex={0} role="button" className="btn m-1"><FaHandPaper /></div>
@@ -79,40 +80,45 @@ export default function QuizElements() {
 						</ul>
 					</div>
 				</div>
-				<div className="flex-1"></div>
+				)}
+				{superuser ? null : (<div className="flex-1"></div>)}
 				<div className="flex w-full justify-end py-2 gap-6 items-end">
-					<div className="flex flex-col gap-1 bordered bg-base-100 p-4 px-8">
-						<div className="flex items-center gap-1">
-							Essais restants :
-							{hearts.map((heart) => {
-								return (
-									(heart ? <FaHeart className="text-primary" />
-										: <FaHeartBroken className="text-base-300" />
-									)
-								);
-							})}
-						</div>
-						{wrongAnswers.length > 0 ?
-							<>
-								<a><FaXmark className="inline text-error" scale={1.5} /> Tes essais :</a>
-								{wrongAnswers.map((wrongAnswer) => {
+					
+					{superuser ? null : (
+						<div className="flex flex-col gap-1 bordered bg-base-100 p-4 px-8">
+							<div className="flex items-center gap-1">
+								Essais restants :
+								{hearts.map((heart) => {
 									return (
-										<div className="flex justify-center" key={wrongAnswers.indexOf(wrongAnswer)}>
-											{wrongAnswer}
-										</div>
+										(heart ? <FaHeart className="text-primary" />
+											: <FaHeartBroken className="text-base-300" />
+										)
 									);
 								})}
-							</>
-							: null
-						}
-						{rightAnswer.trim().length !== 0 ?
-							<>
-								<a><FaCheck className="inline text-success" /> Ta bonne réponse : </a>
-								<div className="flex justify-center">{rightAnswer}</div>
-							</> : null}
-					</div>
+							</div>
+							{wrongAnswers.length > 0 ?
+								<>
+									<a><FaXmark className="inline text-error" scale={1.5} /> Tes essais :</a>
+									{wrongAnswers.map((wrongAnswer) => {
+										return (
+											<div className="flex justify-center" key={wrongAnswers.indexOf(wrongAnswer)}>
+												{wrongAnswer}
+											</div>
+										);
+									})}
+								</>
+								: null
+							}
+							{rightAnswer.trim().length !== 0 ?
+								<>
+									<a><FaCheck className="inline text-success" /> Ta bonne réponse : </a>
+									<div className="flex justify-center">{rightAnswer}</div>
+								</> : null}
+						</div>
+					)}
 					<Timer />
 				</div>
+				{superuser ? null : (
 				<div className="flex justify-center join w-full py-2">
 					<label className="input join-item w-full">
 						<input
@@ -125,6 +131,7 @@ export default function QuizElements() {
 					</label>
 					<button ref={buttonRef} className={"btn join-item" + (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0 ? " btn-disabled" : "")} onClick={handleAnswer}>Entrer</button>
 				</div>
+				)}
 			</div>
 		</div >
 
