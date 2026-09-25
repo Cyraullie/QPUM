@@ -111,11 +111,17 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send_question_informations()
 
     async def handle_next_question(self, payload):
-        # TODO
-        # check if the question is finished and pass to the
-        # next question and send it to every user
-        # setup every life value to 3
-        pass
+        timer = await self.is_question_finished()
+        if not timer:
+            self.error(
+                "Can't pass to the next question, the question is not yet finished."
+            )
+            return
+
+        await self.link_next_question()
+        # function to reset team_life is in an other branch
+        # juste need to merge and put it here
+        await self.send_question_informations()
 
     async def handle_pause_question(self, payload):
         # TODO
@@ -178,6 +184,34 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     @database_sync_to_async
+    def next_question(self):
+        game = Game.objects.get(code=self.code)
+        question_timer = game.question.timer
+        questions = game.pool.questions.all()
+
+        index = questions.index(question_timer.question)
+        if index == len(questions):
+            self.error("This is the last question.")
+            return
+
+        return questions[index + 1]
+
+    @database_sync_to_async
+    def link_next_question(self):
+        question_timer = Game.objects.get(code=self.code)
+        question_timer.accumulated_pause = 0
+        question_timer.started_at = timezone.now()
+        question_timer.question = self.next_question()
+        question_timer.save()
+
+    @database_sync_to_async
+    def is_question_finished(self):
+        question_timer = Game.objects.get(code=self.code).question_timer
+        diff = timezone.now - question_timer.started_at
+        rounded = round(diff.total_second())
+
+        elapsed = rounded - question_timer.accumulated_pause
+        return elapsed >= question_timer.duration_seconds
     def reset_team_life(self):
         game_team = self.get_game_team()
         game_team.life = 3
