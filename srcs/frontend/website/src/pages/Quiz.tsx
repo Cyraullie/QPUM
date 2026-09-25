@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useLocation, NavLink } from "react-router-dom";
 import QuizPage from "../components/Quiz/QuizPage";
 import Planning from "../components/Quiz/Planning";
-import { MdLocalGasStation } from "react-icons/md";
 
 export default function Quiz() {
   const location = useLocation();
@@ -15,7 +14,6 @@ export default function Quiz() {
 
   return (
     <div className=" page-content">
-
       <>
         <label className="toggle" >
           <input type="checkbox" onClick={() => setJoined(!joined)} />
@@ -34,7 +32,6 @@ export default function Quiz() {
             <Planning />
           </>}
       </>
-
     </div>
   );
 }
