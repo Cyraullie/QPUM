@@ -1,7 +1,7 @@
 from django.urls import path
 from .views.auth_views import register, login
 from .views.team_views import TeamListCreateView,list_qualified, leaderboard, accept_member, deny_member, change_leader, join_team, list_open_teams, update_team, leave_team, kick_player
-from .views.user_views import list_users, profile, super_user, delete_user, delete_me, update_me, change_password
+from .views.user_views import list_users, profile, super_user, delete_user, delete_me, update_me, change_password, list_team_pending
 from .views.verification_views import send_code, validate_code
 
 urlpatterns = [
@@ -28,5 +28,6 @@ urlpatterns = [
     path("users/delete/", delete_me),
     path("users/update/", update_me),
     path("users/password/", change_password),
-    path("users/me/", profile)
+    path("users/me/", profile),
+    path("users/teams/", list_team_pending),
 ]

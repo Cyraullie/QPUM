@@ -183,3 +183,16 @@ def profile(request):
 	})
 	
 	return Response(data, status=200)
+
+@api_view(["GET"])
+@permission_classes([IsUserLambda, IsEmailVerified])
+def list_team_pending(request):
+	data = []
+	members = Member.objects.filter(user=request.user, is_accepted=False)
+
+	for member in members:
+		data.append({
+			"id": member.team.id,
+			"name": member.team.name
+		})
+	return Response(data, status=200)
