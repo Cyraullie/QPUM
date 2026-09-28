@@ -6,7 +6,7 @@ export default function RegisterForm({
 }: {
   setLogin: Dispatch<SetStateAction<boolean>>;
 }) {
-  const [username, setPseudo] = useState<string>("");
+  const [username, setUsername] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [confPassword, setConfPassword] = useState<string>("");
@@ -93,7 +93,7 @@ export default function RegisterForm({
           className="input mb-4"
           placeholder="Pseudo"
           value={username}
-          onChange={(e) => setPseudo(e.target.value)}
+          onChange={(e) => setUsername(e.target.value)}
         />
 
         <label className="label">Email</label>
