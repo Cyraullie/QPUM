@@ -56,6 +56,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.channel_layer.group_add(self.user.username, self.channel_name)
 
+        if self.user.is_superuser:
+            await self.channel_layer.group_add("admin", self.channel_name)
+
         await self.send(text_data="connection enabled")
 
     async def disconnect(self, close_code):
@@ -120,8 +123,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             return
 
         await self.link_next_question()
-        # function to reset team_life is in an other branch
-        # juste need to merge and put it here
+        await self.reset_team_life()
         await self.send_question_informations()
 
     async def handle_pause_question(self, payload):
@@ -135,10 +137,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
         # serialize question timer to send it entirely
 
     async def handle_resolve_complain(self, payload):
-        # TODO
-        # let an admin choose if the complain of a user
-        # is right and accept the answer giving him
-        # the point for the question
         username = payload.get("username")
         choice = payload.get("choice")
 
@@ -150,11 +148,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     async def handle_end_timer(self, payload):
-        # TODO
-        # handle the message from the admin that
-        # the timer have finished and
-        # send the answer to all player
-        pass
+        if not await self.is_question_finished():
+            self.error("error is not yet finished.")
+            return
+
+        await self.send_anwer()
 
     async def handle_answer(self, payload):
         answer = payload.get("answer")
@@ -183,10 +181,14 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game_team = await self.get_game_team()
 
         await self.channel_layer.group_send(
-            self.group_name,
+            "admin",
             {
                 "type": "team_complain",
-                "message": {"complain": complain, "game_team": game_team, "username": self.user.username},
+                "message": {
+                    "complain": complain,
+                    "game_team": game_team,
+                    "username": self.user.username,
+                },
             },
         )
 
@@ -226,6 +228,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
     def is_paused(self):
         game = Game.objects.get(code=self.code)
         return game.question_timer.status == QuestionTimer.Status.PAUSED
+
+    @database_sync_to_async
+    def send_answer(self):
+        question = self.actual_question()
+
+        self.group_send(self.group_name, {"type": "answer", "answer": question.answer})
 
     @database_sync_to_async
     def set_question_status(self, status):
