@@ -1,16 +1,33 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
+import {register} from "../../api/auth";
 
 export default function RegisterForm({
   setLogin,
 }: {
   setLogin: Dispatch<SetStateAction<boolean>>;
 }) {
-  const [pseudo, setPseudo] = useState<string>("");
+  const [username, setPseudo] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [confPassword, setConfPassword] = useState<string>("");
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
+
+  async function register_call() {
+    const response = await register(
+      username,
+      email,
+      password,
+      confPassword
+    );
+
+    if (response.ok) {
+      setFailure(false);
+    } else {
+      setFailure(true);
+    }
+  }
+
 
   function checkAndSend() {
     const regexEmail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/g; //eslint-disable-line
@@ -18,7 +35,7 @@ export default function RegisterForm({
     if (
       email.trim() === "" ||
       password.trim() === "" ||
-      pseudo.trim() === "" ||
+      username.trim() === "" ||
       confPassword.trim() === ""
     ) {
       setFailure(true);
@@ -38,7 +55,10 @@ export default function RegisterForm({
       );
     } else {
       setFailure(false);
+
       //sendToBack(pseudo, email, password, confPassword); // TODO: create this function to send to the back
+      register_call();
+      
       setEmail("");
       setPassword("");
       setPseudo("");
@@ -58,7 +78,7 @@ export default function RegisterForm({
           type="text"
           className="input mb-4"
           placeholder="Pseudo"
-          value={pseudo}
+          value={username}
           onChange={(e) => setPseudo(e.target.value)}
         />
 
