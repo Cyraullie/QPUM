@@ -10,6 +10,7 @@ export default function Profile() {
 		username: "meh",
 		email: "meh@meh.com",
 		is_superuser: false,
+		is_regie: false,
 		team: {
 			name: "hi",
 			members: [
