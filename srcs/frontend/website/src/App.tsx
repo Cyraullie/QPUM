@@ -18,9 +18,9 @@ import InGameMgmt from "./components/Admin/InGameMgmt";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Navbar />
-      <main className="flex-1">
+    <main className="ContentFooterContainer flex flex-col justify-between min-h-dvh">
+      <BrowserRouter>
+        <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/info" element={<Info />} />
@@ -37,9 +37,9 @@ function App() {
           <Route path="/admin" element={<Admin />} />
           <Route path="/*" element={<NotFound />} />
         </Routes>
-      </main>
-      <Footer />
-    </BrowserRouter>
+        <Footer />
+      </BrowserRouter>
+    </main>
   );
 }
 
