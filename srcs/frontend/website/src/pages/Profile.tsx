@@ -68,7 +68,7 @@ export default function Profile() {
 
 	return (
 		<div className="page-content">
-			<h1>Ton profile</h1>
+			<h1>Ton profil</h1>
 			<div className="bordered bg-base-100 p-8 px-14 grid grid-cols-3 gap-2">
 				<p className="font-black flex items-center">Ton pseudo</p>
 				<p className="flex items-center">{yourAccount.username}</p>
