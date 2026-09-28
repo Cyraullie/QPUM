@@ -36,7 +36,7 @@ export default function Profile() {
 				},
 				{
 					id: 3,
-					member_id: 3
+					member_id: 3,
 					username: "meh3",
 					is_leader: false,
 					is_pending: false
