@@ -20,22 +20,24 @@ function App() {
   return (
     <BrowserRouter>
       <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/info" element={<Info />} />
-        <Route path="/partners" element={<Partners />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/quiz" element={<Quiz />} />
-        <Route path="/team" element={<Team />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/devteam" element={<AboutDevTeam />}></Route>
-        <Route path="/database" element={<QuestionsDatabase />} />
-        <Route path="/account-mgmt" element={<AccountMgmt />} />
-        <Route path="/session-mgmt" element={<SessionMgmt />} />
-        <Route path="/ingame-mgmt" element={<InGameMgmt />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/*" element={<NotFound />} />
-      </Routes>
+      <main className="flex-1">
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/info" element={<Info />} />
+          <Route path="/partners" element={<Partners />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/team" element={<Team />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/devteam" element={<AboutDevTeam />}></Route>
+          <Route path="/database" element={<QuestionsDatabase />} />
+          <Route path="/account-mgmt" element={<AccountMgmt />} />
+          <Route path="/session-mgmt" element={<SessionMgmt />} />
+          <Route path="/ingame-mgmt" element={<InGameMgmt />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/*" element={<NotFound />} />
+        </Routes>
+      </main>
       <Footer />
     </BrowserRouter>
   );

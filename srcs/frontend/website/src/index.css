@@ -46,7 +46,7 @@
 @layer base {
 	body {
 		font-family: "JetBrains Mono";
-		@apply text-justify bg-base-200;
+		@apply text-justify bg-base-200 h-full flex flex-column;
 	}
 
 	h1 {
