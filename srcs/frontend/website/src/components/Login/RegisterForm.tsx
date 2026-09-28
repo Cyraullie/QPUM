@@ -6,7 +6,7 @@ export default function RegisterForm({
 }: {
   setLogin: Dispatch<SetStateAction<boolean>>;
 }) {
-  const [username, setPseudo] = useState<string>("");
+  const [username, setUsername] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [confPassword, setConfPassword] = useState<string>("");
@@ -55,13 +55,10 @@ export default function RegisterForm({
       );
     } else {
       setFailure(false);
-
-      //sendToBack(pseudo, email, password, confPassword); // TODO: create this function to send to the back
-      register_call();
-      
+      //sendToBack(username, email, password, confPassword); // TODO: create this function to send to the back
       setEmail("");
       setPassword("");
-      setPseudo("");
+      setUsername("");
       setConfPassword("");
     }
   }
@@ -79,7 +76,7 @@ export default function RegisterForm({
           className="input mb-4"
           placeholder="Pseudo"
           value={username}
-          onChange={(e) => setPseudo(e.target.value)}
+          onChange={(e) => setUsername(e.target.value)}
         />
 
         <label className="label">Email</label>
