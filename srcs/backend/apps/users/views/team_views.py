@@ -118,16 +118,6 @@ def deny_member(request, member_id):
 	Member.objects.filter(id=member_id).delete()
 
 	return Response({"success": True}, status=200)
-
-@api_view(["GET"])
-@permission_classes([IsUserLambda, IsEmailVerified])
-def list_pending_member(request):
-	member = Member.objects.filter(user=request.user).first()
-	if not member.is_leader:
-		return Response({"success": False, "error": "Not leader of this team"}, status=403)
-
-	members = Member.objects.filter(team=member.team, is_accepted=False)
-	return Response(MemberSerializer(members, many=True).data, status=200)
  
 @api_view(["GET"])
 @permission_classes([IsUserLambda, IsEmailVerified])
