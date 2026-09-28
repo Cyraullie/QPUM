@@ -1,6 +1,6 @@
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Game, QuestionTimer
-from apps.users.models import Member
+from apps.users.models import Member, User
 from channels.db import database_sync_to_async
 from django.utils import timezone
 import json
@@ -54,6 +54,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.close()
 
         await self.channel_layer.group_add(self.group_name, self.channel_name)
+        await self.channel_layer.group_add(self.user.username, self.channel_name)
 
         await self.send(text_data="connection enabled")
 
@@ -138,7 +139,15 @@ class SessionConsumer(AsyncWebsocketConsumer):
         # let an admin choose if the complain of a user
         # is right and accept the answer giving him
         # the point for the question
-        pass
+        username = payload.get("username")
+        choice = payload.get("choice")
+
+        if choice == "accepted":
+            await self.give_points(username=username)
+
+        await self.channel_layer.group_send(
+            username, {"type": "response_complain", "message": {"complain": choice}}
+        )
 
     async def handle_end_timer(self, payload):
         # TODO
@@ -186,6 +195,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 "message": {"type": question.type, "question": question.question},
             },
         )
+
+    @database_sync_to_async
+    def give_points(self, username=None):
+        game_team = self.get_game_team(username)
+        game_team.score += 1
+        game_team.save()
 
     @database_sync_to_async
     def unpause(self):
@@ -262,7 +277,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def create_question_timer(self):
-        return Questiontimer.objects.create()
+        return QuestionTimer.objects.create()
 
     @database_sync_to_async
     def first_question(self):
@@ -278,9 +293,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game.save()
 
     @database_sync_to_async
-    def get_game_team(self):
-        member = Members.objects.filter(user_id=self.user.id)
-        return member.team.game_team
+    def get_game_team(self, username=None):
+        if not username:
+            member = Member.objects.filter(user_id=self.user.id)
+            return member.team.game_team
+        else:
+            user = User.objects.filter(username=username)
+            return user.member.team.game_team
 
     @database_sync_to_async
     def check_room(self):
