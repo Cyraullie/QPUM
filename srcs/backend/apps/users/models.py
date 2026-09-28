@@ -6,6 +6,7 @@ import uuid
 class User(AbstractUser):
     email = models.EmailField(unique=True)
     email_verified = models.BooleanField(default=False)
+    is_regie = models.BooleanField(default=False)
 
 
 class Team(models.Model):
