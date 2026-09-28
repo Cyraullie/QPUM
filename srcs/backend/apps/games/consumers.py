@@ -166,13 +166,20 @@ class SessionConsumer(AsyncWebsocketConsumer):
             self.send("Incorrect response...")
 
     async def handle_complain(self, payload):
-        # TODO
-        # send a message to the admin with the
-        # user/team complaining
-        # there is 2 type of complaining:
-        # - the question seems false
-        # - the player answer seems right
-        pass
+        complain = payload.get("complain")
+        if complain != "question_false" and complain != "answer_right":
+            await self.error("No valide complain.")
+            return
+
+        game_team = await self.get_game_team()
+
+        await self.channel_layer.group_send(
+            self.group_name,
+            {
+                "type": "team_complain",
+                "message": {"complain": complain, "game_team": game_team, "username": self.user.username},
+            },
+        )
 
     async def send_question_informations(self):
         question = await self.actual_question()
@@ -211,6 +218,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game.question_timer.status = status
         game.save()
 
+    @database_sync_to_async
     def next_question(self):
         game = Game.objects.get(code=self.code)
         question_timer = game.question.timer
@@ -240,6 +248,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         elapsed = rounded - question_timer.accumulated_pause
         return elapsed >= question_timer.duration_seconds
 
+    @database_sync_to_async
     def reset_team_life(self):
         game_team = self.get_game_team()
         game_team.life = 3
@@ -262,7 +271,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def create_question_timer(self):
-        return Questiontimer.objects.create()
+        return QuestionTimer.objects.create()
 
     @database_sync_to_async
     def first_question(self):
@@ -279,7 +288,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def get_game_team(self):
-        member = Members.objects.filter(user_id=self.user.id)
+        member = Member.objects.filter(user_id=self.user.id)
         return member.team.game_team
 
     @database_sync_to_async
