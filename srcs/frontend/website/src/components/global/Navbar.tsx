@@ -35,10 +35,10 @@ export default function Navbar() {
               <a>QPUM</a>
               <ul className="p-2">
                 <li>
-                  <NavHashLink to="/#event">L'événement</NavHashLink>
+                  <NavHashLink to={"/#event"} smooth>L'événement</NavHashLink>
                 </li>
                 <li>
-                  <NavHashLink scroll={el => el.scrollIntoView({ behavior: 'instant', block: 'start' })} to={"/#asso"} smooth>
+                  <NavHashLink to={"/#asso"} smooth>
                     L'association
                   </NavHashLink>
                 </li>
