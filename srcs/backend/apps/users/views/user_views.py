@@ -173,7 +173,7 @@ def profile(request):
 		"username": user.username,
 		"email": user.email,
 		"is_superuser": user.is_superuser,
-		"is_superuser": user.is_regie,
+		"is_regie": user.is_regie,
 		"is_leader": False if not member_me else member_me.is_leader,
 		"team": None if user.is_superuser else {
 			"name": team.name,
