@@ -164,8 +164,10 @@ def profile(request):
 		for member in members:
 			data_m.append({
 				"id": member.user.id,
+				"member_id": member.id,
 				"username": member.user.username,
-				"is_leader": member.is_leader
+				"is_leader": member.is_leader,
+				"is_pending": True if not member.is_accepted else False
 			})
 	
 	data.append({
@@ -180,4 +182,17 @@ def profile(request):
 		}
 	})
 	
+	return Response(data, status=200)
+
+@api_view(["GET"])
+@permission_classes([IsUserLambda, IsEmailVerified])
+def list_team_pending(request):
+	data = []
+	members = Member.objects.filter(user=request.user, is_accepted=False)
+
+	for member in members:
+		data.append({
+			"id": member.team.id,
+			"name": member.team.name
+		})
 	return Response(data, status=200)

@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
+import {register} from "../../api/auth";
 
 export default function RegisterForm({
   setLogin,
@@ -11,6 +12,22 @@ export default function RegisterForm({
   const [confPassword, setConfPassword] = useState<string>("");
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
+
+  async function register_call() {
+    const response = await register(
+      username,
+      email,
+      password,
+      confPassword
+    );
+
+    if (response.ok) {
+      setFailure(false);
+    } else {
+      setFailure(true);
+    }
+  }
+
 
   function checkAndSend() {
     const regexEmail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/g; //eslint-disable-line
