@@ -6,7 +6,7 @@ export default function RegisterForm({
 }: {
   setLogin: Dispatch<SetStateAction<boolean>>;
 }) {
-  const [pseudo, setPseudo] = useState<string>("");
+  const [username, setPseudo] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [confPassword, setConfPassword] = useState<string>("");
@@ -15,9 +15,10 @@ export default function RegisterForm({
 
   async function register_call() {
     const response = await register(
-      pseudo,
+      username,
       email,
-      password
+      password,
+      confPassword
     );
 
     if (response.ok) {
@@ -34,7 +35,7 @@ export default function RegisterForm({
     if (
       email.trim() === "" ||
       password.trim() === "" ||
-      pseudo.trim() === "" ||
+      username.trim() === "" ||
       confPassword.trim() === ""
     ) {
       setFailure(true);
@@ -77,7 +78,7 @@ export default function RegisterForm({
           type="text"
           className="input mb-4"
           placeholder="Pseudo"
-          value={pseudo}
+          value={username}
           onChange={(e) => setPseudo(e.target.value)}
         />
 

@@ -20,18 +20,20 @@ export function login(
 
 
 export function register(
-    pseudo:string,
+    username:string,
     email:string,
-    password:string
+    password:string,
+    re_password:string,
 ){
     return apiRequest(
         "/register/",
         {
             method:"POST",
             body:JSON.stringify({
-                pseudo,
+                username,
                 email,
-                password
+                password,
+                re_password,
             })
         }
     );
