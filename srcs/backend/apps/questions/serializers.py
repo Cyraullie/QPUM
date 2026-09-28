@@ -7,7 +7,6 @@ class PoolSerializer(serializers.ModelSerializer):
 		model = Pool
 		fields = [
 			"id",
-			"name",
 		]
 
 		extra_kwargs = {
@@ -16,17 +15,8 @@ class PoolSerializer(serializers.ModelSerializer):
 
 	def create(self, validated_data):
 		pool = Pool(**validated_data)
-		pool.name = validated_data.pop("name")
 		pool.save()
 		return pool
-
-	def update(self, instance, validated_data):
-		
-		for attr, value in validated_data.items():
-			setattr(instance, attr, value)
-	
-		instance.save()
-		return instance
 
 
 class QuestionSerializer(serializers.ModelSerializer):

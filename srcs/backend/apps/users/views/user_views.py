@@ -155,7 +155,7 @@ def change_password(request):
 def profile(request):
 	data = []
 	user = User.objects.filter(id=request.user.id).first()
-
+	member_me = Member.objects.filter(user=user).first()
 	
 	data_m = []
 	if not user.is_superuser:
@@ -172,6 +172,8 @@ def profile(request):
 		"id": user.id,
 		"username": user.username,
 		"email": user.email,
+		"is_superuser": user.is_superuser,
+		"is_leader": False if not member_me else member_me.is_leader,
 		"team": None if user.is_superuser else {
 			"name": team.name,
 			"members": data_m

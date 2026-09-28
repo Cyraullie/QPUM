@@ -8,10 +8,10 @@ from django.urls import re_path
 from channels.routing import URLRouter
 from channels.testing import WebsocketCommunicator
 
-from .consumers import SessionConsumer
-from .models import Game
-from ..users.models import Team
-from ..questions.models import Pool
+from apps.games.consumers import SessionConsumer
+from apps.games.models import Game
+from apps.users.models import Team
+from apps.questions.models import Pool
 
 
 User = get_user_model()
@@ -41,7 +41,7 @@ class SessionConsumerTests(TransactionTestCase):
         self.user.email_verified = True
         self.other_user.email_verified = True
 
-        self.pool = Pool.objects.create(name="pool_name")
+        self.pool = Pool.objects.create()
         self.team = Team.objects.create(name="Team A")
         self.game = Game.objects.create(code="ABC123", pool=self.pool)
         self.game.teams.add(self.team)

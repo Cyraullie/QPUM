@@ -1,7 +1,17 @@
 export type accountT = {
-  username: string,
-  email: string,
-  superuser: boolean,
-  teamName: string,
-  leader: boolean
+	id: number,
+	username: string,
+	email: string,
+	is_superuser: boolean,
+	team: {
+		name: string,
+		members: {
+			id: number,
+			member_id: number,
+			username: string,
+			is_leader: boolean,
+			is_pending: boolean,
+		}[]
+	} | null,
+	is_leader: boolean
 }

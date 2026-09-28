@@ -252,6 +252,7 @@ def change_leader(request, member_id):
 	member.save()
 	return Response({"success": True}, status=200)
 
+#TODO delete this after add it on websocket
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def leaderboard(request, session_id):

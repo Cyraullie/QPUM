@@ -1,8 +1,8 @@
 import { FaArrowLeft, FaCheck } from "react-icons/fa";
-import createFakeAccountList from "../../../utils/testFunction/createFakeAccountList";
 import { FaXmark } from "react-icons/fa6";
 import { NavLink } from "react-router-dom";
 import { useState } from "react";
+import createFakeAccountList from "../../utils/testFunction/createFakeAccountList";
 
 export default function AccountMgmt() {
   const fakeAccountList = createFakeAccountList();
@@ -27,7 +27,7 @@ export default function AccountMgmt() {
         <tbody className="bg-base-100">
           {fakeAccountList.map((account) => {
             const [isConfirmed, setIsConfirmed] = useState<number>(0);
-            const [msgBtnConfirm, setMsgBtnConfirm] = useState<string>((account.superuser ? "Ne plus être admin" : "Donner les droits admin"))
+            const [msgBtnConfirm, setMsgBtnConfirm] = useState<string>((account.is_superuser ? "Ne plus être admin" : "Donner les droits admin"))
 
             function handleConfirm() {
               if (isConfirmed < 1) {
@@ -37,15 +37,15 @@ export default function AccountMgmt() {
               else {
                 //TODO: for the back
                 console.log("superuser");
-                setMsgBtnConfirm(account.superuser ? "Ne plus être admin" : "Donner les droits admin");
+                setMsgBtnConfirm(account.is_superuser ? "Ne plus être admin" : "Donner les droits admin");
                 setIsConfirmed(0);
               }
             }
             return (
               <tr className="p-4 border-t-2 border-base-200">
                 <td className="text-center p-2">{account.username}</td>
-                <td className="text-center p-2">{account.superuser || !account.teamName ? <p className="text-error">Pas d'équipe</p> : (account.teamName)}</td>
-                <td className="text-center p-2">{account.leader ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" />}</td>
+                <td className="text-center p-2">{account.is_superuser || !account.team?.name ? <p className="text-error">Pas d'équipe</p> : (account.team.name)}</td>
+                <td className="text-center p-2">{account.is_leader ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" />}</td>
                 <td className="text-center p-2">
                   <button className="btn" onClick={handleConfirm}>{msgBtnConfirm}</button>
                 </td>

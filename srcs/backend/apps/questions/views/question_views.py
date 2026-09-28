@@ -1,5 +1,6 @@
 from rest_framework.views import APIView
 from apps.questions.models import Question, Pool
+from apps.games.models import Game
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from apps.questions.serializers import QuestionSerializer
@@ -52,8 +53,14 @@ def list_question(request):
 	pools = Pool.objects.all()
 	data = []
 	for pool in pools:
+		games = Game.objects.filter(pool=pool).all()
 		data.append({
-			"pool": pool.name,
+			"pool": pool.id,
+			"games": list(
+       			games.values(
+					"id"
+       			)
+          	),
 			"questions": list(
 				pool.questions.values(
 					"id",
@@ -63,19 +70,6 @@ def list_question(request):
 				)
 			),
 		})
-	questions = Question.objects.filter(pool_id=None)
-	
-	data.append({
-		"pool": None,
-		"questions": list(
-			questions.values(
-				"id",
-				"question",
-				"answer",
-				"type",
-			)
-		)
-	})
 
 	return Response(data, status=200)
 
@@ -89,6 +83,8 @@ def update_question(request, question_id):
 		)
 	
 	question = Question.objects.filter(id=question_id).first()
+	if question is None:
+		return Response({"error": "Not found"}, status=404)
 	serializer = QuestionSerializer(question, data=request.data, partial=True)
 	if serializer.is_valid():
 		serializer.save()
