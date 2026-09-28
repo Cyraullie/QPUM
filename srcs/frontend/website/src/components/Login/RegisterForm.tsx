@@ -12,24 +12,32 @@ export default function RegisterForm({
   const [confPassword, setConfPassword] = useState<string>("");
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
+  const [success,setSuccess] = useState(false);
 
   async function register_call() {
-    const response = await register(
-      username,
-      email,
-      password,
-      confPassword
-    );
+    try {
+      await register(
+        username,
+        email,
+        password,
+        confPassword
+      );
 
-    if (response.ok) {
       setFailure(false);
-    } else {
+      setSuccess(true);
+
+      return true;
+
+    } catch (error) {
       setFailure(true);
+      setErrMessage("Registration failed");
+
+      return false;
     }
   }
 
 
-  function checkAndSend() {
+  async function checkAndSend() {
     const regexEmail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/g; //eslint-disable-line
     const passRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[a-zA-Z]).{8,}$/gm;
     if (
@@ -56,19 +64,25 @@ export default function RegisterForm({
     } else {
       setFailure(false);
 
-      //sendToBack(pseudo, email, password, confPassword); // TODO: create this function to send to the back
-      register_call();
-      
-      setEmail("");
-      setPassword("");
-      setPseudo("");
-      setConfPassword("");
+      const success = await register_call();
+
+      if (success) {
+        setEmail("");
+        setPassword("");
+        setPseudo("");
+        setConfPassword("");
+      }
     }
   }
 
   return (
     <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
       <legend className="fieldset-legend">Inscription</legend>
+      {success && (
+          <p className="text-success text-center">
+              Registration successful. Check your email to verify your account.
+          </p>
+      )}
       <form className="flex flex-col">
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
@@ -111,9 +125,9 @@ export default function RegisterForm({
 
         <button
           className="btn mt-4 mx-auto mb-4"
-          onClick={(e) => {
-            checkAndSend();
+          onClick={async (e) => {
             e.preventDefault();
+            await checkAndSend();
           }}
         >
           Inscription

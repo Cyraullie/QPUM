@@ -17,8 +17,6 @@ export function login(
     );
 }
 
-
-
 export function register(
     username:string,
     email:string,
@@ -34,6 +32,22 @@ export function register(
                 email,
                 password,
                 re_password,
+            })
+        }
+    );
+}
+
+export function verifyEmail(
+    id:string,
+    token:string
+){
+    return apiRequest(
+        "/token_verify/",
+        {
+            method:"POST",
+            body:JSON.stringify({
+                id,
+                token
             })
         }
     );

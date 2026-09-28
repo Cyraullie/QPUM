@@ -15,6 +15,7 @@ import Profile from "./pages/Profile";
 import QuestionsDatabase from "./components/Admin/QuestionsDatabase";
 import AccountMgmt from "./components/Admin/AccountMgmt";
 import InGameMgmt from "./components/Admin/InGameMgmt";
+import VerifyEmail from "./pages/VerifyEmail";
 
 function App() {
   return (
@@ -25,6 +26,7 @@ function App() {
         <Route path="/info" element={<Info />} />
         <Route path="/partners" element={<Partners />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/verify_email" element={<VerifyEmail />} />
         <Route path="/quiz" element={<Quiz />} />
         <Route path="/team" element={<Team />} />
         <Route path="/profile" element={<Profile />} />

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.shortcuts import render
 from rest_framework import status
 from rest_framework.decorators import (
@@ -14,11 +16,13 @@ from django.utils import timezone
 from django.contrib.auth.hashers import check_password
 from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
+from django.core.mail import send_mail
 
 
 from apps.users.serializers import UserSerializer
 from apps.users.auth.authentication import OptionalJWTAuthentication
-from apps.users.models import User
+from apps.users.models import User, EmailVerification
+from apps.users.views.verification_views import create_code
 
 
 @api_view(["POST"])
@@ -96,6 +100,36 @@ def register(request):
             path="/",  # Only sends to host that sent them and not any other host
             # sets expiry for token, required otherwise token is just kept for session
             max_age=settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"],
+        )
+
+        verification, created = EmailVerification.objects.get_or_create(
+            user=user,
+            defaults={
+                "code_hash": "",
+                "expires_at": timezone.now() + timedelta(minutes=15),
+                "last_sent": timezone.now(),
+            },
+        )
+
+        token = create_code(user, verification)
+
+        print(EmailVerification.objects.filter(user=user).exists())
+
+        verification_link = (
+            f"{settings.FRONTEND_URL}/verify_email"
+            f"?id={verification.search_id}&token={token}"
+        )
+
+        send_mail(
+            subject="QPUM: Verify your email",
+            message=(
+                "Welcome!\n\n"
+                "Please verify your email by clicking this link:\n\n"
+                f"{verification_link}"
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email],
+            fail_silently=False,
         )
 
         return res
