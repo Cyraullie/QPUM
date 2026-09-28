@@ -17,8 +17,9 @@ export default function Profile() {
 	useEffect(() => {
 		async function loadAccount() {
 			try {
+				setError("");
 				const data = await getCurrentUser();
-				setYourAccount(data[0]);
+				setYourAccount(data);
 
 			} catch (err) {
 				if (err instanceof Error) {
