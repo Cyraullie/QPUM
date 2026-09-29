@@ -22,7 +22,6 @@ class GameListCreateView(APIView):
 
 		if self.request.method == "GET":
 			return [
-				IsUserLambda(),
     			IsEmailVerified()
 			]
 
