@@ -3,7 +3,7 @@ import { FaXmark } from "react-icons/fa6";
 import { NavLink } from "react-router-dom";
 import { useState, useEffect } from "react";
 import type { accountT } from "../../utils/type/accountType";
-import { getAccountList } from "../../api/account";
+import { getAccountList, superuser } from "../../api/account";
 
 function AccountRow({ account }: { account: accountT }) {
   const [isConfirmed, setIsConfirmed] = useState(false);
@@ -11,12 +11,13 @@ function AccountRow({ account }: { account: accountT }) {
     account.is_superuser ? "Ne plus être admin" : "Donner les droits admin"
   );
   console.log(account)
-  function handleConfirm() {
+  async function handleConfirm(user_id:number) {
     if (!isConfirmed) {
       setIsConfirmed(true);
       setMsgBtnConfirm("Confirmer ?");
     } else {
       // TODO: appel API pour toggle superuser
+	  await superuser(user_id)
       console.log("superuser");
       setMsgBtnConfirm(
         account.is_superuser ? "Ne plus être admin" : "Donner les droits admin"
@@ -43,7 +44,7 @@ function AccountRow({ account }: { account: accountT }) {
         )}
       </td>
       <td className="text-center p-2">
-        <button className="btn" onClick={handleConfirm}>
+        <button className="btn" onClick={() => handleConfirm(account.id)}>
           {msgBtnConfirm}
         </button>
       </td>

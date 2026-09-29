@@ -8,3 +8,14 @@ export function getAccountList(){
 		}
 	);
 }
+
+export function superuser(
+    user_id:number
+) {
+    return apiRequest(
+        "/users/" + user_id + "/",
+        {
+            method:"POST",
+        }
+    );
+}
