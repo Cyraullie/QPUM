@@ -75,6 +75,24 @@ def list_all_games(request):
 		)
 	return Response(data, status=200)
 
+@api_view(["PATCH"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def update_game(request, game_id):
+	if not ("start_date" in request.data or "end_date" in request.data or "room" in request.data or "status" in request.data or "pool_id" in request.data):
+		return Response(
+			{"error": "Missing information"},
+			status=400
+		)
+	
+	game = Game.objects.filter(id=game_id).first()
+	if game is None:
+		return Response({"error": "Not found"}, status=404)
+	serializer = GameSerializer(game, data=request.data, partial=True)
+	if serializer.is_valid():
+		serializer.save()
+		return Response(serializer.data)
+	return Response(serializer.errors, status=400)
+
 @api_view(["POST"])
 @permission_classes([IsUserLambda, IsEmailVerified])
 def join_game(request, code):
