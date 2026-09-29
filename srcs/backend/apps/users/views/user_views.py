@@ -23,16 +23,33 @@ def list_users(request):
 	data = []
 	
 	for user in users:
-		member = Member.objects.filter(user_id=user.id, is_accepted=True).first()
+		member_me = Member.objects.filter(user=user).first()
+		
+		data_m = []
+		if not user.is_superuser:
+			team = Member.objects.filter(user=user).first().team
+			members = Member.objects.filter(team=team)
+			for member in members:
+				data_m.append({
+					"id": member.user.id,
+					"member_id": member.id,
+					"username": member.user.username,
+					"is_leader": member.is_leader,
+					"is_pending": True if not member.is_accepted else False
+				})
+		
 		data.append({
 			"id": user.id,
 			"username": user.username,
 			"email": user.email,
-			"superuser": user.is_superuser,
-			"teamName": None if not member else member.team.name,
-			"leader":  None if not member else member.is_leader
+			"is_superuser": user.is_superuser,
+			"is_regie": user.is_regie,
+			"is_leader": False if not member_me else member_me.is_leader,
+			"team": None if user.is_superuser else {
+				"name": team.name,
+				"members": data_m
+			}
 		})
-
 	return Response(data, status=200)
 
 
