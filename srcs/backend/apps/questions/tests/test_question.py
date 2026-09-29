@@ -8,7 +8,7 @@ User = get_user_model()
 
 class QuestionsTestsBase(APITestCase):
 
-	def create_user(self, username="user", password="pass1234", is_superuser=False, email_verified=True):
+	def create_user(self, username="user", password="pass1234", is_regie=False, is_superuser=False, email_verified=True):
 		user = User.objects.create_user(
 			username=username,
 			password=password,
@@ -16,6 +16,7 @@ class QuestionsTestsBase(APITestCase):
 			email_verified=email_verified,
 		)
 		user.is_superuser = is_superuser
+		user.is_regie = is_regie
 		user.save()
 		return user
 
