@@ -66,7 +66,7 @@ def super_user(request, user_id):
 	else:
 		user.is_superuser = True
 	user.save()
-	return Response({"success": True}, status=200)
+	return Response({"is_superuser": user.is_superuser}, status=200)
 
 def check_num_admin():
 	nb = User.objects.filter(is_superuser=True).count()

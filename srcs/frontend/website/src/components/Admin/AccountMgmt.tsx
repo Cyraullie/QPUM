@@ -17,10 +17,10 @@ function AccountRow({ account }: { account: accountT }) {
       setMsgBtnConfirm("Confirmer ?");
     } else {
       // TODO: appel API pour toggle superuser
-	  await superuser(user_id)
+	  const data_user = await superuser(user_id)
       console.log("superuser");
       setMsgBtnConfirm(
-        account.is_superuser ? "Ne plus être admin" : "Donner les droits admin"
+        data_user.is_superuser ? "Ne plus être admin" : "Donner les droits admin"
       );
       setIsConfirmed(false);
     }
