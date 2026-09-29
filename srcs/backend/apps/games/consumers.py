@@ -4,7 +4,7 @@ from apps.users.models import Member, User
 from channels.db import database_sync_to_async
 from django.utils import timezone
 import json
-import levenshtein
+import Levenshtein
 
 ADMIN_ACTION_HANDLER = {
     "start": "handle_start_game",
@@ -165,7 +165,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not question:
             return
 
-        ratio = levenshtein.ratio(question, answer)
+        ratio = Levenshtein.ratio(question, answer)
 
         if ratio >= 0.9:
             await self.give_points()
