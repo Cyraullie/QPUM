@@ -28,7 +28,6 @@ class Member(models.Model):
         User,
         on_delete=models.CASCADE,
         related_name="memberships",
-        unique=True
     )
     team = models.ForeignKey(
         Team,
@@ -37,9 +36,6 @@ class Member(models.Model):
     )
     is_leader = models.BooleanField(default=False)
     is_accepted = models.BooleanField(default=False)
-
-    class Meta:
-        unique_together = ("user", "team")
 
     def __str__(self):
         return f"{self.user.username} - {self.team.name}"
