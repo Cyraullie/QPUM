@@ -1,11 +1,15 @@
-from channels.generic.websocket import AsyncWebsocketConsumer
-from .models import Game, QuestionTimer
-from apps.users.models import Member, User
-from apps.games.serializers import GameTeamSerializer, QuestionTimerSerializer
-from channels.db import database_sync_to_async
-from django.utils import timezone
 import json
+
 import Levenshtein
+from channels.db import database_sync_to_async
+from channels.generic.websocket import AsyncWebsocketConsumer
+from django.db.models import F
+from django.utils import timezone
+
+from apps.games.serializers import GameTeamSerializer, QuestionTimerSerializer
+from apps.users.models import User
+
+from .models import Game, GameTeam, QuestionTimer
 
 ADMIN_ACTION_HANDLER = {
     "start": "handle_start_game",
@@ -21,22 +25,48 @@ PLAYER_ACTION_HANDLER = {
 }
 
 
-class SessionConsumer(AsyncWebsocketConsumer):
-    def question_message(self, event):
-        self.send(
-            text_data=json.dumps(
-                {
-                    "message": event["message"],
-                }
-            )
-        )
+# --------------------------------------------------------------------------
+# Plain synchronous helpers. They are only ever called from inside a
+# @database_sync_to_async method (never call a decorated method from here).
+# --------------------------------------------------------------------------
+def _get_timer(code):
+    game = Game.objects.select_related("question_timer__question").get(code=code)
+    return game.question_timer
 
+
+def _remaining_seconds(timer):
+    if timer.started_at is None:
+        return timer.duration_seconds
+    if timer.status == QuestionTimer.Status.PAUSED and timer.paused_at:
+        reference = timer.paused_at  # the clock is frozen while paused
+    else:
+        reference = timezone.now()
+    elapsed = (reference - timer.started_at).total_seconds() - timer.accumulated_pause
+    return timer.duration_seconds - elapsed
+
+
+def _get_game_team(code, user=None, username=None):
+    game_teams = GameTeam.objects.filter(game__code=code)
+    if username is not None:
+        return game_teams.get(team__members__username=username)
+    return game_teams.get(team__members=user)
+
+
+def _user_group(user_id):
+    return f"user_{user_id}"
+
+
+class SessionConsumer(AsyncWebsocketConsumer):
+    # ------------------------------------------------------------------
+    # Lifecycle
+    # ------------------------------------------------------------------
     async def connect(self):
         self.code = self.scope["url_route"]["kwargs"]["code"]
         self.group_name = f"room_{self.code}"
+        self.admin_group = f"admin_{self.code}"
         self.user = self.scope.get("user")
 
-        if not self.user.is_authenticated:
+        if not self.user or not self.user.is_authenticated:
             await self.close(code=4003)
             return
 
@@ -51,47 +81,75 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if check is None:
             await self.error("Game does not exist.")
             await self.close()
-        elif not check:
+            return
+        if not check:
             await self.error("You didn't subscribed for that room.")
             await self.close()
+            return
 
         await self.channel_layer.group_add(self.group_name, self.channel_name)
-        await self.channel_layer.group_add(self.user.username, self.channel_name)
+        await self.channel_layer.group_add(_user_group(self.user.id), self.channel_name)
 
         if self.user.is_superuser:
-            await self.channel_layer.group_add("admin", self.channel_name)
+            await self.channel_layer.group_add(self.admin_group, self.channel_name)
 
         await self.send(text_data="connection enabled")
 
     async def disconnect(self, close_code):
-        pass
+        if not hasattr(self, "group_name"):
+            return
+        await self.channel_layer.group_discard(self.group_name, self.channel_name)
+        user = getattr(self, "user", None)
+        if user and user.is_authenticated:
+            await self.channel_layer.group_discard(
+                _user_group(user.id), self.channel_name
+            )
+            await self.channel_layer.group_discard(self.admin_group, self.channel_name)
+
+    # ------------------------------------------------------------------
+    # Outgoing helpers
+    # ------------------------------------------------------------------
+    async def send_json(self, type_, message):
+        await self.send(text_data=json.dumps({"type": type_, "message": message}))
 
     async def error(self, message: str):
-        await self.send(text_data=json.dumps({"type": "error", "message": message}))
+        await self.send_json("error", message)
 
+    async def group_broadcast(self, group, type_, message):
+        await self.channel_layer.group_send(
+            group,
+            {"type": "broadcast", "payload": {"type": type_, "message": message}},
+        )
+
+    async def broadcast(self, event):
+        """Handler for every group_send: forwards the payload to the client."""
+        await self.send(text_data=json.dumps(event["payload"]))
+
+    # ------------------------------------------------------------------
+    # Incoming
+    # ------------------------------------------------------------------
     async def receive(self, text_data):
         try:
             data = json.loads(text_data)
-
-            if data.get("type") != "action":
-                return await self.error("Unknown message type")
-
-            action = await self.get_action(text_data)
-            if not action:
-                return
-
-            payload = data.get("payload", {})
-
-            await action(payload)
-
         except json.JSONDecodeError:
-            await self.send(
-                text_data=json.dumps({"type": "error", "message": "Invalid JSON"})
-            )
+            return await self.error("Invalid JSON")
+
+        if not isinstance(data, dict) or data.get("type") != "action":
+            return await self.error("Unknown message type")
+
+        payload = data.get("payload") or {}
+        if not isinstance(payload, dict):
+            return await self.error("invalid payload")
+
+        action = await self.get_action(data)
+        if not action:
+            return
+
+        await action(payload)
 
     async def get_action(self, data):
         action = data.get("action")
-        if type(action) != str:
+        if not isinstance(action, str):
             await self.error("action isn't a string")
             return None
 
@@ -100,290 +158,290 @@ class SessionConsumer(AsyncWebsocketConsumer):
             if not admin_action:
                 await self.error(f"{action} is not a valid admin action")
                 return None
-
             return getattr(self, admin_action)
-        else:
-            user_action = PLAYER_ACTION_HANDLER.get(action)
-            if not user_action:
-                await self.error(f"{action} is not a valid user action")
-                return None
 
-            return getattr(self, user_action)
+        user_action = PLAYER_ACTION_HANDLER.get(action)
+        if not user_action:
+            await self.error(f"{action} is not a valid user action")
+            return None
+        return getattr(self, user_action)
 
+    # ------------------------------------------------------------------
+    # Admin actions
+    # ------------------------------------------------------------------
     async def handle_start_game(self, payload):
+        if not await self.first_question():
+            return await self.error("The pool has no question.")
         await self.set_game_status("Start")
-        await self.first_question()
         await self.reset_team_life()
         await self.send_question_informations()
 
     async def handle_next_question(self, payload):
-        timer = await self.is_question_finished()
-        if not timer:
-            self.error(
+        if not await self.ensure_started():
+            return
+        if not await self.is_question_finished():
+            return await self.error(
                 "Can't pass to the next question, the question is not yet finished."
             )
-            return
+        if not await self.link_next_question():
+            return await self.error("This is the last question.")
 
-        await self.link_next_question()
         await self.reset_team_life()
         await self.send_question_informations()
 
     async def handle_pause_question(self, payload):
+        if not await self.ensure_started():
+            return
         if await self.is_paused():
             await self.unpause()
-            await self.set_question_status(QuestionTimer.Status.RUNNING)
         else:
             await self.pause()
-            await self.set_question_status(QuestionTimer.Status.PAUSED)
-
         await self.send_question_timer()
 
     async def handle_resolve_complain(self, payload):
         username = payload.get("username")
         choice = payload.get("choice")
+        if not isinstance(username, str) or not isinstance(choice, str):
+            return await self.error("invalid payload")
+
+        player_id = await self.get_player_id(username)
+        if player_id is None:
+            return await self.error("This user is not in this game.")
 
         if choice == "accepted":
             await self.give_points(username=username)
 
-        await self.channel_layer.group_send(
-            username, {"type": "response_complain", "message": {"complain": choice}}
+        await self.group_broadcast(
+            _user_group(player_id), "response_complain", {"complain": choice}
         )
 
     async def handle_end_timer(self, payload):
-        if not await self.is_question_finished():
-            self.error("error is not yet finished.")
+        if not await self.ensure_started():
             return
+        if not await self.is_question_finished():
+            return await self.error("The question is not yet finished.")
+        await self.send_answer()
 
-        await self.send_anwer()
-
+    # ------------------------------------------------------------------
+    # Player actions
+    # ------------------------------------------------------------------
     async def handle_answer(self, payload):
         answer = payload.get("answer")
-        if not answer and type(answer) != str:
-            await self.error("invalid payload")
+        if not isinstance(answer, str) or not answer.strip():
+            return await self.error("invalid payload")
+
+        if not await self.ensure_started():
             return
+        if await self.is_question_finished():
+            return await self.error("Time is up.")
+        if await self.get_life() <= 0:
+            return await self.send_json("no_life", "Game Over, no more life")
 
         question = await self.actual_question()
-        if not question:
-            return
-
-        ratio = Levenshtein.ratio(question, answer)
+        ratio = Levenshtein.ratio(
+            question.answer.strip().lower(), answer.strip().lower()
+        )
 
         if ratio >= 0.9:
             await self.give_points()
             await self.send_leaderboard()
-            await self.send("Correct response !")
+            await self.send_json("correct", "Correct response !")
         else:
             life = await self.remove_life()
-            await self.send("Incorrect response...")
-            if life == 0:
-                await self.send(
-                    {"type": "no_life", "message": "Game Over, no more life"}
-                )
+            await self.send_json("incorrect", "Incorrect response...")
+            if life <= 0:
+                await self.send_json("no_life", "Game Over, no more life")
 
     async def handle_complain(self, payload):
         complain = payload.get("complain")
         if complain != "question_false" and complain != "answer_right":
-            await self.error("No valide complain.")
-            return
+            return await self.error("No valide complain.")
 
-        game_team = await self.get_game_team()
+        game_team = await self.get_game_team_data()
 
-        await self.channel_layer.group_send(
-            "admin",
+        await self.group_broadcast(
+            self.admin_group,
+            "complain",
             {
-                "type": "team_complain",
-                "message": {
-                    "complain": complain,
-                    "game_team": GameTeamSerializer(game_team),
-                    "username": self.user.username,
-                },
+                "complain": complain,
+                "game_team": game_team,
+                "username": self.user.username,
             },
         )
+
+    # ------------------------------------------------------------------
+    # Async helpers that talk to the group
+    # ------------------------------------------------------------------
+    async def ensure_started(self):
+        if await self.actual_question() is None:
+            await self.error("The game haven't started yet.")
+            return False
+        return True
 
     async def send_question_informations(self):
         question = await self.actual_question()
         if not question:
             return
-
-        await self.channel_layer.group_send(
+        await self.group_broadcast(
             self.group_name,
-            {
-                "type": "question_message",
-                "message": {"type": question.type, "question": question.question},
-            },
+            "question",
+            {"type": question.type, "question": question.question},
         )
 
-    @database_sync_to_async
-    def give_points(self, username=None):
-        game_team = self.get_game_team(username)
-        game_team.score += 1
-        game_team.save()
+    async def send_question_timer(self):
+        data = await self.get_timer_data()
+        await self.group_broadcast(self.group_name, "timer", data)
 
-    @database_sync_to_async
-    def unpause(self):
-        question_timer = Game.objects.get(code=self.code).question_timer
-        diff = timezone.now - question_timer.paused_at
-        question_timer.accumulated_pause = diff.total_second()
-        question_timer.save()
+    async def send_leaderboard(self):
+        leaderboard = await self.get_leaderboard()
+        await self.group_broadcast(self.group_name, "leaderboard", leaderboard)
 
-    @database_sync_to_async
-    def pause(self):
-        question_timer = Game.objects.get(code=self.code).question_timer
-        question_timer.paused_at = timezone.now()
-        question_timer.save()
+    async def send_answer(self):
+        question = await self.actual_question()
+        await self.group_broadcast(self.group_name, "answer", question.answer)
 
-    @database_sync_to_async
-    def is_paused(self):
-        game = Game.objects.get(code=self.code)
-        return game.question_timer.status == QuestionTimer.Status.PAUSED
-
-    @database_sync_to_async
-    def send_question_timer(self):
-        game = Game.objects.get(code=self.code)
-        self.channel_layer.group_send(
-            self.group_name,
-            {
-                "type": "pause_question",
-                "question_timer": QuestionTimerSerializer(game.question_timer),
-            },
-        )
-
-    @database_sync_to_async
-    def send_leaderboard(self):
-        game = Game.objects.get(code=self.code)
-        top_teams = (
-            game.teams.filter(is_valid=True)
-            .order_by("-score")
-            .values("id", "name", "score")[:10]
-        )
-
-        leaderboard = []
-
-        current_rank = 0
-        previous_elo = None
-
-        for index, team in enumerate(top_teams, start=1):
-            if team["score"] != previous_elo:
-                current_rank = index
-
-            leaderboard.append(
-                {
-                    "rank": current_rank,
-                    "name": team["name"],
-                    "score": team["score"],
-                }
-            )
-
-            previous_elo = team["score"]
-
-        self.channel_layer.group_send(
-            self.group_name, {"type": "leaderboard", "leaderboard": leaderboard}
-        )
-
-    @database_sync_to_async
-    def send_answer(self):
-        question = self.actual_question()
-
-        self.group_send(self.group_name, {"type": "answer", "answer": question.answer})
-
-    @database_sync_to_async
-    def set_question_status(self, status):
-        game = Game.objects.get(code=self.code)
-        game.question_timer.status = status
-        game.save()
-
-    @database_sync_to_async
-    def next_question(self):
-        game = Game.objects.get(code=self.code)
-        question_timer = game.question.timer
-        questions = game.pool.questions.all()
-
-        index = questions.index(question_timer.question)
-        if index == len(questions):
-            self.error("This is the last question.")
-            return
-
-        return questions[index + 1]
-
-    @database_sync_to_async
-    def link_next_question(self):
-        question_timer = Game.objects.get(code=self.code)
-        question_timer.accumulated_pause = 0
-        question_timer.started_at = timezone.now()
-        question_timer.question = self.next_question()
-        question_timer.save()
-
-    @database_sync_to_async
-    def is_question_finished(self):
-        question_timer = Game.objects.get(code=self.code).question_timer
-        diff = timezone.now - question_timer.started_at
-        rounded = round(diff.total_second())
-
-        elapsed = rounded - question_timer.accumulated_pause
-        return elapsed >= question_timer.duration_seconds
-
-    @database_sync_to_async
-    def remove_life(self):
-        game_team = self.get_game_team()
-        game_team.life -= 1
-        game_team.save()
-        return game_team.life
-
-    @database_sync_to_async
-    def reset_team_life(self):
-        game_team = self.get_game_team()
-        game_team.life = 3
-        game_team.save()
-
-    @database_sync_to_async
-    def set_game_status(self, status: str):
-        game = Game.objects.get(code=self.code)
-        game.status = status
-        game.save()
-
-    @database_sync_to_async
-    def actual_question(self):
-        game = Game.objects.get(code=self.code)
-        question = game.question_timer.question
-        if not question:
-            self.error("The game haven't started yet.")
-            return None
-        return question
-
-    @database_sync_to_async
-    def create_question_timer(self):
-        return QuestionTimer.objects.create()
-
-    @database_sync_to_async
-    def first_question(self):
-        game = Game.objects.get(self.code)
-        questions = game.pool.questions.all()
-
-        question_timer = self.create_question_timer()
-        question_timer.started_at = timezone.now()
-        game.question_timer = self.create_question_timer()
-        game.question_timer.question = questions[0]
-        game.question_timer.status = QuestionTimer.Status.Running
-
-        game.save()
-
-    @database_sync_to_async
-    def get_game_team(self, username=None):
-        if not username:
-            member = Member.objects.filter(user_id=self.user.id)
-            return member.team.game_team
-        else:
-            user = User.objects.filter(username=username)
-            return user.member.team.game_team
-
+    # ------------------------------------------------------------------
+    # Database access (each method is self-contained and purely synchronous)
+    # ------------------------------------------------------------------
     @database_sync_to_async
     def check_room(self):
         try:
             game = Game.objects.get(code=self.code)
-            for team in game.teams.all():
-                for member in team.members.all():
-                    if member == self.user:
-                        return True
-            return False
         except Game.DoesNotExist:
             return None
+        if self.user.is_superuser:
+            return True
+        return game.teams.filter(members=self.user).exists()
+
+    @database_sync_to_async
+    def set_game_status(self, status: str):
+        Game.objects.filter(code=self.code).update(status=status)
+
+    @database_sync_to_async
+    def actual_question(self):
+        timer = _get_timer(self.code)
+        return timer.question if timer else None
+
+    @database_sync_to_async
+    def first_question(self):
+        game = Game.objects.select_related("pool", "question_timer").get(code=self.code)
+        question = game.pool.questions.order_by("id").first()
+        if question is None:
+            return False
+
+        timer = game.question_timer or QuestionTimer(question=question)
+        timer.question = question
+        timer.started_at = timezone.now()
+        timer.accumulated_pause = 0
+        timer.paused_at = None
+        timer.status = QuestionTimer.Status.RUNNING
+        timer.save()
+
+        game.question_timer = timer
+        game.save(update_fields=["question_timer"])
+        return True
+
+    @database_sync_to_async
+    def link_next_question(self):
+        game = Game.objects.select_related("pool", "question_timer").get(code=self.code)
+        timer = game.question_timer
+        ids = list(game.pool.questions.order_by("id").values_list("id", flat=True))
+
+        index = ids.index(timer.question_id)
+        if index + 1 >= len(ids):
+            return False
+
+        timer.question_id = ids[index + 1]
+        timer.started_at = timezone.now()
+        timer.accumulated_pause = 0
+        timer.paused_at = None
+        timer.status = QuestionTimer.Status.RUNNING
+        timer.save()
+        return True
+
+    @database_sync_to_async
+    def is_paused(self):
+        return _get_timer(self.code).status == QuestionTimer.Status.PAUSED
+
+    @database_sync_to_async
+    def pause(self):
+        timer = _get_timer(self.code)
+        timer.paused_at = timezone.now()
+        timer.status = QuestionTimer.Status.PAUSED
+        timer.save()
+
+    @database_sync_to_async
+    def unpause(self):
+        timer = _get_timer(self.code)
+        pause_duration = (timezone.now() - timer.paused_at).total_seconds()
+        timer.accumulated_pause += pause_duration
+        timer.paused_at = None
+        timer.status = QuestionTimer.Status.RUNNING
+        timer.save()
+
+    @database_sync_to_async
+    def is_question_finished(self):
+        return _remaining_seconds(_get_timer(self.code)) <= 0
+
+    @database_sync_to_async
+    def get_timer_data(self):
+        return dict(QuestionTimerSerializer(_get_timer(self.code)).data)
+
+    @database_sync_to_async
+    def get_game_team_data(self):
+        return dict(GameTeamSerializer(_get_game_team(self.code, self.user)).data)
+
+    @database_sync_to_async
+    def get_player_id(self, username):
+        in_game = GameTeam.objects.filter(
+            game__code=self.code, team__members__username=username
+        ).exists()
+        if not in_game:
+            return None
+        return User.objects.values_list("id", flat=True).get(username=username)
+
+    @database_sync_to_async
+    def give_points(self, username=None):
+        game_team = _get_game_team(self.code, self.user, username)
+        # F() so two teammates answering at the same time don't overwrite each other
+        GameTeam.objects.filter(pk=game_team.pk).update(score=F("score") + 1)
+
+    @database_sync_to_async
+    def get_life(self):
+        return _get_game_team(self.code, self.user).life
+
+    @database_sync_to_async
+    def remove_life(self):
+        game_team = _get_game_team(self.code, self.user)
+        GameTeam.objects.filter(pk=game_team.pk, life__gt=0).update(life=F("life") - 1)
+        return GameTeam.objects.values_list("life", flat=True).get(pk=game_team.pk)
+
+    @database_sync_to_async
+    def reset_team_life(self):
+        GameTeam.objects.filter(game__code=self.code).update(life=3)
+
+    @database_sync_to_async
+    def get_leaderboard(self):
+        top_teams = (
+            GameTeam.objects.filter(game__code=self.code, team__is_valid=True)
+            .order_by("-score", "team__name")
+            .values("team__name", "score")[:10]
+        )
+
+        leaderboard = []
+        current_rank = 0
+        previous_score = None
+
+        for index, game_team in enumerate(top_teams, start=1):
+            if game_team["score"] != previous_score:
+                current_rank = index
+            leaderboard.append(
+                {
+                    "rank": current_rank,
+                    "name": game_team["team__name"],
+                    "score": game_team["score"],
+                }
+            )
+            previous_score = game_team["score"]
+
+        return leaderboard
