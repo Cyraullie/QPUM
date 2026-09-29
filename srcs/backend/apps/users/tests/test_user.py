@@ -10,7 +10,7 @@ class UserTestsBase(APITestCase):
     """Helpers communs. À terme, à factoriser dans tests/base.py et
     partager avec test_teams.py plutôt que de dupliquer."""
 
-    def create_user(self, username="user", is_superuser=False, email_verified=True, password="pass1234"):
+    def create_user(self, username="user", is_superuser=False, is_regie=False, email_verified=True, password="pass1234"):
         user = User.objects.create_user(
             username=username,
             password=password,
@@ -18,6 +18,7 @@ class UserTestsBase(APITestCase):
             email_verified=email_verified,
         )
         user.is_superuser = is_superuser
+        user.is_regie = is_regie
         user.save()
         return user
 
