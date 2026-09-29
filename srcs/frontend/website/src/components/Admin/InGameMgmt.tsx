@@ -1,17 +1,52 @@
-
+import { useState, useEffect } from "react";
 import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { NavLink } from "react-router";
 import type { sessionT } from "../../utils/type/sessionType";
-import createFakeSessions from "../../utils/testFunction/createFakeSessions";
-
+import {getSessionList} from "../../api/session";
 
 export default function InGameMgmt() {
-  const sessions: sessionT[] = createFakeSessions();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [sessions, setSessions] = useState<sessionT[] | null>(null);
+  
+  useEffect(() => {
+    async function loadSession() {
+      try {
+        setError("");
+        const data = await getSessionList();
+        setSessions(data);
+
+      } catch (err) {
+        if (err instanceof Error) {
+          setError(err.message);
+        }
+      } finally {
+        setLoading(false);
+      }
+    }
+    loadSession();
+  }, []);
 
   function launchSession() {
     //TODO: for the back (set session status to O if on status C)
     console.log("launch session")
   }
+
+  if (loading) {
+		return (
+			<div className="page-content">
+				<p>Chargement...</p>
+			</div>
+		);
+	}
+
+	if (error || !sessions) {
+		return (
+			<div className="page-content">
+				<p>{"Impossible de charger la liste des sessions"}</p>
+			</div>
+		);
+	}
 
   return (
     <div className="page-content">
