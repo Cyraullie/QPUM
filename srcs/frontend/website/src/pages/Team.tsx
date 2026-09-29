@@ -16,6 +16,7 @@ export default function Team() {
 		username: "hey",
 		email: "hi@hi.com",
 		is_superuser: false,
+		is_regie: false,
 		// team: null,
 		team: {
 			name: "carotte",

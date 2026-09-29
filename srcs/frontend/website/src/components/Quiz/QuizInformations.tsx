@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import GameRules from "./GameRules";
 import ListTeam from "./ListTeam";
 
-export default function QuizInformations({superuser} : {superuser:boolean}) {
+export default function QuizInformations({superuser, regie, code} : {superuser:boolean, regie:boolean, code:string}) {
 	const [hasClicked, setHasClicked] = useState<boolean>(false);
 	const [hasClickedStart, setHasClickedStart] = useState<boolean>(false);
 	const confirmModalRef = useRef<HTMLDialogElement>(null);
 	const confirmModalStartRef = useRef<HTMLDialogElement>(null);
-
+	console.log(regie)
 
 
 	function handleReady() {
@@ -22,17 +22,19 @@ export default function QuizInformations({superuser} : {superuser:boolean}) {
 
 	return (
 		<div className="page-content grid grid-cols-3 gap-10 py-4" >
-			<ListTeam isInfo={true} superuser={superuser}/>
+			<ListTeam isInfo={true} superuser={superuser} regie={regie}/>
 			<div className="col-span-2 flex flex-col">
 				<GameRules />
 				<div className="flex justify-center items-center flex-1  flex-col">
-					<p className="text-center p-4">{superuser ? ("Prêt à lancer la partie ? Cliquez ci-dessous !") : ("Êtes-vous prêts ? Cliquez ci-dessous !")}</p>
-					{superuser ? (
-					<button className={"btn " + (hasClickedStart ? " btn-disabled" : "")} onClick={() => confirmModalStartRef.current?.showModal()}>Lancer la partie !</button>
-					) : (
-					<button className={"btn " + (hasClicked ? " btn-disabled" : "")} onClick={() => confirmModalRef.current?.showModal()}>Cliquez ici !</button>
+					<p className="text-center p-4">{superuser ? ("Prêt à lancer la partie ? Cliquez ci-dessous !") : regie ? ("Entrez ce code pour rentrez dans la session") : ("Êtes-vous prêts ? Cliquez ci-dessous !")}</p>
+					{regie ? (code) : (
+						superuser ? (
+						<button className={"btn " + (hasClickedStart ? " btn-disabled" : "")} onClick={() => confirmModalStartRef.current?.showModal()}>Lancer la partie !</button>
+						) : (
+						<button className={"btn " + (hasClicked ? " btn-disabled" : "")} onClick={() => confirmModalRef.current?.showModal()}>Cliquez ici !</button>
+						)
 					)}
-					{superuser ? (
+					{superuser && !regie ? (
 						<dialog ref={confirmModalStartRef} id="my_modal_1" className="modal">
 							<div className="modal-box">
 								<h3 className="font-bold text-lg">Êtes-vous vraiment prêts ?</h3>

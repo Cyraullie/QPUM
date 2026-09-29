@@ -7,6 +7,7 @@ export default function createFakeAccountList(): accountT[] {
 			username: "cyraulliee",
 			email: "cyraulliee@example.com",
 			is_superuser: false,
+			is_regie: false,
 			team: {
 				name: "meh",
 				members: [
@@ -33,6 +34,7 @@ export default function createFakeAccountList(): accountT[] {
 			username: "cyraulliee",
 			email: "cyraulliee@example.com",
 			is_superuser: false,
+			is_regie: false,
 			team: {
 				name: "meh",
 				members: [
@@ -59,6 +61,7 @@ export default function createFakeAccountList(): accountT[] {
 			username: "cyraulliee",
 			email: "cyraulliee@example.com",
 			is_superuser: false,
+			is_regie: false,
 			team: {
 				name: "meh",
 				members: [
@@ -85,6 +88,7 @@ export default function createFakeAccountList(): accountT[] {
 			username: "cyraulliee",
 			email: "cyraulliee@example.com",
 			is_superuser: false,
+			is_regie: false,
 			team: {
 				name: "meh",
 				members: [
@@ -111,6 +115,7 @@ export default function createFakeAccountList(): accountT[] {
 			username: "cyraullie",
 			email: "cyraullie@example.com",
 			is_superuser: true,
+			is_regie: false,
 			team: null,
 			is_leader: false
 		},
@@ -119,6 +124,7 @@ export default function createFakeAccountList(): accountT[] {
 			username: "cyraullieee",
 			email: "cyraullieee@example.com",
 			is_superuser: false,
+			is_regie: false,
 			team: {
 				name: "meh",
 				members: [
@@ -145,6 +151,7 @@ export default function createFakeAccountList(): accountT[] {
 			username: "cyraullieeee",
 			email: "cyraullieeee@example.com",
 			is_superuser: false,
+			is_regie: false,
 			team: null,
 			is_leader: false
 		},
@@ -153,6 +160,7 @@ export default function createFakeAccountList(): accountT[] {
 			username: "cyraullieeeee",
 			email: "cyraullieeeee@example.com",
 			is_superuser: true,
+			is_regie: false,
 			team: null,
 			is_leader: false
 		}
