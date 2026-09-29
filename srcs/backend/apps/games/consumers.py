@@ -1,6 +1,7 @@
 from channels.generic.websocket import AsyncWebsocketConsumer
 from .models import Game, QuestionTimer
 from apps.users.models import Member, User
+from apps.games.serializers import GameTeamSerializer, QuestionTimerSerializer
 from channels.db import database_sync_to_async
 from django.utils import timezone
 import json
@@ -134,8 +135,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
         else:
             await self.pause()
             await self.set_question_status(QuestionTimer.Status.PAUSED)
-        # TODO
-        # serialize question timer to send it entirely
+
+        await self.send_question_timer()
 
     async def handle_resolve_complain(self, payload):
         username = payload.get("username")
@@ -193,7 +194,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 "type": "team_complain",
                 "message": {
                     "complain": complain,
-                    "game_team": game_team,
+                    "game_team": GameTeamSerializer(game_team),
                     "username": self.user.username,
                 },
             },
@@ -235,6 +236,17 @@ class SessionConsumer(AsyncWebsocketConsumer):
     def is_paused(self):
         game = Game.objects.get(code=self.code)
         return game.question_timer.status == QuestionTimer.Status.PAUSED
+
+    @database_sync_to_async
+    def send_question_timer(self):
+        game = Game.objects.get(code=self.code)
+        self.channel_layer.group_send(
+            self.group_name,
+            {
+                "type": "pause_question",
+                "question_timer": QuestionTimerSerializer(game.question_timer),
+            },
+        )
 
     @database_sync_to_async
     def send_leaderboard(self):
