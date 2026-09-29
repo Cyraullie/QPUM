@@ -25,6 +25,11 @@ export default function LoginForm({
       );
 
       setFailure(false);
+
+      window.dispatchEvent(
+        new Event("authChange")
+      );
+
       setLogin(true);
 
       setUsername("");

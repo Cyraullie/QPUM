@@ -1,6 +1,5 @@
 import {apiRequest} from "./api";
 
-
 export function login(
     username:string,
     password:string
@@ -16,7 +15,6 @@ export function login(
         }
     );
 }
-
 
 
 export function register(
@@ -35,6 +33,15 @@ export function register(
                 password,
                 re_password,
             })
+        }
+    );
+}
+
+export function logout(){
+    return apiRequest(
+        "/logout/",
+        {
+            method:"POST",
         }
     );
 }
