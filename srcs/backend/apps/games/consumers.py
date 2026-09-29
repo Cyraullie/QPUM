@@ -4,6 +4,7 @@ from apps.users.models import Member, User
 from channels.db import database_sync_to_async
 from django.utils import timezone
 import json
+import Levenshtein
 
 ADMIN_ACTION_HANDLER = {
     "start": "handle_start_game",
@@ -164,13 +165,19 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not question:
             return
 
-        if question == answer:
-            # give points
-            # and send the new leaderboard
-            self.send("Correct response !")
+        ratio = Levenshtein.ratio(question, answer)
+
+        if ratio >= 0.9:
+            await self.give_points()
+            await self.send_leaderboard()
+            await self.send("Correct response !")
         else:
-            # remove life
-            self.send("Incorrect response...")
+            life = await self.remove_life()
+            await self.send("Incorrect response...")
+            if life == 0:
+                await self.send(
+                    {"type": "no_life", "message": "Game Over, no more life"}
+                )
 
     async def handle_complain(self, payload):
         complain = payload.get("complain")
@@ -230,6 +237,38 @@ class SessionConsumer(AsyncWebsocketConsumer):
         return game.question_timer.status == QuestionTimer.Status.PAUSED
 
     @database_sync_to_async
+    def send_leaderboard(self):
+        game = Game.objects.get(code=self.code)
+        top_teams = (
+            game.teams.filter(is_valid=True)
+            .order_by("-score")
+            .values("id", "name", "score")[:10]
+        )
+
+        leaderboard = []
+
+        current_rank = 0
+        previous_elo = None
+
+        for index, team in enumerate(top_teams, start=1):
+            if team["score"] != previous_elo:
+                current_rank = index
+
+            leaderboard.append(
+                {
+                    "rank": current_rank,
+                    "name": team["name"],
+                    "score": team["score"],
+                }
+            )
+
+            previous_elo = team["score"]
+
+        self.channel_layer.group_send(
+            self.group_name, {"type": "leaderboard", "leaderboard": leaderboard}
+        )
+
+    @database_sync_to_async
     def send_answer(self):
         question = self.actual_question()
 
@@ -270,6 +309,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         elapsed = rounded - question_timer.accumulated_pause
         return elapsed >= question_timer.duration_seconds
+
+    @database_sync_to_async
+    def remove_life(self):
+        game_team = self.get_game_team()
+        game_team.life -= 1
+        game_team.save()
+        return game_team.life
 
     @database_sync_to_async
     def reset_team_life(self):
