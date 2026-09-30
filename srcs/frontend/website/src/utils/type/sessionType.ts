@@ -9,4 +9,5 @@ export type sessionT = {
 	room: string;
 	code: string;
 	registered: boolean;
+	pools: number[]
 }

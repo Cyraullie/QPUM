@@ -79,7 +79,6 @@ export default function QuizElements({superuser, regie} : {superuser:boolean, re
 							<li className="whitespace-nowrap" onClick={handleReclamation}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
 						</ul>
 					</div>
-				</div>
 				)}
 				{superuser || regie ? null : (<div className="flex-1"></div>)}
 				<div className="flex w-full justify-end py-2 gap-6 items-end">
