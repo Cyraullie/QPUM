@@ -153,7 +153,7 @@ def change_password(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated, IsEmailVerified])
 def profile(request):
-	data = []
+	data = {}
 	user = User.objects.filter(id=request.user.id).first()
 	member_me = Member.objects.filter(user=user).first()
 	
@@ -170,7 +170,7 @@ def profile(request):
 				"is_pending": True if not member.is_accepted else False
 			})
 	
-	data.append({
+	data = {
 		"id": user.id,
 		"username": user.username,
 		"email": user.email,
@@ -181,7 +181,7 @@ def profile(request):
 			"name": team.name,
 			"members": data_m
 		}
-	})
+	}
 	
 	return Response(data, status=200)
 
