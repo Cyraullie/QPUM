@@ -27,8 +27,10 @@ def list_users(request):
 		
 		data_m = []
 		if not user.is_superuser:
-			team = Member.objects.filter(user=user).first().team
-			if team is not None:
+      
+			m = Member.objects.filter(user=user).first()
+			if m.team_id is not None:
+				team = Member.objects.filter(user=user).first().team
 				members = Member.objects.filter(team=team)
 				for member in members:
 					data_m.append({
@@ -177,8 +179,9 @@ def profile(request):
 	
 	data_m = []
 	if not user.is_superuser:
-		team = Member.objects.filter(user=user).first().team
-		if team is not None:
+		m = Member.objects.filter(user=user).first()
+		if m.team_id is not None:
+			team = Member.objects.filter(user=user).first().team
 			members = Member.objects.filter(team=team)
 			for member in members:
 				data_m.append({
