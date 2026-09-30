@@ -54,6 +54,6 @@ class GameTeamSerializer(serializers.ModelSerializer):
 class QuestionTimerSerializer(serializers.ModelSerializer):
     class Meta:
         model = QuestionTimer
-        exclude = ["id", "question_id"]
+        exclude = ["id", "question"]
 
-        extra_kwargs = {"id": {"read_only": True}, "question_id": {"read_only": True}}
+        extra_kwargs = {"id": {"read_only": True}, "question": {"read_only": True}}
