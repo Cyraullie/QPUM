@@ -117,7 +117,7 @@ export default function Team() {
           <div>
             <p className="flex justify-center">Tu n'as pas encore d'équipe.</p>
             {fakePending.length === 0 ?
-              <p>Tu ne t'es inscrite à aucune.</p>
+              <p>Tu ne t'es inscrit.e à aucune équipe.</p>
               :
               <div className="px-4">
                 <p>Voici celles auxquelles tu t'es inscrit.e.</p>
