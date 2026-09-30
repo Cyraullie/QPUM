@@ -44,9 +44,14 @@
 /* } */
 
 @layer base {
+
 	body {
 		font-family: "JetBrains Mono";
 		@apply text-justify bg-base-200;
+	}
+
+	footer {
+		flex: 0;
 	}
 
 	h1 {
@@ -66,7 +71,7 @@
 	}
 
 	.page-content {
-		@apply mx-26;
+		@apply mx-26 mt-20;
 	}
 
 	.card {

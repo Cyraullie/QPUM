@@ -4,7 +4,7 @@ import { NavHashLink } from "react-router-hash-link";
 
 export default function Navbar() {
   return (
-    <div className="navbar bg-base-300 shadow-sm ">
+    <div className="navbar bg-base-300 shadow-sm  min-h-16 h-16 fixed top-0 z-100 ">
       <div className="navbar-start">
         <div className="dropdown">
           <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
@@ -35,7 +35,7 @@ export default function Navbar() {
               <a>QPUM</a>
               <ul className="p-2">
                 <li>
-                  <NavHashLink to="/#event">L'événement</NavHashLink>
+                  <NavHashLink to={"/#event"} smooth>L'événement</NavHashLink>
                 </li>
                 <li>
                   <NavHashLink to={"/#asso"} smooth>
