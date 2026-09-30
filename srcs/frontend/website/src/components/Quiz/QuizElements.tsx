@@ -5,7 +5,7 @@ import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
 import { createFakeQuestion } from "../../utils/testFunction/createFakeQuestion";
 
-export default function QuizElements({superuser, regie} : {superuser:boolean, regie:boolean}) {
+export default function QuizElements({ superuser, regie }: { superuser: boolean, regie: boolean }) {
 	const questions = createFakeQuestion();
 	const [counterQuestions, setCounterQuestions] = useState<number>(0);
 	const buttonRef = useRef<HTMLButtonElement>(null);
@@ -71,18 +71,19 @@ export default function QuizElements({superuser, regie} : {superuser:boolean, re
 					</p>
 				</div>
 				{superuser || regie ? null : (
-				<div className="w-full flex justify-end">
-					<div className="dropdown dropdown-center">
-						<div tabIndex={0} role="button" className="btn m-1" title="Signaler"><FaHandPaper /></div>
-						<ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
-							<li className="whitespace-nowrap" onClick={handleReclamation}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
-							<li className="whitespace-nowrap" onClick={handleReclamation}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
-						</ul>
+					<div className="w-full flex justify-end">
+						<div className="dropdown dropdown-center">
+							<div tabIndex={0} role="button" className="btn m-1" title="Signaler"><FaHandPaper /></div>
+							<ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
+								<li className="whitespace-nowrap" onClick={handleReclamation}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
+								<li className="whitespace-nowrap" onClick={handleReclamation}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
+							</ul>
+						</div>
 					</div>
 				)}
 				{superuser || regie ? null : (<div className="flex-1"></div>)}
 				<div className="flex w-full justify-end py-2 gap-6 items-end">
-					
+
 					{superuser || regie ? null : (
 						<div className="flex flex-col gap-1 bordered bg-base-100 p-4 px-8">
 							<div className="flex items-center gap-1">
@@ -118,18 +119,18 @@ export default function QuizElements({superuser, regie} : {superuser:boolean, re
 					<Timer />
 				</div>
 				{superuser || regie ? null : (
-				<div className="flex justify-center join w-full py-2">
-					<label className="input join-item w-full">
-						<input
-							type="text"
-							placeholder="Votre réponse"
-							value={answer}
-							onChange={answerChange}
-							onKeyDown={handleKeyDown}
-							required />
-					</label>
-					<button ref={buttonRef} className={"btn join-item" + (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0 ? " btn-disabled" : "")} onClick={handleAnswer}>Entrer</button>
-				</div>
+					<div className="flex justify-center join w-full py-2">
+						<label className="input join-item w-full">
+							<input
+								type="text"
+								placeholder="Votre réponse"
+								value={answer}
+								onChange={answerChange}
+								onKeyDown={handleKeyDown}
+								required />
+						</label>
+						<button ref={buttonRef} className={"btn join-item" + (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0 ? " btn-disabled" : "")} onClick={handleAnswer}>Entrer</button>
+					</div>
 				)}
 			</div>
 		</div >
