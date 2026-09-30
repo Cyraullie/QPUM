@@ -14,26 +14,6 @@ export default function QuestionsDatabase() {
     console.log("new pool created");
   }
 
-  function deleteQuestion() {
-    //TODO: for the back
-    console.log("delete question")
-  }
-
-  function createNewQuestion() {
-    //TODO: for the back
-    console.log("new question")
-  }
-
-  function modifyQuestion() {
-    //TODO: for the back
-    console.log("modify question")
-  }
-
-  function modifyAnswer() {
-    //TODO: for the back
-    console.log("modify answer")
-  }
-
   return (
     <div className="page-content">
       <div className="flex items-center">
@@ -46,6 +26,7 @@ export default function QuestionsDatabase() {
         pools.map((pool) => {
           const [showNewQuestion, setShowNewQuestion] = useState<boolean>(false);
           const [msgOnButton, setMsgOnButton] = useState<string>("Ajouter une nouvelle question");
+          const deletePoolModalRef = useRef<HTMLDialogElement>(null);
 
           function handleNewQuestion() {
             if (!showNewQuestion)
@@ -53,6 +34,15 @@ export default function QuestionsDatabase() {
             else
               setMsgOnButton("Ajouter une nouvelle question");
             setShowNewQuestion(!showNewQuestion);
+          }
+
+          function createNewQuestion() {
+            //TODO: for the back
+            console.log("new question")
+          }
+
+          function handlePoolDelete() {
+            //TODO: for the back
           }
 
           return (
@@ -69,9 +59,26 @@ export default function QuestionsDatabase() {
                   const [isModifyingAnswer, setIsModifyingAnswer] = useState<boolean>(false);
                   const questionButtonRef = useRef<HTMLButtonElement>(null);
                   const answerButtonRef = useRef<HTMLButtonElement>(null);
+                  const deleteQuestionModalRef = useRef<HTMLDialogElement>(null);
+
                   function handleKeyQuestion(event: KeyboardEvent) {
                     if (event.key === "Enter")
                       questionButtonRef.current?.click();
+                  }
+
+                  function modifyQuestion() {
+                    //TODO: for the back
+                    console.log("modify question")
+                  }
+
+                  function modifyAnswer() {
+                    //TODO: for the back
+                    console.log("modify answer")
+                  }
+
+                  function deleteQuestion() {
+                    //TODO: for the back
+                    console.log("delete question")
                   }
 
                   function handleKeyAnswer(event: KeyboardEvent) {
@@ -99,12 +106,20 @@ export default function QuestionsDatabase() {
                           <div className="flex gap-1">
                             <button className="btn " onClick={() => setShowAnswer(!showAnswer)}>{showAnswer ? <IoIosArrowUp /> : <IoIosArrowDown />}</button>
                             <button className="btn " onClick={() => setIsModifyingQuestion(!isModifyingQuestion)}><FaPen /></button>
-                            <div className="dropdown dropdown-bottom dropdown-center">
-                              <div tabIndex={0} role="button" className="btn bg-error"><FaXmark /></div>
-                              <ul tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
-                                <button className="btn bg-error" onClick={deleteQuestion}>Confirmer</button>
-                              </ul>
-                            </div>
+                            <button className="btn bg-error" onClick={() => deleteQuestionModalRef.current?.showModal()}><FaXmark /></button>
+                            <dialog id="deleteQuestionModal" ref={deleteQuestionModalRef} className="modal">
+                              <div className="modal-box p-8 px-10">
+                                <h2>Veux tu vraiment supprimer cette question?</h2>
+                                <p className="text-left p-2">Tu ne pourras plus la récupérer. Assure toi de l'avoir ajoutée dans une autre pool.</p>
+                                <div className="modal-action">
+                                  <button className="btn" onClick={() => deleteQuestionModalRef.current?.close()}> Annuler</button>
+                                  <button className="btn bg-error" onClick={deleteQuestion}> Confirmer</button>
+                                </div>
+                              </div>
+                              <form method="dialog" className="modal-backdrop">
+                                <button>close</button>
+                              </form>
+                            </dialog>
                           </div>
                         </div>
                         {showAnswer ?
@@ -132,7 +147,21 @@ export default function QuestionsDatabase() {
                     </div>
                   );
                 })}
-                <div className="flex justify-end p-2">
+                <div className="flex justify-between p-2">
+                  <button className="btn bg-error" onClick={() => deletePoolModalRef.current?.showModal()}>Supprimer la pool</button>
+                  <dialog id="deletePoolModal" ref={deletePoolModalRef} className="modal">
+                    <div className="modal-box p-8 px-10">
+                      <h2>Veux tu vraiment supprimer cette pool?</h2>
+                      <p className="text-left p-2">Tu ne pourras plus récupérer les questions de cette poool, elles seront supprimées. Assure toi de les avoir ajoutées dans une autre pool.</p>
+                      <div className="modal-action">
+                        <button className="btn" onClick={() => deletePoolModalRef.current?.close()}> Annuler</button>
+                        <button className="btn bg-error" onClick={handlePoolDelete}> Confirmer</button>
+                      </div>
+                    </div>
+                    <form method="dialog" className="modal-backdrop">
+                      <button>close</button>
+                    </form>
+                  </dialog>
                   <button className="btn " onClick={() => handleNewQuestion()}>{msgOnButton}</button>
                 </div>
                 {showNewQuestion ?
