@@ -3,7 +3,7 @@ import { FaXmark } from "react-icons/fa6";
 import type { leaderboardT } from "../../utils/type/leaderboardType";
 import { createFakeLeaderboard } from "../../utils/testFunction/createFakeLeaderboard";
 
-export default function ListTeam({ isInfo, superuser }: { isInfo: boolean, superuser:boolean }) {
+export default function ListTeam({ isInfo, superuser, regie }: { isInfo: boolean, superuser:boolean, regie:boolean }) {
 	const yourTeam: leaderboardT = {
 		id: 0,
 		name: "carotte",
@@ -13,16 +13,17 @@ export default function ListTeam({ isInfo, superuser }: { isInfo: boolean, super
 		is_qualified: false,
 	}
 	const fakeLeaderboard = createFakeLeaderboard();
-
+	console.log(regie)
 	const sortedTeams = fakeLeaderboard.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
 
 	return (
 		<div className="flex flex-col h-full">
 			<div className="max-flex-1 bordered mb-4 bg-base-100">
+				{regie}
 				{sortedTeams.map((team, index) => {
 					return (
 						<div className={"flex p-4" +
-							(team.name === yourTeam.name && !superuser ? " bg-accent text-accent-content" : "") +
+							(team.name === yourTeam.name && (!superuser && !regie) ? " bg-accent text-accent-content" : "") +
 							(isInfo ? " " :
 								(team.is_qualified ?
 									(team.name === yourTeam.name ?
@@ -44,7 +45,7 @@ export default function ListTeam({ isInfo, superuser }: { isInfo: boolean, super
 				})
 				}
 			</div>
-			{superuser ? null : (
+			{(superuser || regie) ? null : (
 			<div className={"flex bordered p-4 justify-between" +
 				(isInfo ?
 					" bg-accent text-accent-content"

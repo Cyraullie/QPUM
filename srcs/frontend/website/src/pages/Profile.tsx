@@ -1,75 +1,79 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, useState, useEffect, type KeyboardEvent } from "react";
 import type { accountT } from "../utils/type/accountType";
 import UsernameChange from "../components/Profile/UsernameChange";
 import EmailChange from "../components/Profile/EmailChange";
 import PasswordChange from "../components/Profile/PasswordChange";
+import { getCurrentUser } from "../api/auth";
 
 export default function Profile() {
-  const yourAccount: accountT = {
-    id: 0,
-    username: "meh",
-    email: "meh@meh.com",
-    is_superuser: false,
-    team: {
-      name: "hi",
-      members: [
-        {
-          id: 0,
-          member_id: 0,
-          username: "meh",
-          is_leader: true,
-          is_pending: true,
-        },
-        {
-          id: 1,
-          member_id: 1,
-          username: "meh1",
-          is_leader: false,
-          is_pending: false
-        },
-        {
-          id: 2,
-          member_id: 2,
-          username: "meh2",
-          is_leader: false,
-          is_pending: false
-        },
-        {
-          id: 3,
-          member_id: 3,
-          username: "meh3",
-          is_leader: false,
-          is_pending: false
-        },
-        {
-          id: 4,
-          member_id: 4,
-          username: "meh4",
-          is_leader: false,
-          is_pending: false
-        },
-      ]
-    },
-    is_leader: true
-  }
-  const deleteModalRef = useRef<HTMLDialogElement>(null);
-  const usernameModalRef = useRef<HTMLDialogElement>(null);
-  const emailModalRef = useRef<HTMLDialogElement>(null);
-  const passwordModalRef = useRef<HTMLDialogElement>(null);
+	const [yourAccount, setYourAccount] = useState<accountT | null>(null);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState("");
+	const deleteModalRef = useRef<HTMLDialogElement>(null);
+	const usernameModalRef = useRef<HTMLDialogElement>(null);
+	const emailModalRef = useRef<HTMLDialogElement>(null);
+	const passwordModalRef = useRef<HTMLDialogElement>(null);
 
-  function handleAccountDelete() {
-    // TODO: for the back
-    console.log("delete account");
-  }
+	useEffect(() => {
+		async function loadAccount() {
+			try {
+				setError("");
+				const data = await getCurrentUser();
+				setYourAccount(data);
 
-  return (
-    <div className="page-content">
-      <h1>Ton profile</h1>
-      <div className="bordered bg-base-100 p-8 px-14 grid grid-cols-3 gap-2">
-        <p className="font-black flex items-center">Ton pseudo</p>
-        <p className="flex items-center">{yourAccount.username}</p>
-        <button className="btn" onClick={() => usernameModalRef.current?.showModal()}>Modifier</button>
-        <UsernameChange usernameModalRef={usernameModalRef} />
+			} catch (err) {
+				if (err instanceof Error) {
+					setError(err.message);
+				}
+			} finally {
+				setLoading(false);
+			}
+		}
+		loadAccount();
+
+		window.addEventListener(
+		"authChange",
+		loadAccount
+		);
+
+
+		return () => {
+		window.removeEventListener(
+			"authChange",
+			loadAccount
+		);
+		};
+	}, []);
+
+	function handleAccountDelete() {
+		// TODO: for the back
+		console.log("delete account");
+	}
+
+	if (loading) {
+		return (
+			<div className="page-content">
+				<p>Chargement...</p>
+			</div>
+		);
+	}
+
+	if (error || !yourAccount) {
+		return (
+			<div className="page-content">
+				<p>{"Impossible de charger le profil"}</p>
+			</div>
+		);
+	}
+
+	return (
+		<div className="page-content">
+			<h1>Ton profil</h1>
+			<div className="bordered bg-base-100 p-8 px-14 grid grid-cols-3 gap-2">
+				<p className="font-black flex items-center">Ton pseudo</p>
+				<p className="flex items-center">{yourAccount.username}</p>
+				<button className="btn" onClick={() => usernameModalRef.current?.showModal()}>Modifier</button>
+				<UsernameChange usernameModalRef={usernameModalRef} />
 
         <p className="font-black flex items-center">Ton adresse email</p>
         <p className="flex items-center">{yourAccount.email}</p>

@@ -29,7 +29,7 @@ export default function InGameMgmt() {
                   {session.id + 1}.
                   {session.start} - {session.end}
                   {session.room}
-                  <NavLink to={"/quiz"} state={{ joined: true, code: session.code, superuser: true, state: session.status }} onClick={launchSession} className="btn">
+                  <NavLink to={"/quiz"} state={{ joined: true, code: session.code, superuser: false, regie: true, state: session.status }} onClick={launchSession} className="btn">
                     <FaArrowRight />
                   </NavLink>
                 </h3>

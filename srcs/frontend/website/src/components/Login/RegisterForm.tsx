@@ -23,6 +23,9 @@ export default function RegisterForm({
 
     if (response.ok) {
       setFailure(false);
+      window.dispatchEvent(
+        new Event("authChange")
+      );
     } else {
       setFailure(true);
     }

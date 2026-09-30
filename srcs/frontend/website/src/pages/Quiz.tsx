@@ -9,13 +9,15 @@ export default function Quiz() {
   const sessionCode = location.state?.code ?? null;
   const sessionState = location.state?.state ?? "O";
   const superuser = location.state?.superuser ?? false;
-
+  const regie = location.state?.regie ?? false;
+  
   const [joined, setJoined] = useState<boolean>(initialJoined);
 
   function handleSessionCode() {
     //TODO: for the back
   }
 
+  console.log(regie)
   return (
     <div className=" page-content">
       <>
@@ -23,7 +25,7 @@ export default function Quiz() {
           <input type="checkbox" onClick={() => setJoined(!joined)} />
         </label >
         {joined ?
-          <QuizPage superuser={superuser} status={sessionState} />
+          <QuizPage superuser={superuser} regie={regie} status={sessionState} code={sessionCode}/>
           :
           <>
             <h1 className="h-20">Bienvenue au quiz !</h1>
