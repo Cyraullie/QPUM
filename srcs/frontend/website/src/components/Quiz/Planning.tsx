@@ -79,6 +79,7 @@ export default function Planning() {
 				<th></th>
 				<th>Horaires</th>
 				<th>Salle</th>
+				<th>Status</th>
 				<th>Nb de participants</th>
 				</tr>
 			</thead>
@@ -110,10 +111,16 @@ export default function Planning() {
 					<td>
 						{session.start}-{session.end}
 					</td>
-					<td>{session.room}</td>
-					<td
-
-					> <p className={
+					<td>
+						{session.room}
+					</td>
+					<td>
+						{
+							session.status == "C" ? "Inscription ouverte" : session.status == "O" ? "Session rejoignable" : session.status == "S" ? "Session lancée" : "Session terminée"
+						}
+					</td>
+					<td> 
+						<p className={
 						session.nb_teams < session.max_teams
 						? " text-center bg-success text-base-content rounded-2xl"
 						: "text-center bg-error text-base-content rounded-2xl"
