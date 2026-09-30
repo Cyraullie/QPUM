@@ -2,10 +2,12 @@ import { useState, useEffect } from "react";
 import type { sessionT } from "../../utils/type/sessionType";
 import { RxCross2 } from "react-icons/rx";
 import { getSessionList, registerSession, unregisterSession } from "../../api/session";
+import type { accountT } from "../../utils/type/accountType";
+import { getCurrentUser } from "../../api/auth";
 
 export default function Planning() {
 	const [selectedSess, setSelecredSess] = useState<sessionT>();
-	
+	const [yourAccount, setYourAccount] = useState<accountT | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 	const [sessions, setSessions] = useState<sessionT[] | null>(null);
@@ -28,6 +30,10 @@ export default function Planning() {
 			setError("");
 			const data = await getSessionList();
 			setSessions(data);
+
+			const dataAccount = await getCurrentUser();
+			setYourAccount(dataAccount);
+			console.log(dataAccount)
 		} catch (err) {
 			if (err instanceof Error) {
 			setError(err.message);
@@ -86,7 +92,7 @@ export default function Planning() {
 					>
 					<td>
 						{session.registered ? (
-						<button className="btn btn-ghost p-1" onClick={() => handleUnregisterSession(session.code)}>
+						<button className="btn btn-ghost p-1"  disabled={!yourAccount?.is_leader} onClick={() => handleUnregisterSession(session.code)}>
 							<RxCross2 />
 						</button>
 						) : (
@@ -120,7 +126,7 @@ export default function Planning() {
 				})}
 			</tbody>
 			</table>
-			<button className="btn mx-auto" onClick={() => sendSelectedSessions()}>Réserver</button>
+			<button className="btn mx-auto" disabled={!yourAccount?.is_leader} onClick={() => sendSelectedSessions()}>Réserver</button>
 		</div>
 		</div>
 	);
