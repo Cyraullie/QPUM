@@ -29,17 +29,18 @@ def list_users(request):
 		if not user.is_superuser:
       
 			m = Member.objects.filter(user=user).first()
-			if m.team_id is not None:
-				team = Member.objects.filter(user=user).first().team
-				members = Member.objects.filter(team=team)
-				for member in members:
-					data_m.append({
-						"id": member.user.id,
-						"member_id": member.id,
-						"username": member.user.username,
-						"is_leader": member.is_leader,
-						"is_pending": True if not member.is_accepted else False
-					})
+			if m is not None:
+				if m.team_id is not None:
+					team = Member.objects.filter(user=user).first().team
+					members = Member.objects.filter(team=team)
+					for member in members:
+						data_m.append({
+							"id": member.user.id,
+							"member_id": member.id,
+							"username": member.user.username,
+							"is_leader": member.is_leader,
+							"is_pending": True if not member.is_accepted else False
+						})
 		
 		data.append({
 			"id": user.id,
@@ -180,18 +181,19 @@ def profile(request):
 	data_m = []
 	if not user.is_superuser:
 		m = Member.objects.filter(user=user).first()
-		if m.team_id is not None:
-			team = Member.objects.filter(user=user).first().team
-			members = Member.objects.filter(team=team)
-			for member in members:
-				data_m.append({
-					"id": member.user.id,
-					"member_id": member.id,
-					"username": member.user.username,
-					"is_leader": member.is_leader,
-					"is_pending": True if not member.is_accepted else False
-			})
-	
+		if m is not None:
+			if m.team_id is not None:
+				team = Member.objects.filter(user=user).first().team
+				members = Member.objects.filter(team=team)
+				for member in members:
+					data_m.append({
+						"id": member.user.id,
+						"member_id": member.id,
+						"username": member.user.username,
+						"is_leader": member.is_leader,
+						"is_pending": True if not member.is_accepted else False
+				})
+		
 	data.append({
 		"id": user.id,
 		"username": user.username,
