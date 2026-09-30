@@ -9,7 +9,7 @@ export function createPool(){
 	);
 }
 
-export function deletePool(
+export function delPool(
     pool_id:number
 ){
 	return apiRequest(
