@@ -5,10 +5,10 @@ import { FaArrowLeft, FaPen } from "react-icons/fa";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import type { poolT } from "../../utils/type/poolType";
 import type { questionT } from "../../utils/type/questionType";
-import { getQuestionList } from "../../api/question";
+import { createQuestion, delQuestion, getQuestionList, updateQuestion } from "../../api/question";
 import { createPool } from "../../api/pool";
 //TODO add button to delete pool
-function QuestionRow({ question, index }: { question: questionT; index: number }) {
+function QuestionRow({ question, index, loadData }: { question: questionT; index: number, loadData: () => void; }) {
 	const [showAnswer, setShowAnswer] = useState(false);
 	const [isModifyingQuestion, setIsModifyingQuestion] = useState(false);
 	const [isModifyingAnswer, setIsModifyingAnswer] = useState(false);
@@ -26,21 +26,21 @@ function QuestionRow({ question, index }: { question: questionT; index: number }
 		if (event.key === "Enter") answerButtonRef.current?.click();
 	}
 
-	function modifyQuestion() {
-		// TODO: for the back
-		console.log("modify question", questionText);
+	async function modifyQuestion(question_id:number) {
+		await updateQuestion(question_id, undefined, questionText);
 		setIsModifyingQuestion(false);
+		loadData()
 	}
 
-	function modifyAnswer() {
-		// TODO: for the back
-		console.log("modify answer", answerText);
+	async function modifyAnswer(question_id:number) {
+		await updateQuestion(question_id, answerText, undefined);
 		setIsModifyingAnswer(false);
+		loadData()
 	}
 
-	function deleteQuestion() {
-		// TODO: for the back
-		console.log("delete question");
+	async function deleteQuestion(question_id:number) {
+		await delQuestion(question_id);
+		loadData();
 	}
 
 	return (
@@ -60,7 +60,7 @@ function QuestionRow({ question, index }: { question: questionT; index: number }
 						required
 					/>
 					</label>
-					<button className="btn join-item" onClick={modifyQuestion} ref={questionButtonRef}>
+					<button className="btn join-item" onClick={() => modifyQuestion(question.id)} ref={questionButtonRef}>
 					Confirmer
 					</button>
 				</>
@@ -80,7 +80,7 @@ function QuestionRow({ question, index }: { question: questionT; index: number }
 					<FaXmark />
 				</div>
 				<ul tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
-					<button className="btn bg-error" onClick={deleteQuestion}>
+					<button className="btn bg-error" onClick={() => deleteQuestion(question.id)}>
 					Confirmer
 					</button>
 				</ul>
@@ -101,7 +101,7 @@ function QuestionRow({ question, index }: { question: questionT; index: number }
 						required
 						/>
 					</label>
-					<button className="btn join-item" onClick={modifyAnswer} ref={answerButtonRef}>
+					<button className="btn join-item" onClick={() => modifyAnswer(question.id)} ref={answerButtonRef}>
 						Confirmer
 					</button>
 					</>
@@ -123,18 +123,20 @@ function QuestionRow({ question, index }: { question: questionT; index: number }
 	);
 }
 
-function PoolCard({ pool }: { pool: poolT }) {
+function PoolCard({ pool, loadData }: { pool: poolT, loadData: () => void; }) {
 	const [showNewQuestion, setShowNewQuestion] = useState(false);
 	const [msgOnButton, setMsgOnButton] = useState("Ajouter une nouvelle question");
+	const [createdQuestionText, setCreatedQuestionText] = useState("");
+	const [createdAnswerText, setCreatedAnswerText] = useState("");
 
 	function handleNewQuestion() {
 		setMsgOnButton(showNewQuestion ? "Ajouter une nouvelle question" : "Annuler");
 		setShowNewQuestion(!showNewQuestion);
 	}
 
-	function createNewQuestion() {
-		// TODO: for the back
-		console.log("new question");
+	async function createNewQuestion(pool_id:number) {
+		await createQuestion(pool_id, createdQuestionText, createdAnswerText);
+		loadData();
 	}
 
 	return (
@@ -146,7 +148,7 @@ function PoolCard({ pool }: { pool: poolT }) {
 		<div className="collapse-content">
 			<p>Nombre de questions : {pool.questions.length}</p>
 			{pool.questions.map((question, index) => (
-			<QuestionRow key={question.id} question={question} index={index} />
+			<QuestionRow key={question.id} question={question} index={index} loadData={loadData} />
 			))}
 			<div className="flex justify-end p-2">
 			<button className="btn" onClick={handleNewQuestion}>
@@ -155,10 +157,10 @@ function PoolCard({ pool }: { pool: poolT }) {
 			</div>
 			{showNewQuestion ? (
 			<div className="p-4 w-full flex flex-col gap-2 bordered">
-				<input className="input w-full" type="text" placeholder="La question" required />
-				<input className="input w-full" type="text" placeholder="La réponse" required />
+				<input className="input w-full" type="text" placeholder="La question" required value={createdQuestionText} onChange={(e) => setCreatedQuestionText(e.target.value)}/>
+				<input className="input w-full" type="text" placeholder="La réponse" required value={createdAnswerText} onChange={(e) => setCreatedAnswerText(e.target.value)}/>
 				<div className="flex justify-end">
-				<button className="btn" onClick={createNewQuestion}>
+				<button className="btn" onClick={() => createNewQuestion(pool.id)}>
 					Confirmer
 				</button>
 				</div>
@@ -229,7 +231,7 @@ export default function QuestionsDatabase() {
 			<h1 className="w-full justify-center text-center">Base de données des questions</h1>
 		</div>
 		{pools.map((pool) => (
-			<PoolCard key={pool.id} pool={pool} />
+			<PoolCard key={pool.id} pool={pool} loadData={loadPools} />
 		))}
 		<div className="flex justify-end p-4">
 			<button className="btn" onClick={handleCreatePool}>
