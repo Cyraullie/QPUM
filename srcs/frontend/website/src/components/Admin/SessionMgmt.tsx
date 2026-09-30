@@ -37,14 +37,14 @@ export default function SessionMgmt() {
               <div className="flex">
                 <h3 className="w-full">Session {fakeSessions.indexOf(session)}</h3>
                 <div className="flex items-center justify-end w-fit">
-                  <button className="btn" onClick={() => deleteModalRef.current?.showModal()}><FaXmark className="inline text-error" scale={1.5} /></button>
+                  <button className="btn bg-error" onClick={() => deleteModalRef.current?.showModal()}><FaXmark className="inline" scale={1.5} /></button>
                   <dialog id="deleteModalSession" ref={deleteModalRef} className="modal">
                     <div className="modal-box p-8 px-10">
                       <h2>Veux tu vraiment supprimer cette session ?</h2>
                       <p className="text-left p-2">Tu ne pourras plus la récupérer.</p>
                       <div className="modal-action">
                         <button className="btn" onClick={() => deleteModalRef.current?.close()}> Annuler</button>
-                        <button className="btn" onClick={handleDeleteSession}> Confirmer</button>
+                        <button className="btn bg-error" onClick={handleDeleteSession}> Confirmer</button>
                       </div>
                     </div>
                     <form method="dialog" className="modal-backdrop">
