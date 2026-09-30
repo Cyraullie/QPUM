@@ -14,7 +14,7 @@ class GamesTestsBase(APITestCase):
 
 	_team_counter = itertools.count(1)
 
-	def create_user(self, username="user", password="pass1234", is_superuser=False, email_verified=True):
+	def create_user(self, username="user", password="pass1234", is_regie=False, is_superuser=False, email_verified=True):
 		user = User.objects.create_user(
 			username=username,
 			password=password,
@@ -22,6 +22,7 @@ class GamesTestsBase(APITestCase):
 			email_verified=email_verified,
 		)
 		user.is_superuser = is_superuser
+		user.is_regie = is_regie
 		user.save()
 		return user
 
