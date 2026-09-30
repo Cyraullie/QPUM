@@ -34,7 +34,25 @@ export default function SessionMgmt() {
         return (
           <div className="flex">
             <div className="bordered bg-base-100 m-2 p-4 px-8 pb-8 w-full">
-              <h3>Session {fakeSessions.indexOf(session)}</h3>
+              <div className="flex">
+                <h3 className="w-full">Session {fakeSessions.indexOf(session)}</h3>
+                <div className="flex items-center justify-end w-fit">
+                  <button className="btn" onClick={() => deleteModalRef.current?.showModal()}><FaXmark className="inline text-error" scale={1.5} /></button>
+                  <dialog id="deleteModalSession" ref={deleteModalRef} className="modal">
+                    <div className="modal-box p-8 px-10">
+                      <h2>Veux tu vraiment supprimer cette session ?</h2>
+                      <p className="text-left p-2">Tu ne pourras plus la récupérer.</p>
+                      <div className="modal-action">
+                        <button className="btn" onClick={() => deleteModalRef.current?.close()}> Annuler</button>
+                        <button className="btn" onClick={handleDeleteSession}> Confirmer</button>
+                      </div>
+                    </div>
+                    <form method="dialog" className="modal-backdrop">
+                      <button>close</button>
+                    </form>
+                  </dialog>
+                </div>
+              </div>
               <div className="flex justify-between">
                 <p>Début : {session.start}</p>
                 <p>Fin : {session.end}</p>
@@ -48,22 +66,6 @@ export default function SessionMgmt() {
                   })}
                 </div>
               </div>
-            </div>
-            <div className="flex items-center">
-              <button className="btn" onClick={() => deleteModalRef.current?.showModal()}><FaXmark className="inline text-error" scale={1.5} /></button>
-              <dialog id="deleteModalSession" ref={deleteModalRef} className="modal">
-                <div className="modal-box p-8 px-10">
-                  <h2>Veux tu vraiment supprimer cette session ?</h2>
-                  <p className="text-left p-2">Tu ne pourras plus la récupérer.</p>
-                  <div className="modal-action">
-                    <button className="btn" onClick={() => deleteModalRef.current?.close()}> Annuler</button>
-                    <button className="btn" onClick={handleDeleteSession}> Confirmer</button>
-                  </div>
-                </div>
-                <form method="dialog" className="modal-backdrop">
-                  <button>close</button>
-                </form>
-              </dialog>
             </div>
           </div>
         );
