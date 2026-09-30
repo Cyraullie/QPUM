@@ -1,7 +1,7 @@
 import { useState } from "react";
 import createFakeSessions from "../../utils/testFunction/createFakeSessions";
 import type { sessionT } from "../../utils/type/sessionType";
-import { RxCross2 } from "react-icons/rx";
+import { FaXmark } from "react-icons/fa6";
 
 export default function Planning() {
   const fakeSessions = createFakeSessions();
@@ -12,12 +12,16 @@ export default function Planning() {
     console.log("Session selectionnée: " + selectedSess)
   }
 
+  function handleQuitSession() {
+    //TODO: for the back
+  }
+
   return (
     <div>
       <h2>Choisis un slot disponible</h2>
       <p>
-        Si tu es le chef de ton équipe tu peux cliquer sur un slot encore libre
-        pour rejoindre une phase de pool
+        Si tu es le chef de ton équipe, tu peux cliquer sur un slot encore libre
+        pour rejoindre une phase de pool. Tu peux aussi la quitter en cliquant sur la croix.
       </p>
       <div className="flex flex-col my-10 gap-4 bg-base-100 p-4 rounded-2xl">
         <table className="table">
@@ -40,8 +44,8 @@ export default function Planning() {
                 >
                   <td>
                     {session.registered ? (
-                      <button className="btn btn-ghost p-1">
-                        <RxCross2 />
+                      <button className="btn bg-error p-1" onClick={handleQuitSession}>
+                        <FaXmark />
                       </button>
                     ) : (
                       <input
