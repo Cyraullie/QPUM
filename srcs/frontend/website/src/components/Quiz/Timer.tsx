@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 
-export default function Timer() {
+export default function Timer({ setShowAnswer }: { setShowAnswer: Dispatch<SetStateAction<boolean>> }) {
 
-  const totalTime = 30;
+  const totalTime = 3;
   const [timeLeft, setTimeLeft] = useState<number>(totalTime);
   const [isTimedOut, setIsTimedOut] = useState<boolean>(false);
 
@@ -14,14 +14,15 @@ export default function Timer() {
   useEffect(() => {
 
     function settingTimedOut() {
-      if (timeLeft === 1) {
+      if (timeLeft === 0) {
+        setShowAnswer(true);
         setIsTimedOut(true);
         handleEnd();
         return;
       }
     }
     settingTimedOut();
-    if (!isTimedOut) {
+    if (!isTimedOut && timeLeft > 0) {
       const intervalId = setInterval(() => {
         setTimeLeft(timeLeft - 1);
       }, 1000);
