@@ -10,7 +10,7 @@ jobs:
     defaults:
       run:
         working-directory: srcs/backend
-
+    
     services:
       mariadb:
         image: mariadb:11
@@ -23,6 +23,16 @@ jobs:
           - 3306:3306
         options: >-
           --health-cmd="mariadb-admin ping -h localhost -u root -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=5
@@ -43,6 +53,8 @@ jobs:
       DB_PASSWORD: django
       CORS_ALLOW_CREDENTIALS: False
       CORS_ALLOWED_ORIGINS: "null"
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: 6379
 
     steps:
       - name: Checkout code

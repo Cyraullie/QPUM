@@ -41,6 +41,51 @@ services:
     networks:
       - qpum_network
 
+  redis:
+    image: redis:7-alpine
+    profiles: [dev, prod, serv]
+    container_name: redis
+    restart: unless-stopped
+    command: ["redis-server"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - qpum_network
+      
+  nginx_prod:
+    build:
+      context: .
+      dockerfile: docker/nginx/prod_nginx/Dockerfile
+      args:
+        DOMAIN_NAME: ${DOMAIN_NAME}
+    profiles: [prod]
+    container_name: nginx_prod
+    ports:
+      - "${NGINX_PORT}:443"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - qpum_network
+
+  nginx_serv:
+    build:
+      context: .
+      dockerfile: docker/nginx/serv_nginx/Dockerfile
+      args:
+        DOMAIN_NAME: ${DOMAIN_NAME}
+    profiles: [serv]
+    container_name: nginx_serv
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - qpum_network
+
+
   backend:
     build:
       context: ./backend
@@ -77,8 +122,8 @@ services:
 
   frontend:
     build:
-      context: ./frontend/website
-      dockerfile: Dockerfile
+      context: ./frontend/website/
+      dockerfile: Dockerfile.dev
     profiles: [dev]
     container_name: frontend
     ports:
