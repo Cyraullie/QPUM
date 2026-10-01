@@ -59,3 +59,12 @@ export function getCurrentUser(){
         "/users/me/"
     );
 }
+
+export function sendVerificationCode(){
+    return apiRequest(
+        "/email_send/",
+        {
+            method:"POST",
+        }
+    );
+}

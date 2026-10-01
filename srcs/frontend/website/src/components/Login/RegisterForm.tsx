@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
-import {register} from "../../api/auth";
+import { register, sendVerificationCode } from "../../api/auth";
 
 export default function RegisterForm({
   setLogin,
@@ -22,6 +22,8 @@ export default function RegisterForm({
         password,
         confPassword
       );
+
+      await sendVerificationCode();
 
       setFailure(false);
       setSuccess(true);

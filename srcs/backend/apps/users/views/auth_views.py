@@ -102,36 +102,6 @@ def register(request):
             max_age=settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"],
         )
 
-        verification, created = EmailVerification.objects.get_or_create(
-            user=user,
-            defaults={
-                "code_hash": "",
-                "expires_at": timezone.now() + timedelta(minutes=15),
-                "last_sent": timezone.now(),
-            },
-        )
-
-        token = create_code(user, verification)
-
-        print(EmailVerification.objects.filter(user=user).exists())
-
-        verification_link = (
-            f"{settings.FRONTEND_URL}/verify_email"
-            f"?id={verification.search_id}&token={token}"
-        )
-
-        send_mail(
-            subject="QPUM: Verify your email",
-            message=(
-                "Welcome!\n\n"
-                "Please verify your email by clicking this link:\n\n"
-                f"{verification_link}"
-            ),
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email],
-            fail_silently=False,
-        )
-
         return res
 
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
