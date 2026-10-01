@@ -134,6 +134,5 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
         )}
       </div>
     </div >
-
   );
 }
