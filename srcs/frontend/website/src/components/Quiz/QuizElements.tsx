@@ -18,10 +18,11 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
   };
   const [rightAnswer, setRightAnswer] = useState<string>("");
   const maxAnswers: number = 4;
+  const [showAnswer, setShowAnswer] = useState<boolean>(false);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Enter") {
-      if (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0) {
+      if (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0 || showAnswer) {
         setAnswer("");
         return;
       }
@@ -70,6 +71,11 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
             {questions[counterQuestions].question}
           </p>
         </div>
+        {showAnswer ?
+          <div className="bordered bg-success text-center font-black p-4">
+            <p>{questions[counterQuestions].answer}</p>
+          </div>
+          : null}
         {superuser || regie ? null : (
           <div className="w-full flex justify-end">
             <div className="dropdown dropdown-center">
@@ -116,7 +122,7 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
                 </> : null}
             </div>
           )}
-          <Timer />
+          <Timer setShowAnswer={setShowAnswer} />
         </div>
         {superuser || regie ? null : (
           <div className="flex justify-center join w-full py-2">
@@ -129,7 +135,7 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
                 onKeyDown={handleKeyDown}
                 required />
             </label>
-            <button ref={buttonRef} className={"btn join-item" + (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0 ? " btn-disabled" : "")} onClick={handleAnswer}>Entrer</button>
+            <button ref={buttonRef} className={"btn join-item" + (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0 || showAnswer ? " btn-disabled" : "")} onClick={handleAnswer}>Entrer</button>
           </div>
         )}
       </div>

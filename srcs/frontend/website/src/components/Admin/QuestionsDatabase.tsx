@@ -20,6 +20,9 @@ export default function QuestionsDatabase() {
         </NavLink>
         <h1 className="w-full justify-center text-center">Base de données des questions</h1>
       </div>
+      < div className="flex justify-end p-4">
+        <button className="btn " onClick={createPool}>Créer un nouveau pool</button>
+      </div>
       {
         pools.map((pool) => {
           return (
@@ -27,9 +30,6 @@ export default function QuestionsDatabase() {
           );
         })
       }
-      < div className="flex justify-end p-4">
-        <button className="btn " onClick={createPool}>Créer un nouveau pool</button>
-      </div>
     </div >
   );
 }
