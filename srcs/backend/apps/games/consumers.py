@@ -34,17 +34,6 @@ def _get_timer(code):
     return game.question_timer
 
 
-def _remaining_seconds(timer):
-    if timer.started_at is None:
-        return timer.duration_seconds
-    if timer.status == QuestionTimer.Status.PAUSED and timer.paused_at:
-        reference = timer.paused_at  # the clock is frozen while paused
-    else:
-        reference = timezone.now()
-    elapsed = (reference - timer.started_at).total_seconds() - timer.accumulated_pause
-    return timer.duration_seconds - elapsed
-
-
 def _get_game_team(code, user=None, username=None):
     game_teams = GameTeam.objects.filter(game__code=code)
     if username is not None:
@@ -381,7 +370,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def is_question_finished(self):
-        return _remaining_seconds(_get_timer(self.code)) <= 0
+        return _get_timer(self.code)).remaining_seconds() <= 0
 
     @database_sync_to_async
     def get_timer_data(self):
