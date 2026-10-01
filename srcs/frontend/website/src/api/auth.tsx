@@ -16,7 +16,6 @@ export function login(
     );
 }
 
-
 export function register(
     username:string,
     email:string,
@@ -37,18 +36,42 @@ export function register(
     );
 }
 
-export function logout(){
+export function verifyEmail(
+    id:string,
+    token:string
+){
     return apiRequest(
-        "/logout/",
+        "/token_verify/",
         {
             method:"POST",
+            body:JSON.stringify({
+                id,
+                token
+            })
         }
     );
 }
 
+export function getCurrentVerificationStatus(){
+    return apiRequest(
+        "/users/verification_status/",
+        {
+            method:"GET",
+        }
+    );
+}
 
 export function getCurrentUser(){
     return apiRequest(
         "/users/me/"
+    );
+}
+
+export function sendVerificationCode(){
+    return apiRequest(
+        "/email_send/",
+        {
+            method:"POST",
+        }
     );
 }
