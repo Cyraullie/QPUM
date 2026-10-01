@@ -3,65 +3,70 @@ import { FaXmark } from "react-icons/fa6";
 import type { leaderboardT } from "../../utils/type/leaderboardType";
 import { createFakeLeaderboard } from "../../utils/testFunction/createFakeLeaderboard";
 
-export default function ListTeam({ isInfo, superuser, regie }: { isInfo: boolean, superuser:boolean, regie:boolean }) {
-	const yourTeam: leaderboardT = {
-		id: 0,
-		name: "carotte",
-		score: 34,
-		rank: 5,
-		is_ready: false,
-		is_qualified: false,
-	}
-	const fakeLeaderboard = createFakeLeaderboard();
-	console.log(regie)
-	const sortedTeams = fakeLeaderboard.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
+export default function ListTeam({ isInfo, superuser, regie }: { isInfo: boolean, superuser: boolean, regie: boolean }) {
+  const yourTeam: leaderboardT = {
+    id: 0,
+    name: "carotte",
+    score: 34,
+    rank: 5,
+    is_ready: false,
+    is_qualified: false,
+  }
+  const fakeLeaderboard = createFakeLeaderboard();
+  const sortedTeams = fakeLeaderboard.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
+  const counter = 39;
 
-	return (
-		<div className="flex flex-col h-full">
-			<div className="max-flex-1 bordered mb-4 bg-base-100">
-				{regie}
-				{sortedTeams.map((team, index) => {
-					return (
-						<div className={"flex p-4" +
-							(team.name === yourTeam.name && (!superuser && !regie) ? " bg-accent text-accent-content" : "") +
-							(isInfo ? " " :
-								(team.is_qualified ?
-									(team.name === yourTeam.name ?
-										" bg-warning text-warning-content"
-										:
-										" text-warning")
-									: ""))}
-							key={index}
-						>
-							<div className="flex w-full justify-start">{team.rank}</div>
-							<div className="flex w-full justify-center">{team.name}</div>
-							{isInfo ?
-								<div className="flex w-full justify-end items-center">{team.is_ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" />}</div>
-								:
-								<div className="flex w-full justify-end">{team.score}</div>
-							}
-						</div>
-					);
-				})
-				}
-			</div>
-			{(superuser || regie) ? null : (
-			<div className={"flex bordered p-4 justify-between" +
-				(isInfo ?
-					" bg-accent text-accent-content"
-					:
-					(yourTeam.is_qualified ? " bg-warning text-warning-content"
-						: " bg-accent text-accent-content"))
-			}>
-				<div className="flex w-full justify-start">{yourTeam.rank}</div>
-				<div className="flex w-full justify-center">{yourTeam.name}</div>
-				{isInfo ?
-					<div className="flex w-full justify-end items-center">{yourTeam.is_ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" scale={1.5} />}</div>
-					:
-					<div className="flex w-full justify-end size-6">{yourTeam.score}</div>
-				}
-			</div>
-			)}
-		</div>
-	);
+  console.log(regie);
+
+  return (
+    <div className="flex flex-col h-full">
+      {superuser || regie ?
+        <p className="p-2">Nombre d'équipes prêtes : {counter}/{fakeLeaderboard.length}</p>
+        : null}
+      <div className="max-flex-1 bordered mb-4 bg-base-100">
+        {regie}
+        {sortedTeams.map((team, index) => {
+          return (
+            <div className={"flex p-4" +
+              (team.name === yourTeam.name && (!superuser && !regie) ? " bg-accent text-accent-content" : "") +
+              (isInfo ? " " :
+                (team.is_qualified ?
+                  (team.name === yourTeam.name ?
+                    " bg-warning text-warning-content"
+                    :
+                    " text-warning")
+                  : ""))}
+              key={index}
+            >
+              <div className="flex w-full justify-start">{team.rank}</div>
+              <div className="flex w-full justify-center">{team.name}</div>
+              {isInfo ?
+                <div className="flex w-full justify-end items-center">{team.is_ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" />}</div>
+                :
+                <div className="flex w-full justify-end">{team.score}</div>
+              }
+            </div>
+          );
+        })
+        }
+      </div>
+      {(superuser || regie) ? null : (
+        <div className={"flex bordered p-4 justify-between" +
+          (isInfo ?
+            " bg-accent text-accent-content"
+            :
+            (yourTeam.is_qualified ? " bg-warning text-warning-content"
+              : " bg-accent text-accent-content"))
+        }>
+          <div className="flex w-full justify-start">{yourTeam.rank}</div>
+          <div className="flex w-full justify-center">{yourTeam.name}</div>
+          {isInfo ?
+            <div className="flex w-full justify-end items-center">{yourTeam.is_ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" scale={1.5} />}</div>
+            :
+            <div className="flex w-full justify-end size-6">{yourTeam.score}</div>
+          }
+        </div>
+      )}
+    </div>
+  );
 }

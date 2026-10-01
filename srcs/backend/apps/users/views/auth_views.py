@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.shortcuts import render
 from rest_framework import status
 from rest_framework.decorators import (
@@ -14,11 +16,13 @@ from django.utils import timezone
 from django.contrib.auth.hashers import check_password
 from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
+from django.core.mail import send_mail
 
 
 from apps.users.serializers import UserSerializer
 from apps.users.auth.authentication import OptionalJWTAuthentication
-from apps.users.models import User
+from apps.users.models import User, EmailVerification
+from apps.users.views.verification_views import create_code
 
 
 @api_view(["POST"])
