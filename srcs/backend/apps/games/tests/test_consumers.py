@@ -91,7 +91,7 @@ class BaseSessionTestCase(TransactionTestCase):
         self.player3 = make_user("player3")
         self.outsider = make_user("outsider")
 
-        self.pool = Pool.objects.create(name="pool_name")
+        self.pool = Pool.objects.create()
         self.q1 = self.make_question("Capital of France?", "Paris")
         self.q2 = self.make_question("Capital of Italy?", "Rome")
         self.q3 = self.make_question("Capital of Spain?", "Madrid")
@@ -301,7 +301,7 @@ class AdminActionsTests(BaseSessionTestCase):
             self.assertEqual((await self.get_game_team(team)).life, 3)
 
     async def test_start_game_without_questions(self):
-        empty_pool = await Pool.objects.acreate(name="empty")
+        empty_pool = await Pool.objects.acreate()
         empty_game = await Game.objects.acreate(code="EMPTY1", pool=empty_pool)
 
         async with open_socket(self.admin, code="EMPTY1") as admin:
