@@ -102,7 +102,7 @@ class BaseSessionTestCase(TransactionTestCase):
         self.team_b = Team.objects.create(name="Team B", is_valid=True)
         for team in (self.team_a, self.team_b):
             GameTeam.objects.create(
-                game=self.game, team=team, is_ready=True, life=3, score=0
+                game=self.game, team=team, is_ready=False, life=3, score=0
             )
 
         Member.objects.create(team=self.team_a, user=self.player1, is_accepted=True)
@@ -532,7 +532,7 @@ class AdminActionsTests(BaseSessionTestCase):
 
 
 # --------------------------------------------------------------------------
-# Player actions: answer / complain
+# Player actions: answer / complain / ready
 # --------------------------------------------------------------------------
 class PlayerActionsTests(BaseSessionTestCase):
     # ---- answer: correct ---------------------------------------------------
@@ -725,3 +725,15 @@ class PlayerActionsTests(BaseSessionTestCase):
                     self.assert_error(await recv(p1), "No valide complain.")
 
             self.assertTrue(await admin.receive_nothing(timeout=0.3))
+
+    # ---- ready ----------------------------------------------------------
+    async def test_ready_increment(self):
+        async with (
+            open_socket(self.player1) as p1,
+            open_socket(self.player3) as p3,
+            open_socket(self.admin) as admin,
+        ):
+            await send_action(p1, "get_ready")
+            self.assertEqual((await recv(admin))["message"], 1)
+            await send_action(p3, "get_ready")
+            self.assertEqual((await recv(admin))["message"], 2)

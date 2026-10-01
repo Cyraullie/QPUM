@@ -22,6 +22,7 @@ ADMIN_ACTION_HANDLER = {
 PLAYER_ACTION_HANDLER = {
     "answer": "handle_answer",
     "complain": "handle_complain",
+    "get_ready": "handle_get_ready",
 }
 
 
@@ -81,6 +82,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if self.user.is_superuser:
             await self.channel_layer.group_add(self.admin_group, self.channel_name)
+            await self.send_ready_team()
 
         await self.send(text_data="connection enabled")
 
@@ -258,6 +260,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
             },
         )
 
+    async def handle_get_ready(self, payload):
+        await self.be_ready()
+        await self.send_ready_team()
+
     # ------------------------------------------------------------------
     # Async helpers that talk to the group
     # ------------------------------------------------------------------
@@ -289,6 +295,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
         question = await self.actual_question()
         await self.group_broadcast(self.group_name, "answer", question.answer)
 
+    async def send_ready_team(self):
+        ready = await self.get_team_ready()
+        await self.group_broadcast(self.admin_group, "ready", ready)
+
     # ------------------------------------------------------------------
     # Database access (each method is self-contained and purely synchronous)
     # ------------------------------------------------------------------
@@ -305,6 +315,16 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def set_game_status(self, status: str):
         Game.objects.filter(code=self.code).update(status=status)
+
+    @database_sync_to_async
+    def be_ready(self):
+        game_team = _get_game_team(self.code, self.user)
+        game_team.is_ready = True
+        game_team.save()
+
+    @database_sync_to_async
+    def get_team_ready(self):
+        return GameTeam.objects.filter(game__code=self.code, is_ready=True).count()
 
     @database_sync_to_async
     def actual_question(self):
@@ -370,7 +390,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def is_question_finished(self):
-        return _get_timer(self.code)).remaining_seconds() <= 0
+        return _get_timer(self.code).remaining_seconds() <= 0
 
     @database_sync_to_async
     def get_timer_data(self):
