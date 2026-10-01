@@ -24,6 +24,7 @@ export default function Planning() {
 	async function handleUnregisterSession(sessionCode:string) {
 		await unregisterSession(sessionCode);
 		loadSessions();
+	}
 
 	async function loadSessions() {
 		try {
@@ -133,7 +134,7 @@ export default function Planning() {
 				})}
 			</tbody>
 			</table>
-			<button className="btn mx-auto" disabled={!yourAccount?.is_leader} onClick={() => sendSelectedSessions()}>Réserver</button>
+			<button className="btn mx-auto" disabled={!yourAccount?.is_leader || yourAccount?.is_superuser} onClick={() => sendSelectedSessions()}>Réserver</button>
 		</div>
 		</div>
 	);

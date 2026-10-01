@@ -192,7 +192,7 @@ def profile(request):
 						"is_pending": True if not member.is_accepted else False
 				})
 		
-	data.append({
+	data = {
 		"id": user.id,
 		"username": user.username,
 		"email": user.email,
