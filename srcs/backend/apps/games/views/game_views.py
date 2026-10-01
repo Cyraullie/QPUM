@@ -68,6 +68,7 @@ def list_all_games(request):
 				"end": game.end_date.strftime("%H:%M"),
 				"max_teams": game.max_teams,
 				"nb_teams": len(game.teams.all()),
+				"pool": game.pool_id,
 				"status": game.status,
 				"room": game.room,
 				"registered": is_registered
