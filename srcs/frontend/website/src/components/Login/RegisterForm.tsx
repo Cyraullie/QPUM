@@ -1,16 +1,36 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
+import {register} from "../../api/auth";
 
 export default function RegisterForm({
   setLogin,
 }: {
   setLogin: Dispatch<SetStateAction<boolean>>;
 }) {
-  const [pseudo, setPseudo] = useState<string>("");
+  const [username, setUsername] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [confPassword, setConfPassword] = useState<string>("");
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
+
+  async function register_call() {
+    const response = await register(
+      username,
+      email,
+      password,
+      confPassword
+    );
+
+    if (response.ok) {
+      setFailure(false);
+      window.dispatchEvent(
+        new Event("authChange")
+      );
+    } else {
+      setFailure(true);
+    }
+  }
+
 
   function checkAndSend() {
     const regexEmail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/g; //eslint-disable-line
@@ -18,7 +38,7 @@ export default function RegisterForm({
     if (
       email.trim() === "" ||
       password.trim() === "" ||
-      pseudo.trim() === "" ||
+      username.trim() === "" ||
       confPassword.trim() === ""
     ) {
       setFailure(true);
@@ -38,16 +58,16 @@ export default function RegisterForm({
       );
     } else {
       setFailure(false);
-      //sendToBack(pseudo, email, password, confPassword); // TODO: create this function to send to the back
+      //sendToBack(username, email, password, confPassword); // TODO: create this function to send to the back
       setEmail("");
       setPassword("");
-      setPseudo("");
+      setUsername("");
       setConfPassword("");
     }
   }
 
   return (
-    <fieldset className="fieldset bg-base-300 border-primary rounded-box w-xs border p-4 mx-auto">
+    <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
       <legend className="fieldset-legend">Inscription</legend>
       <form className="flex flex-col">
         {failure ? (
@@ -58,8 +78,8 @@ export default function RegisterForm({
           type="text"
           className="input mb-4"
           placeholder="Pseudo"
-          value={pseudo}
-          onChange={(e) => setPseudo(e.target.value)}
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
         />
 
         <label className="label">Email</label>
@@ -90,7 +110,7 @@ export default function RegisterForm({
         />
 
         <button
-          className="btn btn-neutral mt-4 mx-auto mb-4"
+          className="btn mt-4 mx-auto mb-4"
           onClick={(e) => {
             checkAndSend();
             e.preventDefault();

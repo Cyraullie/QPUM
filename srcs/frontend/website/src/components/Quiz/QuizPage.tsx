@@ -2,13 +2,13 @@ import { useState } from "react";
 import QuizInformations from "./QuizInformations";
 import QuizElements from "./QuizElements";
 
-export default function QuizPage() {
-  const [infoStage, setInfoStage] = useState<boolean>(true);
+export default function QuizPage({superuser, regie, status, code} : {superuser:boolean, regie:boolean, status:string, code:string}) {
+	const [infoStage, setInfoStage] = useState<boolean>(status != "O");
 
-
-  return (
-    <>
-      {infoStage ? <QuizInformations /> : <QuizElements />}
-    </>
-  );
+	console.log(regie)
+	return (
+		<>
+			{infoStage ? <QuizInformations superuser={superuser} regie={regie} code={code}/> : <QuizElements superuser={superuser} regie={regie}/>}
+		</>
+	);
 }

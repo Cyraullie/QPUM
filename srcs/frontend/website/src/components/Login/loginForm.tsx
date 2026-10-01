@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
+import {login} from "../../api/auth";
 
 export default function LoginForm({
   setLogin,
@@ -10,20 +11,39 @@ export default function LoginForm({
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
 
-  function checkAndSend() {
+  async function checkAndSend() {
     if (username.trim() === "" || password.trim() === "") {
       setFailure(true);
       setErrMessage("Les champs ne peuvent pas être vides!");
-    } else {
+      return;
+    }
+
+    try {
+      const response = await login(
+        username,
+        password,
+      );
+
       setFailure(false);
-      //sendToBack(username, password); // TODO: create this function to send to the back
+
+      window.dispatchEvent(
+        new Event("authChange")
+      );
+
+      setLogin(true);
+
       setUsername("");
       setPassword("");
+    } catch (_err) {
+      console.error(_err);
+      setFailure(true);
+      setErrMessage("Identifiants incorrects");
     }
   }
 
+
   return (
-    <fieldset className="fieldset bg-base-300 border-primary rounded-box w-xs border p-4 mx-auto">
+    <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
       <legend className="fieldset-legend">Connexion</legend>
       <form className="flex flex-col">
         {failure ? (
@@ -48,7 +68,7 @@ export default function LoginForm({
         />
 
         <button
-          className="btn btn-neutral mt-4 mx-auto mb-4"
+          className="btn mt-4 mx-auto mb-4"
           onClick={(e) => {
             checkAndSend();
             e.preventDefault();

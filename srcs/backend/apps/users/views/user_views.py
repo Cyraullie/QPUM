@@ -155,7 +155,7 @@ def change_password(request):
 def profile(request):
 	data = []
 	user = User.objects.filter(id=request.user.id).first()
-
+	member_me = Member.objects.filter(user=user).first()
 	
 	data_m = []
 	if not user.is_superuser:
@@ -164,18 +164,36 @@ def profile(request):
 		for member in members:
 			data_m.append({
 				"id": member.user.id,
+				"member_id": member.id,
 				"username": member.user.username,
-				"is_leader": member.is_leader
+				"is_leader": member.is_leader,
+				"is_pending": True if not member.is_accepted else False
 			})
 	
 	data.append({
 		"id": user.id,
 		"username": user.username,
 		"email": user.email,
+		"is_superuser": user.is_superuser,
+		"is_regie": user.is_regie,
+		"is_leader": False if not member_me else member_me.is_leader,
 		"team": None if user.is_superuser else {
 			"name": team.name,
 			"members": data_m
 		}
 	})
 	
+	return Response(data, status=200)
+
+@api_view(["GET"])
+@permission_classes([IsUserLambda, IsEmailVerified])
+def list_team_pending(request):
+	data = []
+	members = Member.objects.filter(user=request.user, is_accepted=False)
+
+	for member in members:
+		data.append({
+			"id": member.team.id,
+			"name": member.team.name
+		})
 	return Response(data, status=200)

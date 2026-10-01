@@ -44,7 +44,7 @@ class Game(models.Model):
 		unique=True,
 		editable=False
 	)
-	pool = models.ForeignKey(Pool, on_delete=models.CASCADE, related_name="games")
+	pool = models.ForeignKey(Pool, null=True, blank=True, on_delete=models.SET_NULL, related_name="games")
 	teams = models.ManyToManyField(
 		Team,
 		through="GameTeam",

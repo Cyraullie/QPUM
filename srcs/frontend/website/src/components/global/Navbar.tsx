@@ -1,10 +1,59 @@
+import { useEffect, useState } from "react";
 import { MdKeyboardArrowDown } from "react-icons/md";
 import { NavLink } from "react-router-dom";
 import { NavHashLink } from "react-router-hash-link";
+import { getCurrentUser } from "../../api/auth";
+import { logout } from "../../api/auth";
 
 export default function Navbar() {
+
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  useEffect(() => {
+    async function checkLogin() {
+      try {
+        await getCurrentUser();
+        setLoggedIn(true);
+      } catch {
+        setLoggedIn(false);
+      }
+    }
+
+    checkLogin();
+
+    window.addEventListener(
+      "authChange",
+      checkLogin
+    );
+
+
+    return () => {
+      window.removeEventListener(
+        "authChange",
+        checkLogin
+      );
+    };
+
+  }, []);
+
+
+  async function logout_caller() {
+    try {
+      await logout();
+    } catch {
+      // even if backend fails, hide the button
+    }
+
+    setLoggedIn(false);
+
+    window.dispatchEvent(
+      new Event("authChange")
+    );
+  }
+
+
   return (
-    <div className="navbar bg-base-100 shadow-sm ">
+    <div className="navbar bg-base-300 shadow-sm  min-h-16 h-16 fixed top-0 z-100 ">
       <div className="navbar-start">
         <div className="dropdown">
           <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
@@ -26,7 +75,7 @@ export default function Navbar() {
           </div>
           <ul
             tabIndex={-1}
-            className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
+            className="menu menu-sm dropdown-content bg-base-300 rounded-box z-1 mt-3 w-52 p-2 shadow"
           >
             <li>
               <NavLink to="/info">Informations</NavLink>
@@ -35,7 +84,7 @@ export default function Navbar() {
               <a>QPUM</a>
               <ul className="p-2">
                 <li>
-                  <NavHashLink to="/#event">L'événement</NavHashLink>
+                  <NavHashLink to={"/#event"} smooth>L'événement</NavHashLink>
                 </li>
                 <li>
                   <NavHashLink to={"/#asso"} smooth>
@@ -58,7 +107,13 @@ export default function Navbar() {
               <NavLink to="/quiz">Quiz</NavLink>
             </li>
             <li>
-              <NavLink to="/team">Team</NavLink>
+              <NavLink to="/admin">Admin</NavLink>
+            </li>
+            <li>
+              <NavLink to="/team">Équipe</NavLink>
+            </li>
+            <li>
+              <NavLink to="/profile">Profile</NavLink>
             </li>
             <li>
               <NavLink to="/info">Informations pratiques</NavLink>
@@ -68,7 +123,7 @@ export default function Navbar() {
             </li>
           </ul>
         </div>
-        <NavLink to="/" className="btn btn-ghost text-xl max-lg:hidden">
+        <NavLink to="/" className="btn-nav text-xl max-lg:hidden">
           Question pour un majorant
         </NavLink>
       </div>
@@ -79,7 +134,7 @@ export default function Navbar() {
               <div tabIndex={0} role="button" className="btn-ghost">
                 QPUM <MdKeyboardArrowDown className="inline" />
               </div>
-              <ul tabIndex={-1} className="dropdown-content menu bg-base-200 rounded-box z-1 w-52 p-2 shadow-sm">
+              <ul tabIndex={-1} className="dropdown-content menu bg-base-300 rounded-box z-1 w-52 p-2 shadow-sm">
                 <li>
                   <NavHashLink to="/#event">L'événement</NavHashLink>
                 </li>
@@ -105,7 +160,13 @@ export default function Navbar() {
             <NavLink to="/quiz">Quiz</NavLink>
           </li>
           <li>
-            <NavLink to="/team">Team</NavLink>
+            <NavLink to="/admin">Admin</NavLink>
+          </li>
+          <li>
+            <NavLink to="/team">Équipe</NavLink>
+          </li>
+          <li>
+            <NavLink to="/profile">Profile</NavLink>
           </li>
           <li>
             <NavLink to="/info">Informations pratiques</NavLink>
@@ -116,9 +177,15 @@ export default function Navbar() {
         </ul>
       </div>
       <div className="navbar-end">
-        <NavLink to="/login" className="btn">
-          Connexion/Inscription
-        </NavLink>
+        {loggedIn ? (
+          <button className="btn" onClick={logout_caller}>
+            Déconnexion
+          </button>
+        ) : (
+          <NavLink to="/login" className="btn">
+            Connexion/Inscription
+          </NavLink>
+        )}
       </div>
     </div>
   );
