@@ -61,7 +61,7 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
   //TODO: do the timer and when time is done and after answer is shown, incremente the setCounterQuestions
 
   return (
-    <div className="page-content grid grid-cols-3 gap-10 py-4" >
+    < div className="grid grid-cols-3 gap-10 py-4" >
       <ListTeam isInfo={false} superuser={superuser} regie={regie} />
       <div className="col-span-2 flex flex-col">
         <div className="flex justify-end p-4">Question {counterQuestions + 1}/{questions.length} </div>
@@ -70,18 +70,17 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
             {questions[counterQuestions].question}
           </p>
         </div>
-        {superuser || regie ? null :
-          (
-            <div className="w-full flex justify-end">
-              <div className="dropdown dropdown-center">
-                <div tabIndex={0} role="button" className="btn m-1" title="Signaler"><FaHandPaper /></div>
-                <ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
-                  <li className="whitespace-nowrap" onClick={handleReclamation}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
-                  <li className="whitespace-nowrap" onClick={handleReclamation}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
-                </ul>
-              </div>
+        {superuser || regie ? null : (
+          <div className="w-full flex justify-end">
+            <div className="dropdown dropdown-center">
+              <div tabIndex={0} role="button" className="btn m-1" title="Signaler"><FaHandPaper /></div>
+              <ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
+                <li className="whitespace-nowrap" onClick={handleReclamation}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
+                <li className="whitespace-nowrap" onClick={handleReclamation}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
+              </ul>
             </div>
-          )}
+          </div>
+        )}
         {superuser || regie ? null : (<div className="flex-1"></div>)}
         <div className="flex w-full justify-end py-2 gap-6 items-end">
 
