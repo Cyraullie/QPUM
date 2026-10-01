@@ -2,9 +2,11 @@ import type { poolT } from "../../utils/type/poolType";
 import createFakePoolList from "../../utils/testFunction/createFakePoolList";
 import { useEffect, useState } from "react";
 import { FaXmark } from "react-icons/fa6";
+import { getQuestionList } from "../../api/question";
 
 export default function NewSessionElmt() {
-  const pools: poolT[] = createFakePoolList();
+  //const pools: poolT[] = createFakePoolList();
+  const [pools, setPools] = useState<poolT[] | null>(null)
   const [whichPool, setWhichPool] = useState<number>(1);
   const [valLimiter, setValLimiter] = useState<number>(1);
   const [selectedPools, setSelectedPools] = useState<poolT[]>([]);
@@ -15,8 +17,6 @@ export default function NewSessionElmt() {
 
   function handleChangeLimiter(e: number) {
     setValLimiter(e);
-    if (selectedPools.length > valLimiter) {
-    }
   }
 
   function handleAdding() {
@@ -28,6 +28,16 @@ export default function NewSessionElmt() {
     else
       setAddingMsg("Il n'y a plus de places disponibles.");
   }
+
+  useEffect(() => {
+	async function loadPools() {
+		
+		const data = await getQuestionList();
+		setPools(data);
+		
+	}
+	loadPools()
+  }, [])
 
   useEffect(() => {
     function settingPools() {
@@ -92,9 +102,9 @@ export default function NewSessionElmt() {
           <p>Combien de pools :</p>
           <div className="flex justify-center pt-2">
             <div className="w-full max-w-xs">
-              <input type="range" min={1} max={pools.length} value={valLimiter} className="range w-full" onChange={(e) => handleChangeLimiter(Number(e.target.value))} step="1" />
+              <input type="range" min={1} max={pools?.length} value={valLimiter} className="range w-full" onChange={(e) => handleChangeLimiter(Number(e.target.value))} step="1" />
               <div className="flex justify-between px-2.5 mt-2 text-xs w-full">
-                {pools.map((pool) => {
+                {pools?.map((pool) => {
                   return (
                     <div className="flex flex-col text-center">
                       <span>|</span>
@@ -110,7 +120,7 @@ export default function NewSessionElmt() {
           <p>Sélectionne et ajoute les pools voulues</p>
           <div className="w-full flex gap-4 pt-2">
             <select onChange={(e) => setWhichPool(Number(e.target.value))} className="select w-full">
-              {pools.map((pool) => {
+              {pools?.map((pool) => {
                 return (
                   <option value={pool.id}>{pool.id}</option>
                 );
