@@ -12,10 +12,14 @@ export default function Quiz() {
   const regie = location.state?.regie ?? false;
   
   const [joined, setJoined] = useState<boolean>(initialJoined);
-
+  
   function handleSessionCode() {
     //TODO: for the back
   }
+
+  //TODO hide join team and code for member
+  //TODO hide join a team for leader
+  //TODO hide code for moldu
 
   console.log(regie)
   return (
