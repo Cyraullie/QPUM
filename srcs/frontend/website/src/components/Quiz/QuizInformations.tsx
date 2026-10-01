@@ -21,7 +21,7 @@ export default function QuizInformations({ superuser, regie, code }: { superuser
   }
 
   return (
-    <div className="page-content grid grid-cols-3 gap-10 py-4" >
+    <div className="grid grid-cols-3 gap-10 py-4" >
       <ListTeam isInfo={true} superuser={superuser} regie={regie} />
       <div className="col-span-2 flex flex-col">
         <GameRules />
