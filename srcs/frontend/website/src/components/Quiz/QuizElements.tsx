@@ -72,7 +72,7 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
           </p>
         </div>
         {showAnswer ?
-          <div className="bordered bg-success p-4">
+          <div className="bordered bg-success text-center font-black p-4">
             <p>{questions[counterQuestions].answer}</p>
           </div>
           : null}
