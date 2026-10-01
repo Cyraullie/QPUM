@@ -15,24 +15,23 @@ export default function InGameMgmt() {
 
   return (
     <div className="page-content">
-
-      <NavLink to={"/admin"} className="btn absolute">
-        <FaArrowLeft />
-      </NavLink>
-      <h1>In game managment</h1>
+      <div className="flex items-center">
+        <NavLink to={"/admin"} className="btn absolute">
+          <FaArrowLeft />
+        </NavLink>
+        <h1 className="w-full justify-center text-center">Lancer une session</h1>
+      </div>
       {
         sessions.map((session) => {
           return (
-            <div className="bordered bg-base-100 collapse mt-4">
-              <div className="collapse-title flex items-center gap-6 justify-center">
-                <h3 className="flex items-center">
-                  {session.id + 1}.
-                  {session.start} - {session.end}
-                  {session.room}
-                  <NavLink to={"/quiz"} state={{ joined: true, code: session.code, superuser: false, regie: true, state: session.status }} onClick={launchSession} className="btn">
-                    <FaArrowRight />
-                  </NavLink>
-                </h3>
+            <div className="bordered bg-base-100 p-4 px-8 pb-8 m-2">
+              <h3>Session {session.id}</h3>
+              <div className="flex items-center justify-between">
+                <p>Horaire : {session.start} - {session.end}</p>
+                <p>Salle : {session.room}</p>
+                <NavLink to={"/quiz"} state={{ joined: true, code: session.code, superuser: false, regie: true, state: session.status }} onClick={launchSession} className="btn">
+                  Lancer la session
+                </NavLink>
               </div>
             </div>
           );
