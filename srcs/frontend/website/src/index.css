@@ -75,10 +75,12 @@
 	}
 
 	h3 {
+		font-family: "Kimberley";
 		@apply text-2xl text-center my-4;
 	}
 
 	h4 {
+		font-family: "Kimberley";
 		@apply text-xl;
 	}
 
