@@ -4,6 +4,7 @@ import { RxCross2 } from "react-icons/rx";
 import { getSessionList, registerSession, unregisterSession } from "../../api/session";
 import type { accountT } from "../../utils/type/accountType";
 import { getCurrentUser } from "../../api/auth";
+import { FaXmark } from "react-icons/fa6";
 
 export default function Planning() {
 	const [selectedSess, setSelecredSess] = useState<sessionT>();
@@ -23,7 +24,6 @@ export default function Planning() {
 	async function handleUnregisterSession(sessionCode:string) {
 		await unregisterSession(sessionCode);
 		loadSessions();
-	}
 
 	async function loadSessions() {
 		try {
@@ -94,7 +94,7 @@ export default function Planning() {
 					<td>
 						{session.registered ? (
 						<button className="btn btn-ghost p-1"  disabled={!yourAccount?.is_leader} onClick={() => handleUnregisterSession(session.code)}>
-							<RxCross2 />
+							<FaXmark />
 						</button>
 						) : (
 						<input

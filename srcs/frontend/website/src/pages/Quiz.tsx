@@ -13,6 +13,10 @@ export default function Quiz() {
   
   const [joined, setJoined] = useState<boolean>(initialJoined);
 
+  function handleSessionCode() {
+    //TODO: for the back
+  }
+
   console.log(regie)
   return (
     <div className=" page-content">
@@ -25,11 +29,22 @@ export default function Quiz() {
           :
           <>
             <h1 className="h-20">Bienvenue au quiz !</h1>
-            <h2>As-tu déjà créé / rejoint une équipe ?</h2>
-            <div className="flex justify-center">
-              <NavLink to={"/team"} className="btn">
-                <p>Va en rejoindre une</p>
-              </NavLink>
+            <div className="flex">
+              <div className="w-1/2">
+                <h2>As-tu déjà créé / rejoint une équipe ?</h2>
+                <div className="flex justify-center pb-8">
+                  <NavLink to={"/team"} className="btn">
+                    <p>Va en rejoindre une</p>
+                  </NavLink>
+                </div>
+              </div>
+              <div className="w-1/2">
+                <h2>Entre le code de la session</h2>
+                <div className="join w-full flex justify-center">
+                  <input type="text" className="input join-item" placeholder="code" required />
+                  <button className="btn join-item" onClick={handleSessionCode}>Rejoindre</button>
+                </div>
+              </div>
             </div>
             <Planning />
           </>}

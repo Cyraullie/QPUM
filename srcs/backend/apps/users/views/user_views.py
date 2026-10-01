@@ -23,16 +23,35 @@ def list_users(request):
 	data = []
 	
 	for user in users:
-		member = Member.objects.filter(user_id=user.id, is_accepted=True).first()
+		member_me = Member.objects.filter(user=user).first()
+		
+		data_m = []
+		if not user.is_superuser:
+			if member_me is not None:
+				if member_me.team_id is not None:
+					team = Member.objects.filter(user=user).first().team
+					members = Member.objects.filter(team=team)
+					for member in members:
+						data_m.append({
+							"id": member.user.id,
+							"member_id": member.id,
+							"username": member.user.username,
+							"is_leader": member.is_leader,
+							"is_pending": True if not member.is_accepted else False
+						})
+		
 		data.append({
 			"id": user.id,
 			"username": user.username,
 			"email": user.email,
-			"superuser": user.is_superuser,
-			"teamName": None if not member else member.team.name,
-			"leader":  None if not member else member.is_leader
+			"is_superuser": user.is_superuser,
+			"is_regie": user.is_regie,
+			"is_leader": False if not member_me else member_me.is_leader,
+			"team": None if user.is_superuser or member_me is None else {
+				"name": team.name,
+				"members": data_m
+			}
 		})
-
 	return Response(data, status=200)
 
 
@@ -49,7 +68,7 @@ def super_user(request, user_id):
 	else:
 		user.is_superuser = True
 	user.save()
-	return Response({"success": True}, status=200)
+	return Response({"is_superuser": user.is_superuser}, status=200)
 
 def check_num_admin():
 	nb = User.objects.filter(is_superuser=True).count()
@@ -159,18 +178,21 @@ def profile(request):
 	
 	data_m = []
 	if not user.is_superuser:
-		team = Member.objects.filter(user=user).first().team
-		members = Member.objects.filter(team=team)
-		for member in members:
-			data_m.append({
-				"id": member.user.id,
-				"member_id": member.id,
-				"username": member.user.username,
-				"is_leader": member.is_leader,
-				"is_pending": True if not member.is_accepted else False
-			})
-	
-	data = {
+		m = Member.objects.filter(user=user).first()
+		if m is not None:
+			if m.team_id is not None:
+				team = Member.objects.filter(user=user).first().team
+				members = Member.objects.filter(team=team)
+				for member in members:
+					data_m.append({
+						"id": member.user.id,
+						"member_id": member.id,
+						"username": member.user.username,
+						"is_leader": member.is_leader,
+						"is_pending": True if not member.is_accepted else False
+				})
+		
+	data.append({
 		"id": user.id,
 		"username": user.username,
 		"email": user.email,
