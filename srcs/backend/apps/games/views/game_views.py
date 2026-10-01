@@ -12,26 +12,35 @@ from apps.users.views.verification_views import IsEmailVerified
 # Create your views here.
 
 class GameListCreateView(APIView):
+    """GET /games/  — liste
+       POST /games/ — création"""
 
-	def get_permissions(self):
-		if self.request.method == "POST":
-			return [
-				IsSuperUser(),
-    			IsEmailVerified()
-			]
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsSuperUser(), IsEmailVerified()]
+        if self.request.method == "GET":
+            return [IsEmailVerified()]
+        return super().get_permissions()
 
-		if self.request.method == "GET":
-			return [
-    			IsEmailVerified()
-			]
+    def get(self, request):
+        return list_all_games(request)
 
-		return super().get_permissions()
+    def post(self, request):
+        return create_game(request)
 
-	def get(self, request):
-		return list_all_games(request)
 
-	def post(self, request):
-		return create_game(request)
+class GameDetailView(APIView):
+    """PATCH /games/<id>/  — modification
+       DELETE /games/<id>/ — suppression"""
+
+    def get_permissions(self):
+        return [IsSuperUser(), IsEmailVerified()]
+
+    def patch(self, request, game_id):
+        return update_game(request, game_id)
+
+    def delete(self, request, game_id):
+        return delete_game(request, game_id)
 
 
 def create_game(request):
@@ -76,8 +85,6 @@ def list_all_games(request):
 		)
 	return Response(data, status=200)
 
-@api_view(["PATCH"])
-@permission_classes([IsSuperUser, IsEmailVerified])
 def update_game(request, game_id):
 	if not ("start_date" in request.data or "end_date" in request.data or "room" in request.data or "status" in request.data or "pool_id" in request.data):
 		return Response(
@@ -93,6 +100,16 @@ def update_game(request, game_id):
 		serializer.save()
 		return Response(serializer.data)
 	return Response(serializer.errors, status=400)
+
+def delete_game(request, game_id):
+	game = Game.objects.filter(id=game_id).first()
+	if game is None:
+		return Response(
+			{"success": False, "error": "Team not found"},
+			status=404
+		)
+	game.delete()
+	return Response({"success": True}, status=200)
 
 @api_view(["POST"])
 @permission_classes([IsUserLambda, IsEmailVerified])
@@ -158,3 +175,4 @@ def unregister_game(request, code):
 		"success": True,
 		"message": "Team unregister to this game"
 	})
+    
