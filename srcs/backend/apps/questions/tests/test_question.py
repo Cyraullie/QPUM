@@ -40,7 +40,7 @@ class ListCreateQuestionTests(QuestionsTestsBase):
 		game = Game.objects.create(code="ABCD1234", pool=self.pool)
 		self.client.force_authenticate(user=self.superuser)
 		response = self.client.get("/questions/")
-		pool_entry = next(p for p in response.data if p["pool"] == self.pool.id)
+		pool_entry = next(p for p in response.data if p["id"] == self.pool.id)
 		self.assertEqual(len(pool_entry["games"]), 1)
 		self.assertEqual(pool_entry["games"][0]["id"], game.id)
 

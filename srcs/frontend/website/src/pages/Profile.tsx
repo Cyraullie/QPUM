@@ -131,15 +131,15 @@ export default function Profile() {
 				<button className="btn" onClick={() => usernameModalRef.current?.showModal()}>Modifier</button>
 				<UsernameChange usernameModalRef={usernameModalRef} />
 
-				<p className="font-black flex items-center">Ton adresse email</p>
-				<p className="flex items-center">{yourAccount.email}</p>
-				<button className="btn" onClick={() => emailModalRef.current?.showModal()}>Modifier</button>
-				<EmailChange accountEmail={yourAccount.email} emailModalRef={emailModalRef} />
+        <p className="font-black flex items-center">Ton adresse email</p>
+        <p className="flex items-center">{yourAccount.email}</p>
+        <button className="btn" onClick={() => emailModalRef.current?.showModal()}>Modifier</button>
+        <EmailChange accountEmail={yourAccount.email} emailModalRef={emailModalRef} />
 
-				<p className="font-black flex items-center">Ton mot de passe</p>
-				<p className="flex items-center">******</p>
-				<button className="btn" onClick={() => passwordModalRef.current?.showModal()}>Modifier</button>
-				<PasswordChange passwordModalRef={passwordModalRef} />
+        <p className="font-black flex items-center">Ton mot de passe</p>
+        <p className="flex items-center">******</p>
+        <button className="btn" onClick={() => passwordModalRef.current?.showModal()}>Modifier</button>
+        <PasswordChange passwordModalRef={passwordModalRef} />
 
 				<div className="p-4 col-span-2 col-start-2">
 					<button className="btn w-full" onClick={() => deleteModalRef.current?.showModal()}>Supprimer ton compte</button>

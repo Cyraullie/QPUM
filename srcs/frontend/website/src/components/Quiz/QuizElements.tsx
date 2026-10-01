@@ -61,7 +61,7 @@ export default function QuizElements({superuser, regie} : {superuser:boolean, re
 	//TODO: do the timer and when time is done and after answer is shown, incremente the setCounterQuestions
 
 	return (
-		< div className="page-content grid grid-cols-3 gap-10 py-4" >
+		<div className="page-content grid grid-cols-3 gap-10 py-4" >
 			<ListTeam isInfo={false} superuser={superuser} regie={regie} />
 			<div className="col-span-2 flex flex-col">
 				<div className="flex justify-end p-4">Question {counterQuestions + 1}/{questions.length} </div>

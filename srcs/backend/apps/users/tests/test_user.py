@@ -32,29 +32,75 @@ class ListUsersTests(UserTestsBase):
 
     def setUp(self):
         self.superuser = self.create_user("admin", is_superuser=True)
+        self.regie_user = self.create_user("regie", is_regie=True)
         self.lambda_user = self.create_user("lambda")
         self.leader = self.create_user("leader")
         self.team = self.create_team_with_leader(self.leader)
+
+    def _entry_for(self, response, username):
+        return next(u for u in response.data if u["username"] == username)
 
     def test_list_users_as_superuser(self):
         self.client.force_authenticate(user=self.superuser)
         response = self.client.get("/users/")
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(len(response.data), 3)
+        self.assertEqual(len(response.data), 4)
 
-    def test_list_users_includes_team_info_for_member(self):
+    def test_list_users_as_regie(self):
+        self.client.force_authenticate(user=self.regie_user)
+        response = self.client.get("/users/")
+        self.assertEqual(response.status_code, 200)
+
+    def test_list_users_includes_team_info_for_leader(self):
         self.client.force_authenticate(user=self.superuser)
         response = self.client.get("/users/")
-        leader_entry = next(u for u in response.data if u["username"] == "leader")
-        self.assertEqual(leader_entry["teamName"], "Team A")
-        self.assertTrue(leader_entry["leader"])
+        leader_entry = self._entry_for(response, "leader")
+
+        self.assertTrue(leader_entry["is_leader"])
+        self.assertIsNotNone(leader_entry["team"])
+        self.assertEqual(leader_entry["team"]["name"], "Team A")
+        self.assertEqual(len(leader_entry["team"]["members"]), 1)
+
+        member_entry = leader_entry["team"]["members"][0]
+        self.assertEqual(member_entry["username"], "leader")
+        self.assertTrue(member_entry["is_leader"])
+        self.assertFalse(member_entry["is_pending"])
+
+    def test_list_users_includes_pending_members_in_team(self):
+        applicant = self.create_user("applicant")
+        Member.objects.create(team=self.team, user=applicant, is_accepted=False)
+
+        self.client.force_authenticate(user=self.superuser)
+        response = self.client.get("/users/")
+        leader_entry = self._entry_for(response, "leader")
+
+        usernames = [m["username"] for m in leader_entry["team"]["members"]]
+        self.assertIn("applicant", usernames)
+
+        pending_entry = next(
+            m for m in leader_entry["team"]["members"] if m["username"] == "applicant"
+        )
+        self.assertTrue(pending_entry["is_pending"])
+        self.assertFalse(pending_entry["is_leader"])
 
     def test_list_users_none_team_for_user_without_team(self):
         self.client.force_authenticate(user=self.superuser)
         response = self.client.get("/users/")
-        lambda_entry = next(u for u in response.data if u["username"] == "lambda")
-        self.assertIsNone(lambda_entry["teamName"])
-        self.assertIsNone(lambda_entry["leader"])
+        lambda_entry = self._entry_for(response, "lambda")
+        self.assertFalse(lambda_entry["is_leader"])
+        self.assertIsNone(lambda_entry["team"])
+
+    def test_list_users_superuser_entry_has_no_team(self):
+        self.client.force_authenticate(user=self.superuser)
+        response = self.client.get("/users/")
+        admin_entry = self._entry_for(response, "admin")
+        self.assertIsNone(admin_entry["team"])
+
+    def test_list_users_includes_is_regie_flag(self):
+        self.client.force_authenticate(user=self.superuser)
+        response = self.client.get("/users/")
+        regie_entry = self._entry_for(response, "regie")
+        self.assertTrue(regie_entry["is_regie"])
 
     def test_list_users_as_lambda_forbidden(self):
         self.client.force_authenticate(user=self.lambda_user)
@@ -64,7 +110,6 @@ class ListUsersTests(UserTestsBase):
     def test_list_users_unauthenticated(self):
         response = self.client.get("/users/")
         self.assertEqual(response.status_code, 401)
-
 
 class SuperUserToggleTests(UserTestsBase):
 

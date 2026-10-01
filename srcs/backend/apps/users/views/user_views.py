@@ -19,41 +19,57 @@ from apps.users.views.verification_views import IsEmailVerified
 @api_view(["GET"])
 @permission_classes([IsSuperUser, IsEmailVerified])
 def list_users(request):
-    users = User.objects.all()
-
-    data = []
-
-    for user in users:
-        member = Member.objects.filter(user_id=user.id, is_accepted=True).first()
-        data.append(
-            {
-                "id": user.id,
-                "username": user.username,
-                "email": user.email,
-                "superuser": user.is_superuser,
-                "teamName": None if not member else member.team.name,
-                "leader": None if not member else member.is_leader,
-            }
-        )
-
-    return Response(data, status=200)
+	users = User.objects.all()
+	
+	data = []
+	
+	for user in users:
+		member_me = Member.objects.filter(user=user).first()
+		
+		data_m = []
+		if not user.is_superuser:
+			if member_me is not None:
+				if member_me.team_id is not None:
+					team = Member.objects.filter(user=user).first().team
+					members = Member.objects.filter(team=team)
+					for member in members:
+						data_m.append({
+							"id": member.user.id,
+							"member_id": member.id,
+							"username": member.user.username,
+							"is_leader": member.is_leader,
+							"is_pending": True if not member.is_accepted else False
+						})
+		
+		data.append({
+			"id": user.id,
+			"username": user.username,
+			"email": user.email,
+			"is_superuser": user.is_superuser,
+			"is_regie": user.is_regie,
+			"is_leader": False if not member_me else member_me.is_leader,
+			"team": None if user.is_superuser or member_me is None else {
+				"name": team.name,
+				"members": data_m
+			}
+		})
+	return Response(data, status=200)
 
 
 @api_view(["POST"])
 @permission_classes([IsSuperUser, IsEmailVerified])
 def super_user(request, user_id):
-    user = User.objects.filter(id=user_id).first()
-    if not user:
-        return Response({"success": False}, status=404)
-    if user.is_superuser:
-        if not check_num_admin():
-            return Response({"success": False}, status=403)
-        user.is_superuser = False
-    else:
-        user.is_superuser = True
-    user.save()
-    return Response({"success": True}, status=200)
-
+	user = User.objects.filter(id=user_id).first()
+	if not user:
+		return Response({"success": False}, status=404)
+	if user.is_superuser:
+		if not check_num_admin():
+			return Response({"success": False}, status=403)
+		user.is_superuser = False
+	else:
+		user.is_superuser = True
+	user.save()
+	return Response({"is_superuser": user.is_superuser}, status=200)
 
 def check_num_admin():
     nb = User.objects.filter(is_superuser=True).count()
@@ -153,41 +169,40 @@ def verification_status(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated, IsEmailVerified])
 def profile(request):
-    data = []
-    user = User.objects.filter(id=request.user.id).first()
-    member_me = Member.objects.filter(user=user).first()
-
-    data_m = []
-    if not user.is_superuser:
-        team = Member.objects.filter(user=user).first().team
-        members = Member.objects.filter(team=team)
-        for member in members:
-            data_m.append(
-                {
-                    "id": member.user.id,
-                    "member_id": member.id,
-                    "username": member.user.username,
-                    "is_leader": member.is_leader,
-                    "is_pending": True if not member.is_accepted else False,
-                }
-            )
-
-    data.append(
-        {
-            "id": user.id,
-            "username": user.username,
-            "email": user.email,
-            "is_superuser": user.is_superuser,
-            "is_regie": user.is_regie,
-            "is_leader": False if not member_me else member_me.is_leader,
-            "team": (
-                None if user.is_superuser else {"name": team.name, "members": data_m}
-            ),
-        }
-    )
-
-    return Response(data, status=200)
-
+	data = {}
+	user = User.objects.filter(id=request.user.id).first()
+	member_me = Member.objects.filter(user=user).first()
+	
+	data_m = []
+	if not user.is_superuser:
+		m = Member.objects.filter(user=user).first()
+		if m is not None:
+			if m.team_id is not None:
+				team = Member.objects.filter(user=user).first().team
+				members = Member.objects.filter(team=team)
+				for member in members:
+					data_m.append({
+						"id": member.user.id,
+						"member_id": member.id,
+						"username": member.user.username,
+						"is_leader": member.is_leader,
+						"is_pending": True if not member.is_accepted else False
+				})
+		
+	data = {
+		"id": user.id,
+		"username": user.username,
+		"email": user.email,
+		"is_superuser": user.is_superuser,
+		"is_regie": user.is_regie,
+		"is_leader": False if not member_me else member_me.is_leader,
+		"team": None if user.is_superuser else {
+			"name": team.name,
+			"members": data_m
+		}
+	}
+	
+	return Response(data, status=200)
 
 @api_view(["GET"])
 @permission_classes([IsUserLambda, IsEmailVerified])
