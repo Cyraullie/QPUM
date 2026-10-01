@@ -9,6 +9,19 @@ export function getSessionList(){
 	);
 }
 
+export function delSession(session_id:number){
+	return apiRequest(
+		"/games/" + session_id + "/",
+		{
+			method: "DELETE",
+		}
+	)
+}
+
+
+
+
+
 export function registerSession(
 	sessionCode:string | undefined
 ){
