@@ -7,7 +7,7 @@ import { getCurrentUser } from "../../api/auth";
 import { FaXmark } from "react-icons/fa6";
 
 export default function Planning() {
-	const [selectedSess, setSelecredSess] = useState<sessionT>();
+	const [selectedSess, setSelectedSess] = useState<sessionT>();
 	const [yourAccount, setYourAccount] = useState<accountT | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
@@ -101,7 +101,7 @@ export default function Planning() {
 							type="radio"
 							name="choice"
 							className="radio radio-neutral"
-							onClick={() => setSelecredSess(session)}
+							onClick={() => setSelectedSess(session)}
 							disabled={
 							session.nb_teams < session.max_teams && session.status == "C" ? false : true
 							}
