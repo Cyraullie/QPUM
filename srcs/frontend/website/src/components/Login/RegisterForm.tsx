@@ -71,7 +71,7 @@ export default function RegisterForm({
       if (success) {
         setEmail("");
         setPassword("");
-        setPseudo("");
+        setUsername("");
         setConfPassword("");
       }
     }
