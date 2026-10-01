@@ -1,10 +1,59 @@
+import { useEffect, useState } from "react";
 import { MdKeyboardArrowDown } from "react-icons/md";
 import { NavLink } from "react-router-dom";
 import { NavHashLink } from "react-router-hash-link";
+import { getCurrentUser } from "../../api/auth";
+import { logout } from "../../api/auth";
 
 export default function Navbar() {
+
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  useEffect(() => {
+    async function checkLogin() {
+      try {
+        await getCurrentUser();
+        setLoggedIn(true);
+      } catch {
+        setLoggedIn(false);
+      }
+    }
+
+    checkLogin();
+
+    window.addEventListener(
+      "authChange",
+      checkLogin
+    );
+
+
+    return () => {
+      window.removeEventListener(
+        "authChange",
+        checkLogin
+      );
+    };
+
+  }, []);
+
+
+  async function logout_caller() {
+    try {
+      await logout();
+    } catch {
+      // even if backend fails, hide the button
+    }
+
+    setLoggedIn(false);
+
+    window.dispatchEvent(
+      new Event("authChange")
+    );
+  }
+
+
   return (
-    <div className="navbar bg-base-300 shadow-sm ">
+    <div className="navbar bg-base-300 shadow-sm  min-h-16 h-16 fixed top-0 z-100 ">
       <div className="navbar-start">
         <div className="dropdown">
           <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
@@ -35,7 +84,7 @@ export default function Navbar() {
               <a>QPUM</a>
               <ul className="p-2">
                 <li>
-                  <NavHashLink to="/#event">L'événement</NavHashLink>
+                  <NavHashLink to={"/#event"} smooth>L'événement</NavHashLink>
                 </li>
                 <li>
                   <NavHashLink to={"/#asso"} smooth>
@@ -128,9 +177,15 @@ export default function Navbar() {
         </ul>
       </div>
       <div className="navbar-end">
-        <NavLink to="/login" className="btn">
-          Connexion/Inscription
-        </NavLink>
+        {loggedIn ? (
+          <button className="btn" onClick={logout_caller}>
+            Déconnexion
+          </button>
+        ) : (
+          <NavLink to="/login" className="btn">
+            Connexion/Inscription
+          </NavLink>
+        )}
       </div>
     </div>
   );

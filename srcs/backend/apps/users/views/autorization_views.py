@@ -6,6 +6,7 @@ class IsSuperUser(BasePermission):
             request.user
             and request.user.is_authenticated
             and request.user.is_superuser
+            or request.user.is_regie
         )
 
 class IsUserLambda(BasePermission):
