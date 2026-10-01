@@ -18,6 +18,7 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
   };
   const [rightAnswer, setRightAnswer] = useState<string>("");
   const maxAnswers: number = 4;
+  const [showAnswer, setShowAnswer] = useState<boolean>(false);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Enter") {
