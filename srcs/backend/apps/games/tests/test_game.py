@@ -102,8 +102,8 @@ class CreateGameTests(GamesTestsBase):
 		end = start + timedelta(hours=2)
 		payload = {
 			"pool": self.pool.id,
-			"start_date": start.isoformat(),
-			"end_date": end.isoformat(),
+			"start_date": start.strftime("%H:%M"),
+			"end_date": end.strftime("%H:%M"),
 			"max_teams": 20,
 			"room": "Room A",
 		}
@@ -128,8 +128,8 @@ class CreateGameTests(GamesTestsBase):
 		end = start - timedelta(hours=1)
 		self.client.force_authenticate(user=self.superuser)
 		response = self.client.post("/games/", self.valid_payload(
-			start_date=start.strftime("%d/%m/%Y %H:%M"),
-			end_date=end.strftime("%d/%m/%Y %H:%M"),
+			start_date=start.strftime("%H:%M"),
+			end_date=end.strftime("%H:%M"),
 		))
 		self.assertEqual(response.status_code, 400)
 
