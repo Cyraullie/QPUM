@@ -21,7 +21,7 @@ export function delSession(session_id:number){
 export function createSession(
 	start_date:string,
 	end_date:string,
-	pool:number,
+	pools:number[],
 	room:string
 ){
 	return apiRequest(
@@ -31,7 +31,7 @@ export function createSession(
             body:JSON.stringify({
                 start_date,
                 end_date,
-                pool,
+                pools,
 				room
             })
 		}

@@ -41,8 +41,11 @@ export function SessionRow({ session, index, loadData }: { session: sessionT; in
 		  <p>Salle : {session.room}</p>
 		  <div className="flex gap-1">
 			<p>Liste des pools : </p>
-			
-			<p>{session.pool}</p>
+			{session.pools.map((pool) => {
+				return (
+					<p>{pool}</p>
+				);
+				})}
 		  
 		  </div>
 		</div>
