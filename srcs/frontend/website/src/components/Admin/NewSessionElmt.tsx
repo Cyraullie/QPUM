@@ -78,9 +78,9 @@ export default function NewSessionElmt({loadData}: {loadData:() => void}) {
     const endTime: string = addOneHour(startTime);
 
     console.log({ startTime, endTime, roomName, selectedPools });
+    //TODO need to change to array of pool to send when it's ready
     await createSession(startTime, endTime, selectedPools[0].id, roomName);
     loadData()
-    // TODO: appel API avec startTime, endTime, roomName, selectedPools
   }
 
   return (
