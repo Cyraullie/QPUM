@@ -82,7 +82,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if self.user.is_superuser:
             await self.channel_layer.group_add(self.admin_group, self.channel_name)
-            await self.send_ready_team()
 
         await self.send(text_data="connection enabled")
 
