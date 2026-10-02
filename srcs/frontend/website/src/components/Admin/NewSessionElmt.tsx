@@ -1,12 +1,10 @@
 import type { poolT } from "../../utils/type/poolType";
-import createFakePoolList from "../../utils/testFunction/createFakePoolList";
 import { useEffect, useState } from "react";
 import { FaXmark } from "react-icons/fa6";
 import { getQuestionList } from "../../api/question";
 import { createSession } from "../../api/session";
 
 export default function NewSessionElmt({loadData}: {loadData:() => void}) {
-  //const pools: poolT[] = createFakePoolList();
   const [pools, setPools] = useState<poolT[] | null>(null)
   const [whichPool, setWhichPool] = useState<number>(-1);
   const [valLimiter, setValLimiter] = useState<number>(1);
