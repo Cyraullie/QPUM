@@ -34,11 +34,7 @@ export default function Profile() {
 
 				const data = await getCurrentUser();
 
-				if (data.length === 0) {
-					throw new Error("No account found");
-				}
-
-				setYourAccount(data[0]);
+				setYourAccount(data);
 			} catch (err) {
 				if (err instanceof Error) {
 					setError(err.message);
