@@ -59,7 +59,7 @@ export default function SessionMgmt() {
         <button className="btn " onClick={() => setAddNewSession(!addNewSession)}>Créer une nouvelle session</button>
       </div>
       {addNewSession ?
-        <NewSessionElmt />
+        <NewSessionElmt loadData={loadSessions}/>
         : null}
       <h2 className="pt-8">La liste des sessions</h2>
       {sessions?.map((session, index) => (

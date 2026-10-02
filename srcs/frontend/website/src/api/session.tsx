@@ -18,7 +18,25 @@ export function delSession(session_id:number){
 	)
 }
 
-
+export function createSession(
+	start_date:string,
+	end_date:string,
+	pool:number,
+	room:string
+){
+	return apiRequest(
+		"/games/",
+		{
+			method: "POST",
+            body:JSON.stringify({
+                start_date,
+                end_date,
+                pool,
+				room
+            })
+		}
+	);
+}
 
 
 
