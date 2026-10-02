@@ -20,6 +20,12 @@ class QuestionsTestsBase(APITestCase):
 		user.save()
 		return user
 
+	def create_game(self, code="ABCD1234", pools=None):
+		game = Game.objects.create(code=code)
+		if pools:
+			game.pools.set(pools)
+		return game
+
 
 class ListCreateQuestionTests(QuestionsTestsBase):
 
@@ -37,7 +43,7 @@ class ListCreateQuestionTests(QuestionsTestsBase):
 		self.assertEqual(len(response.data[0]["questions"]), 1)
 
 	def test_list_questions_includes_games_for_pool(self):
-		game = Game.objects.create(code="ABCD1234", pool=self.pool)
+		game = self.create_game(pools=[self.pool])
 		self.client.force_authenticate(user=self.superuser)
 		response = self.client.get("/questions/")
 		pool_entry = next(p for p in response.data if p["id"] == self.pool.id)
