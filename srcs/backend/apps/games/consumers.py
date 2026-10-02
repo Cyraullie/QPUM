@@ -426,7 +426,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def reset_team_life(self):
-        GameTeam.objects.filter(game__code=self.code).update(life=3)
+        GameTeam.objects.filter(game__code=self.code).update(life=4)
 
     @database_sync_to_async
     def get_leaderboard(self):
