@@ -16,6 +16,15 @@ export function login(
     );
 }
 
+export function logout(){
+    return apiRequest(
+        "/logout/",
+        {
+            method:"POST",
+        }
+    );
+}
+
 export function register(
     username:string,
     email:string,
