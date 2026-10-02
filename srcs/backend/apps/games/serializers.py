@@ -15,7 +15,7 @@ class GameSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Game
-        fields = ["id", "code", "pool", "start_date", "end_date", "max_teams", "room"]
+        fields = ["id", "code", "pools", "start_date", "end_date", "max_teams", "room"]
 
         extra_kwargs = {
             "id": {"read_only": True},
