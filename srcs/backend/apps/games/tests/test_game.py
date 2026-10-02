@@ -136,7 +136,7 @@ class CreateGameTests(GamesTestsBase):
         start = timezone.now() + timedelta(days=1)
         end = start + timedelta(hours=2)
         payload = {
-            "pool": self.pool.id,
+            "pools": [self.pool.id],
             "start_date": start.strftime("%H:%M"),
             "end_date": end.strftime("%H:%M"),
             "max_teams": 20,
@@ -175,7 +175,7 @@ class CreateGameTests(GamesTestsBase):
 
     def test_create_game_invalid_pool(self):
         self.client.force_authenticate(user=self.superuser)
-        response = self.client.post("/games/", self.valid_payload(pool=9999))
+        response = self.client.post("/games/", self.valid_payload(pools=[9999]))
         self.assertEqual(response.status_code, 400)
 
 

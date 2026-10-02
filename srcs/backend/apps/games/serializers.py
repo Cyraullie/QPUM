@@ -59,12 +59,15 @@ class GameSerializer(serializers.ModelSerializer):
         return timezone.make_aware(naive) if timezone.is_naive(naive) else naive
 
     def create(self, validated_data):
+        pools = validated_data.pop("pools")
         validated_data["start_date"] = self._combine(validated_data["start_date"])
         validated_data["end_date"] = self._combine(validated_data["end_date"])
         game = Game.objects.create(**validated_data, code=str(uuid.uuid4())[:8].upper())
+        game.pools.set(pools)
         return game
 
     def update(self, instance, validated_data):
+        pools = validated_data.pop("pools", None)
         if "start_date" in validated_data:
             validated_data["start_date"] = self._combine(validated_data["start_date"])
         if "end_date" in validated_data:
@@ -72,6 +75,8 @@ class GameSerializer(serializers.ModelSerializer):
         for attr, value in validated_data.items():
             setattr(instance, attr, value)
         instance.save()
+        if pools is not None:
+            instance.pools.set(pools)
         return instance
 
 

@@ -92,7 +92,7 @@ def update_game(request, game_id):
         or "end_date" in request.data
         or "room" in request.data
         or "status" in request.data
-        or "pool_id" in request.data
+    	or "pools" in request.data
     ):
         return Response({"error": "Missing information"}, status=400)
 
