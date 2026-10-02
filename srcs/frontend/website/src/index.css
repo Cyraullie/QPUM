@@ -37,11 +37,21 @@
 	--noise: 0;
 }
 
-/* @font-face { */
-/*   font-family: "JetBrains Mono"; */
-/*   src: url("../static/fonts/JetBrainsMono-VariableFont_wght.ttf") */
-/*     format("truetype"); */
-/* } */
+
+@font-face {
+	font-family: "Kimberley";
+	src: url("../static/font/KimberleyBl.otf") format("truetype");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("../static/font/JetBrainsMono-VariableFont_wght.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("../static/font/DMSerifDisplay-Italic.ttf") format("truetype");
+}
 
 @layer base {
 
@@ -55,18 +65,22 @@
 	}
 
 	h1 {
+		font-family: "DM Serif Display";
 		@apply text-4xl text-center my-6;
 	}
 
 	h2 {
+		font-family: "Kimberley";
 		@apply text-3xl text-center my-4;
 	}
 
 	h3 {
+		font-family: "Kimberley";
 		@apply text-2xl text-center my-4;
 	}
 
 	h4 {
+		font-family: "Kimberley";
 		@apply text-xl;
 	}
 
