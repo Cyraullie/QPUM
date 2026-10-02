@@ -67,8 +67,8 @@ export default function ShowingPool({ pool, loadData }: { pool: poolT, loadData:
         {showNewQuestion ?
           (
             <div className="p-4 w-full flex flex-col gap-2 bordered">
-              <input className="input w-full" type="text" placeholder="La question" required />
-              <input className="input w-full" type="text" placeholder="La réponse" required />
+              <input className="input w-full" type="text" onChange={(e) => setCreatedQuestionText(e.target.value)}  value={createdQuestionText} placeholder="La question" required />
+              <input className="input w-full" type="text" onChange={(e) => setCreatedAnswerText(e.target.value)} value={createdAnswerText} placeholder="La réponse" required />
               <div className="flex justify-end">
                 <button className="btn " onClick={createNewQuestion}>Confirmer</button>
               </div>

@@ -1,42 +1,83 @@
+from datetime import datetime, date
+from django.utils import timezone
 from rest_framework import serializers
 from .models import Game, GameTeam, QuestionTimer
-from django.db.models import Q
 import uuid
+
+EVENT_DATE = date(2026, 11, 28)
 
 
 class GameSerializer(serializers.ModelSerializer):
-    start_date = serializers.DateTimeField(
-        format="%d/%m/%Y %H:%M",
+    start_date = serializers.TimeField(
+        format="%H:%M", input_formats=["%H:%M"], write_only=True
+    )
+    end_date = serializers.TimeField(
+        format="%H:%M", input_formats=["%H:%M"], write_only=True
     )
 
-    end_date = serializers.DateTimeField(
-        format="%d/%m/%Y %H:%M",
-    )
+    start_time = serializers.SerializerMethodField()
+    end_time = serializers.SerializerMethodField()
 
     class Meta:
         model = Game
-        fields = ["id", "code", "pool", "start_date", "end_date", "max_teams", "room", "status"]
-
+        fields = [
+            "id",
+            "code",
+            "pools",
+            "start_date",
+            "end_date",
+            "start_time",
+            "end_time",
+            "max_teams",
+            "room",
+            "status",
+        ]
         extra_kwargs = {
             "id": {"read_only": True},
-            "code": {"read_only": True},  # important
+            "code": {"read_only": True},
         }
 
-    def validate(self, data):
-        start_date = data.get("start_date")
-        end_date = data.get("end_date")
+    def get_start_time(self, obj):
+        return timezone.localtime(obj.start_date).strftime("%H:%M")
 
-        if start_date and end_date and start_date >= end_date:
+    def get_end_time(self, obj):
+        return timezone.localtime(obj.end_date).strftime("%H:%M")
+
+    def validate(self, data):
+        start_time = data.get("start_date")
+        end_time = data.get("end_date")
+
+        if start_time and end_time and start_time >= end_time:
             raise serializers.ValidationError(
-                {"end_date": "La date de fin doit être après la date de début."}
+                {"end_date": "L'heure de fin doit être après l'heure de début."}
             )
 
         return data
 
-    def create(self, validated_data):
-        game = Game.objects.create(**validated_data, code=str(uuid.uuid4())[:8].upper())
+    def _combine(self, time_value):
+        naive = datetime.combine(EVENT_DATE, time_value)
+        return timezone.make_aware(naive) if timezone.is_naive(naive) else naive
 
+    def create(self, validated_data):
+        pools = validated_data.pop("pools")
+        validated_data["start_date"] = self._combine(validated_data["start_date"])
+        validated_data["end_date"] = self._combine(validated_data["end_date"])
+        game = Game.objects.create(**validated_data, code=str(uuid.uuid4())[:8].upper())
+        game.pools.set(pools)
         return game
+
+    def update(self, instance, validated_data):
+        pools = validated_data.pop("pools", None)
+        if "start_date" in validated_data:
+            validated_data["start_date"] = self._combine(validated_data["start_date"])
+        if "end_date" in validated_data:
+            validated_data["end_date"] = self._combine(validated_data["end_date"])
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        instance.save()
+        if pools is not None:
+            instance.pools.set(pools)
+        return instance
 
 
 class GameTeamSerializer(serializers.ModelSerializer):

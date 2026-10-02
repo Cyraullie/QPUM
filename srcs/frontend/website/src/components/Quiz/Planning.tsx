@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import type { sessionT } from "../../utils/type/sessionType";
-import { RxCross2 } from "react-icons/rx";
 import { getSessionList, registerSession, unregisterSession } from "../../api/session";
 import type { accountT } from "../../utils/type/accountType";
 import { getCurrentUser } from "../../api/auth";

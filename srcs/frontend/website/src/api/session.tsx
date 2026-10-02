@@ -9,6 +9,37 @@ export function getSessionList(){
 	);
 }
 
+export function delSession(session_id:number){
+	return apiRequest(
+		"/games/" + session_id + "/",
+		{
+			method: "DELETE",
+		}
+	)
+}
+
+export function createSession(
+	start_date:string,
+	end_date:string,
+	pools:number[],
+	room:string
+){
+	return apiRequest(
+		"/games/",
+		{
+			method: "POST",
+            body:JSON.stringify({
+                start_date,
+                end_date,
+                pools,
+				room
+            })
+		}
+	);
+}
+
+
+
 export function registerSession(
 	sessionCode:string | undefined
 ){
