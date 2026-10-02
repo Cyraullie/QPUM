@@ -5,7 +5,7 @@ import { FaXmark } from "react-icons/fa6";
 
 export default function NewSessionElmt() {
   const pools: poolT[] = createFakePoolList();
-  const [whichPool, setWhichPool] = useState<number>(1);
+  const [whichPool, setWhichPool] = useState<number>(-1);
   const [valLimiter, setValLimiter] = useState<number>(1);
   const [selectedPools, setSelectedPools] = useState<poolT[]>([]);
   const [addingMsg, setAddingMsg] = useState<string>("");
@@ -20,10 +20,20 @@ export default function NewSessionElmt() {
   }
 
   function handleAdding() {
+    if (whichPool === -1) {
+      setAddingMsg("Sélectionne une pool valide.");
+      return;
+    }
     if (selectedPools.length < valLimiter) {
-      console.log(whichPool);
-      setSelectedPools([...selectedPools, pools[whichPool]]);
-      setAddingMsg("");
+      console.log("which : " + whichPool);
+      const found = selectedPools.find((pool) => pool.id === whichPool);
+      if (found !== undefined) {
+        setAddingMsg("Cette pool est déjà ajoutée.");
+      }
+      else {
+        setSelectedPools([...selectedPools, pools[whichPool]]);
+        setAddingMsg("");
+      }
     }
     else
       setAddingMsg("Il n'y a plus de places disponibles.");
@@ -47,26 +57,14 @@ export default function NewSessionElmt() {
     <div className="bordered bg-base-100 mt-2 p-10">
       <div className="flex gap-10">
         <div className="w-full">
-          <p className="pb-2">Choisis une heure de début :</p>
+          <p className="pb-2">Choisis l'horaire et la salle :</p>
           <select className="select w-full" onChange={(e) => setStart(e.target.value)}>
-            <option value={"13:00"}>13:00</option>
-            <option value={"14:00"}>14:00</option>
-            <option value={"15:00"}>15:00</option>
-          </select>
-        </div>
-        <div className="w-full">
-          <p className="pb-2">Choisis une heure de fin :</p>
-          <select className="select w-full" onChange={(e) => setEnd(e.target.value)}>
-            <option value={"14:00"}>14:00</option>
-            <option value={"15:00"}>15:00</option>
-            <option value={"16:00"}>16:00</option>
-          </select>
-        </div>
-        <div className="w-full">
-          <p className="pb-2">Choisis une salle:</p>
-          <select className="select w-full" onChange={(e) => setRoom(e.target.value)}>
-            <option value={"sallePoly"}>Salle polyvalente</option>
-            <option value={"ce106"}>CE1 06</option>
+            <option value={"11:00 / CE 1 6"}>11:00 - 12:00 / CE 1 6</option>
+            <option value={"13:30 / CE 1 1"}>13:30 - 14:30 / CE 1 1</option>
+            <option value={"13:30 / CE 1 3"}>13:30 - 14:30 / CE 1 3</option>
+            <option value={"15:00 / CE 1 1"}>15:00 - 16:00 / CE 1 1</option>
+            <option value={"15:00 / CE 1 3"}>15:00 - 16:00 / CE 1 3</option>
+            <option value={"16:30 / CE 1 1"}>16:30 - 17:30 / CE 1 1</option>
           </select>
         </div>
       </div>
@@ -79,9 +77,9 @@ export default function NewSessionElmt() {
             <ul className="pt-2">
               {selectedPools.map((selPool) => {
                 return (
-                  <div className="flex gap-4 justify-center">
+                  <div className="flex gap-4 justify-center py-1">
                     <p className="flex items-center">Pool {selPool.id}</p>
-                    <button className="btn"><FaXmark className="inline text-error" scale={1.5} /></button>
+                    <button className="btn bg-error" onClick={() => setSelectedPools(selectedPools.filter((pool) => pool.id !== selPool.id))}><FaXmark className="inline " scale={1.5} /></button>
                   </div>
                 );
               })}
@@ -98,7 +96,7 @@ export default function NewSessionElmt() {
                   return (
                     <div className="flex flex-col text-center">
                       <span>|</span>
-                      <span>{pool.id + 1}</span>
+                      <span>{pools.indexOf(pool) + 1}</span>
                     </div>
                   );
                 })}
@@ -109,7 +107,8 @@ export default function NewSessionElmt() {
         <div>
           <p>Sélectionne et ajoute les pools voulues</p>
           <div className="w-full flex gap-4 pt-2">
-            <select onChange={(e) => setWhichPool(Number(e.target.value))} className="select w-full">
+            <select defaultValue="Choisis une pool" onChange={(e) => setWhichPool(Number(e.target.value))} className="select w-full">
+              <option disabled>Choisis une pool</option>
               {pools.map((pool) => {
                 return (
                   <option value={pool.id}>{pool.id}</option>

@@ -19,27 +19,29 @@ import VerifyEmail from "./pages/VerifyEmail";
 
 function App() {
   return (
-    <BrowserRouter>
-      <Navbar />
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/info" element={<Info />} />
-        <Route path="/partners" element={<Partners />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/verify_email" element={<VerifyEmail />} />
-        <Route path="/quiz" element={<Quiz />} />
-        <Route path="/team" element={<Team />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/devteam" element={<AboutDevTeam />}></Route>
-        <Route path="/database" element={<QuestionsDatabase />} />
-        <Route path="/account-mgmt" element={<AccountMgmt />} />
-        <Route path="/session-mgmt" element={<SessionMgmt />} />
-        <Route path="/ingame-mgmt" element={<InGameMgmt />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/*" element={<NotFound />} />
-      </Routes>
-      <Footer />
-    </BrowserRouter>
+    <main className=" bg-(--bg-color) text-(--font-color) ContentFooterContainer flex flex-col justify-between min-h-dvh ">
+      <BrowserRouter>
+        <Navbar />
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/info" element={<Info />} />
+          <Route path="/partners" element={<Partners />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/verify_email" element={<VerifyEmail />} />
+          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/team" element={<Team />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/devteam" element={<AboutDevTeam />}></Route>
+          <Route path="/database" element={<QuestionsDatabase />} />
+          <Route path="/account-mgmt" element={<AccountMgmt />} />
+          <Route path="/session-mgmt" element={<SessionMgmt />} />
+          <Route path="/ingame-mgmt" element={<InGameMgmt />} />
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/*" element={<NotFound />} />
+        </Routes>
+        <Footer />
+      </BrowserRouter>
+    </main>
   );
 }
 
