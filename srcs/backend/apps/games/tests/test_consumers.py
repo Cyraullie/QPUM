@@ -96,7 +96,8 @@ class BaseSessionTestCase(TransactionTestCase):
         self.q2 = self.make_question("Capital of Italy?", "Rome")
         self.q3 = self.make_question("Capital of Spain?", "Madrid")
 
-        self.game = Game.objects.create(code=GAME_CODE, pool=self.pool)
+        self.game = Game.objects.create(code=GAME_CODE)
+        self.game.pools.add(self.pool)
 
         self.team_a = Team.objects.create(name="Team A", is_valid=True)
         self.team_b = Team.objects.create(name="Team B", is_valid=True)
@@ -301,8 +302,8 @@ class AdminActionsTests(BaseSessionTestCase):
             self.assertEqual((await self.get_game_team(team)).life, 3)
 
     async def test_start_game_without_questions(self):
-        empty_pool = await Pool.objects.acreate()
-        empty_game = await Game.objects.acreate(code="EMPTY1", pool=empty_pool)
+        empty_game = await Game.objects.acreate(code="EMPTY1")
+        await empty_game.pools.aadd(await Pool.objects.acreate())
 
         async with open_socket(self.admin, code="EMPTY1") as admin:
             await send_action(admin, "start")
@@ -435,6 +436,20 @@ class AdminActionsTests(BaseSessionTestCase):
 
         for team in (self.team_a, self.team_b):
             self.assertEqual((await self.get_game_team(team)).life, 3)
+
+    async def test_next_question_continues_in_the_next_pool(self):
+        pool2 = await Pool.objects.acreate()
+        q4 = await Question.objects.acreate(
+            pool=pool2, question="Capital of Germany?", answer="Berlin", type="text"
+        )
+        await self.game.pools.aadd(pool2)
+
+        await self.start_game_in_db(question=self.q3)  # dernière question du pool 1
+        await self.expire_timer()
+
+        async with open_socket(self.admin) as admin:
+            await send_action(admin, "next")
+            self.assertEqual(await recv(admin), self.question_payload(q4))
 
     async def test_next_question_on_last_question(self):
         await self.start_game_in_db(question=self.q3)

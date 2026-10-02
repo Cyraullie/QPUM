@@ -8,8 +8,12 @@ EVENT_DATE = date(2026, 11, 28)
 
 
 class GameSerializer(serializers.ModelSerializer):
-    start_date = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"], write_only=True)
-    end_date = serializers.TimeField(format="%H:%M", input_formats=["%H:%M"], write_only=True)
+    start_date = serializers.TimeField(
+        format="%H:%M", input_formats=["%H:%M"], write_only=True
+    )
+    end_date = serializers.TimeField(
+        format="%H:%M", input_formats=["%H:%M"], write_only=True
+    )
 
     start_time = serializers.SerializerMethodField()
     end_time = serializers.SerializerMethodField()
@@ -17,10 +21,16 @@ class GameSerializer(serializers.ModelSerializer):
     class Meta:
         model = Game
         fields = [
-            "id", "code", "pool",
-            "start_date", "end_date",
-            "start_time", "end_time",
-            "max_teams", "room", "status",
+            "id",
+            "code",
+            "pools",
+            "start_date",
+            "end_date",
+            "start_time",
+            "end_time",
+            "max_teams",
+            "room",
+            "status",
         ]
         extra_kwargs = {
             "id": {"read_only": True},
