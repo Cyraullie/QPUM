@@ -2,16 +2,18 @@ import { FaXmark } from "react-icons/fa6";
 import type { accountT } from "../../utils/type/accountType";
 import { FaCheck } from "react-icons/fa";
 import { useRef } from "react";
+import { superuser } from "../../api/account";
 
-export default function ShowingAccount({ account }: { account: accountT }) {
+export default function ShowingAccount({ account, loadData }: { account: accountT, loadData: () => void }) {
   const msgIsSuperuser: string = "Ne plus être admin";
   const msgIsNotSuperuser: string = "Donner les droits admin";
   const superuserModalRef = useRef<HTMLDialogElement>(null);
 
-  function handleConfirmSuperuser() {
-    //TODO: for the back
-    console.log("superuser : " + account.id);
+  async function handleConfirmSuperuser() {
+	  await superuser(account.id)
+	  loadData()
   }
+
   return (
     <tr className="p-4 border-t-2 border-base-200">
       <td className="text-center p-2">{account.username}</td>

@@ -3,7 +3,7 @@ import { MdKeyboardArrowDown } from "react-icons/md";
 import { NavLink } from "react-router-dom";
 import { NavHashLink } from "react-router-hash-link";
 import { getCurrentUser } from "../../api/auth";
-//import { logout } from "../../api/auth";
+import { logout } from "../../api/auth";
 
 export default function Navbar() {
 
@@ -39,9 +39,8 @@ export default function Navbar() {
 
   async function logout_caller() {
     try {
-      //await logout();
+      await logout();
     } catch {
-      // even if backend fails, hide the button
     }
 
     setLoggedIn(false);

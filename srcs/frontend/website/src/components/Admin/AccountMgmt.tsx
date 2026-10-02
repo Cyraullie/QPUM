@@ -1,10 +1,49 @@
 import { FaArrowLeft } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import createFakeAccountList from "../../utils/testFunction/createFakeAccountList";
 import ShowingAccount from "./ShowingAccount";
+import { useState, useEffect } from "react";
+import type { accountT } from "../../utils/type/accountType";
+import { getAccountList } from "../../api/account";
+
 
 export default function AccountMgmt() {
-  const fakeAccountList = createFakeAccountList();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [accounts, setAccounts] = useState<accountT[] | null>(null);
+
+  async function loadAccounts() {
+	try {
+	setError("");
+	const data = await getAccountList();
+	setAccounts(data);
+	} catch (err) {
+	if (err instanceof Error) {
+		setError(err.message);
+	}
+	} finally {
+	setLoading(false);
+	}
+}
+
+  useEffect(() => {
+    loadAccounts();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="page-content">
+        <p>Chargement...</p>
+      </div>
+    );
+  }
+
+  if (error || !accounts) {
+    return (
+      <div className="page-content">
+        <p>Impossible de charger la liste des comptes</p>
+      </div>
+    );
+  }
 
   return (
     <div className="page-content">
@@ -24,12 +63,9 @@ export default function AccountMgmt() {
           </tr>
         </thead>
         <tbody className="bg-base-100">
-          {fakeAccountList.map((account) => {
-            return (
-              <ShowingAccount account={account} />
-            );
-          })
-          }
+          {accounts.map((account) => (
+            <ShowingAccount key={account.id} account={account} loadData={loadAccounts} />
+          ))}          
         </tbody>
       </table>
     </div>
