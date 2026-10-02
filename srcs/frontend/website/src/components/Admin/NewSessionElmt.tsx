@@ -61,10 +61,13 @@ export default function NewSessionElmt({loadData}: {loadData:() => void}) {
 
   function addOneHour(time: string): string {
     const [hours, minutes] = time.split(":").map(Number);
-    const totalMinutes = hours * 60 + minutes + 60;
-    const newHours = Math.floor(totalMinutes / 60) % 24;
-    const newMinutes = totalMinutes % 60;
-    return `${String(newHours).padStart(2, "0")}:${String(newMinutes).padStart(2, "0")}`;
+    const date = new Date();
+    date.setHours(hours, minutes, 0, 0);
+    date.setHours(date.getHours() + 1);
+
+    const newHours = String(date.getHours()).padStart(2, "0");
+    const newMinutes = String(date.getMinutes()).padStart(2, "0");
+    return `${newHours}:${newMinutes}`;
   }
 
   async function handleCreateSession() {
