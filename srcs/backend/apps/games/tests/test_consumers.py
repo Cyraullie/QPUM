@@ -298,7 +298,7 @@ class AdminActionsTests(BaseSessionTestCase):
         self.assertEqual(timer.accumulated_pause, 0)
 
         for team in (self.team_a, self.team_b):
-            self.assertEqual((await self.get_game_team(team)).life, 3)
+            self.assertEqual((await self.get_game_team(team)).life, 4)
 
     async def test_start_game_without_questions(self):
         empty_pool = await Pool.objects.acreate()
@@ -434,7 +434,7 @@ class AdminActionsTests(BaseSessionTestCase):
         self.assertLess((timezone.now() - timer.started_at).total_seconds(), 5)
 
         for team in (self.team_a, self.team_b):
-            self.assertEqual((await self.get_game_team(team)).life, 3)
+            self.assertEqual((await self.get_game_team(team)).life, 4)
 
     async def test_next_question_on_last_question(self):
         await self.start_game_in_db(question=self.q3)
