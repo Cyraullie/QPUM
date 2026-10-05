@@ -10,11 +10,12 @@ User = get_user_model()
 class TeamTestsBase(APITestCase):
 	"""Classe de base avec des helpers communs pour créer users/teams/members."""
 
-	def create_user(self, username="user", is_superuser=False, email_verified=True):
+	def create_user(self, username="user", is_superuser=False, is_regie=False, email_verified=True):
 		user = User.objects.create_user(
 			username=username, password="pass1234", email=f"{username}@test.com"
 		)
 		user.is_superuser = is_superuser
+		user.is_regie = is_regie
 		if hasattr(user, "email_verified"):
 			user.email_verified = email_verified
 		user.save()

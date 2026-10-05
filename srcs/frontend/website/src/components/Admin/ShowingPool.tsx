@@ -1,11 +1,15 @@
 import { useRef, useState } from "react";
 import type { poolT } from "../../utils/type/poolType";
 import ShowingQuestion from "./ShowingQuestion";
+import { createQuestion } from "../../api/question";
+import { delPool } from "../../api/pool";
 
-export default function ShowingPool({ pool }: { pool: poolT }) {
+export default function ShowingPool({ pool, loadData }: { pool: poolT, loadData: () => void }) {
   const [showNewQuestion, setShowNewQuestion] = useState<boolean>(false);
   const [msgOnButton, setMsgOnButton] = useState<string>("Ajouter une nouvelle question");
   const deletePoolModalRef = useRef<HTMLDialogElement>(null);
+  const [createdQuestionText, setCreatedQuestionText] = useState("");
+  const [createdAnswerText, setCreatedAnswerText] = useState("");
 
   function handleNewQuestion() {
     if (!showNewQuestion)
@@ -15,13 +19,19 @@ export default function ShowingPool({ pool }: { pool: poolT }) {
     setShowNewQuestion(!showNewQuestion);
   }
 
-  function createNewQuestion() {
-    //TODO: for the back
-    console.log("new question")
+  async function createNewQuestion() {
+    await createQuestion(pool.id, createdQuestionText, createdAnswerText);
+    setCreatedQuestionText("");
+    setCreatedAnswerText("");
+    setShowNewQuestion(false);
+    setMsgOnButton("Ajouter une nouvelle question");
+    loadData();
   }
 
-  function handlePoolDelete() {
-    //TODO: for the back
+  async function handlePoolDelete() {
+    await delPool(pool.id);
+    deletePoolModalRef.current?.close();
+    loadData();
   }
 
   return (
@@ -34,7 +44,7 @@ export default function ShowingPool({ pool }: { pool: poolT }) {
         <p>Nombre de questions : {pool.questions.length}</p>
         {pool.questions.map((question) => {
           return (
-            <ShowingQuestion question={question} />
+            <ShowingQuestion question={question} loadData={loadData} />
           );
         })}
         <div className="flex justify-between p-2">
@@ -57,8 +67,8 @@ export default function ShowingPool({ pool }: { pool: poolT }) {
         {showNewQuestion ?
           (
             <div className="p-4 w-full flex flex-col gap-2 bordered">
-              <input className="input w-full" type="text" placeholder="La question" required />
-              <input className="input w-full" type="text" placeholder="La réponse" required />
+              <input className="input w-full" type="text" onChange={(e) => setCreatedQuestionText(e.target.value)}  value={createdQuestionText} placeholder="La question" required />
+              <input className="input w-full" type="text" onChange={(e) => setCreatedAnswerText(e.target.value)} value={createdAnswerText} placeholder="La réponse" required />
               <div className="flex justify-end">
                 <button className="btn " onClick={createNewQuestion}>Confirmer</button>
               </div>

@@ -53,9 +53,9 @@ def list_question(request):
 	pools = Pool.objects.all()
 	data = []
 	for pool in pools:
-		games = Game.objects.filter(pool=pool).all()
+		games = Game.objects.filter(pools=pool).all()
 		data.append({
-			"pool": pool.id,
+			"id": pool.id,
 			"games": list(
        			games.values(
 					"id"

@@ -1,7 +1,9 @@
 import { useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { updateUsername } from "../../api/settings";
 
 export default function UsernameChange({ usernameModalRef }: { usernameModalRef: RefObject<HTMLDialogElement | null> }) {
   const usernameButtonRef = useRef<HTMLButtonElement>(null);
+  const [error, setError] = useState("");
   const [username, setUsername] = useState<string>("");
 
   const handleKeyUsername = (event: KeyboardEvent) => {
@@ -10,9 +12,23 @@ export default function UsernameChange({ usernameModalRef }: { usernameModalRef:
     };
   }
 
-  function handleModifyUsername() {
-    // TODO: for the back
-    console.log("modify username");
+  async function handleModifyUsername() {
+    try {
+      setError("");
+
+      await updateUsername(username);
+
+      window.dispatchEvent(
+        new Event("authChange")
+      );
+
+      usernameModalRef.current?.close()
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+        console.log(err.message);
+      }
+    }
   }
 
   return (
@@ -20,6 +36,13 @@ export default function UsernameChange({ usernameModalRef }: { usernameModalRef:
       <div className="modal-box">
         <h2>Change ton pseudo ici</h2>
         <p className="text-center">Choisis un nouveau pseudo dans le champ ci-dessous.</p>
+
+        {error && (
+          <p className="text-error text-center mt-2">
+            {error}
+          </p>
+        )}
+
         <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
           <legend className="fieldset-legend">Pseudo</legend>
           <input

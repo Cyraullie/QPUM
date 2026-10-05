@@ -15,6 +15,7 @@ from .views.team_views import (
 )
 from .views.user_views import (
     list_users,
+    verification_status,
     profile,
     super_user,
     delete_user,
@@ -48,6 +49,7 @@ urlpatterns = [
     path("users/delete/", delete_me),
     path("users/update/", update_me),
     path("users/password/", change_password),
+    path("users/verification_status/", verification_status),
     path("users/me/", profile),
     path("users/teams/", list_team_pending),
 ]

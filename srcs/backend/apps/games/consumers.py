@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from apps.games.serializers import GameTeamSerializer, QuestionTimerSerializer
 from apps.users.models import User
+from apps.questions.models import Question
 
 from .models import Game, GameTeam, QuestionTimer
 
@@ -44,6 +45,10 @@ def _get_game_team(code, user=None, username=None):
 
 def _user_group(user_id):
     return f"user_{user_id}"
+
+
+def _game_questions(game):
+    return Question.objects.filter(pool__in=game.pools.all()).order_by("pool_id", "id")
 
 
 class SessionConsumer(AsyncWebsocketConsumer):
@@ -332,8 +337,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def first_question(self):
-        game = Game.objects.select_related("pool", "question_timer").get(code=self.code)
-        question = game.pool.questions.order_by("id").first()
+        game = Game.objects.select_related("question_timer").get(code=self.code)
+        question = _game_questions(game).first()
         if question is None:
             return False
 
@@ -351,9 +356,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def link_next_question(self):
-        game = Game.objects.select_related("pool", "question_timer").get(code=self.code)
+        game = Game.objects.select_related("question_timer").get(code=self.code)
         timer = game.question_timer
-        ids = list(game.pool.questions.order_by("id").values_list("id", flat=True))
+        ids = list(_game_questions(game).values_list("id", flat=True))
 
         index = ids.index(timer.question_id)
         if index + 1 >= len(ids):
