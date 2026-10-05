@@ -1,41 +1,68 @@
 // hooks/useGameSocket.ts
-import { useEffect, useRef, useState } from "react";
-import {  wsConnect } from "./api"
+import { } from "react";
+import useWebSocketModule from "react-use-websocket";
+import { useNavigate } from "react-router";
 
 export function useGameSocket(gameCode: string | null) {
-  const socketRef = useRef<WebSocket | null>(null);
-  const [isConnected, setIsConnected] = useState(false);
-  const [lastMessage, setLastMessage] = useState<any>(null);
-
-  useEffect(() => {
-    if (!gameCode) return;
-
-    let isCurrent = true; // flag pour ignorer les events d'un socket périmé
-    const socket = wsConnect(`/ws/session/${gameCode}/`);
-    socketRef.current = socket;
-
-    socket.onopen = () => {
-      if (isCurrent) setIsConnected(true);
-    };
-    socket.onclose = () => {
-      if (isCurrent) setIsConnected(false);
-    };
-    socket.onmessage = (event) => {
-      if (isCurrent) setLastMessage(JSON.parse(event.data));
+  
+  const navigate = useNavigate();
+  const { default: useWebSocket = useWebSocketModule } =
+    useWebSocketModule as unknown as {
+      default: typeof useWebSocketModule;
     };
 
-    return () => {
-      isCurrent = false; // tout event futur de CE socket sera ignoré
-      socket.close();
-      if (socketRef.current === socket) {
-        socketRef.current = null;
-      }
-    };
-  }, [gameCode]);
 
-  function sendMessage(data: object) {
-    socketRef.current?.send(JSON.stringify(data));
+  const {
+    sendJsonMessage,
+    readyState,
+    lastMessage,
+  } = useWebSocket(
+    gameCode
+      ? `ws://localhost:8000/ws/session/${gameCode}/`
+      : null,
+    {
+      shouldReconnect: (event) => {
+        if (event.code === 4001) {
+          return false;
+        } else if (event.code === 4003) {
+          navigate("/");
+          return false;
+        } else if (event.code === 4008) {
+          return false;
+        }
+        return true;
+      },
+      reconnectAttempts: 30,
+      reconnectInterval: 1000,
+      heartbeat: {
+        message: JSON.stringify({ type: "ping" }),
+        returnMessage: JSON.stringify({ type: "pong" }),
+        interval: 3000,
+        timeout: 60000,
+      },
+
+      onOpen: () => {
+        console.log({ type: "CONNECTED" });
+      },
+
+      onClose: (event) => {
+        console.log({ type: "DISCONNECTED" });
+        if (event.code === 4001) {
+          navigate("/");
+        }
+      },
+
+      onMessage: (event) => {console.log(event)},
+  });
+
+  function sendJson(action: string, message?: object) {
+    sendJsonMessage({ type: "action", action: action, payload: message })
   }
+  const isConnected = readyState === 1;
 
-  return { isConnected, lastMessage, sendMessage };
+  return {
+    isConnected,
+    lastMessage,
+    sendJson,
+  };
 }

@@ -123,12 +123,23 @@ class SessionConsumer(AsyncWebsocketConsumer):
     # ------------------------------------------------------------------
     # Incoming
     # ------------------------------------------------------------------
-    async def receive(self, text_data):
+    
+
+    async def receive(self, text_data):        
+        
         try:
             data = json.loads(text_data)
         except json.JSONDecodeError:
             return await self.error("Invalid JSON")
 
+        if data.get("type") == "ping":
+            await self.send(
+                text_data=json.dumps({
+                    "type": "pong",
+                    "message": "heartbeat"
+                })
+            )
+            return
         if not isinstance(data, dict) or data.get("type") != "action":
             return await self.error("Unknown message type")
 
