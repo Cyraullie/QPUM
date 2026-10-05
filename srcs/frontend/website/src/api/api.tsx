@@ -1,5 +1,5 @@
 const API_URL = "http://localhost:8000";
-
+const WS_URL = "ws://localhost:8000";
 
 export async function apiRequest(
     endpoint:string,
@@ -28,4 +28,9 @@ export async function apiRequest(
 
     return response.json();
 
+}
+//TODO check protocol
+export function wsConnect(endpoint: string): WebSocket {
+  const socket = new WebSocket(`${WS_URL}${endpoint}`);
+  return socket;
 }

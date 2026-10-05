@@ -88,7 +88,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if self.user.is_superuser:
             await self.channel_layer.group_add(self.admin_group, self.channel_name)
 
-        await self.send(text_data="connection enabled")
+        await self.send(text_data=json.dumps({"type": "connected", "message": "connection enabled"}))
 
     async def disconnect(self, close_code):
         if not hasattr(self, "group_name"):
