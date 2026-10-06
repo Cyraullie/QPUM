@@ -8,7 +8,7 @@ export default function QuizInformations({ superuser, regie, code, sendJson, las
   const confirmModalRef = useRef<HTMLDialogElement>(null);
   const confirmModalStartRef = useRef<HTMLDialogElement>(null);
   console.log(regie)
-
+	//TODO: for the back -> make function to list all team
 
   function handleReady() {
 	sendJson("get_ready")

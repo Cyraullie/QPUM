@@ -28,7 +28,6 @@ export default function InGameMgmt() {
   }, []);
 
   async function launchSession(session:sessionT) {
-    //TODO: for the back (set session status to O if on status C)
     console.log("launch session")
 	if (session.status == "C")
 		await changeStatusSession(session.id, "O");
@@ -66,7 +65,7 @@ export default function InGameMgmt() {
               <div className="flex items-center justify-between">
                 <p>Horaire : {session.start} - {session.end}</p>
                 <p>Salle : {session.room}</p>
-                <NavLink to={"/quiz"} state={{ joined: true, code: session.code, superuser: false, regie: true, state: session.status }} onClick={() => launchSession(session)} className="btn">
+                <NavLink to={"/quiz"} state={{ joined: true, code: session.code, state: session.status }} onClick={() => launchSession(session)} className="btn">
                   Lancer la session
                 </NavLink>
               </div>

@@ -1,15 +1,38 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation, NavLink } from "react-router-dom";
 import QuizPage from "../components/Quiz/QuizPage";
 import Planning from "../components/Quiz/Planning";
 import { useGameSocket } from "../api/gameWebsocket";
+import type { accountT } from "../utils/type/accountType";
+import { getCurrentUser } from "../api/auth";
 
 export default function Quiz() {
   const location = useLocation();
 
   const sessionState = location.state?.state ?? "O";
-  const superuser = location.state?.superuser ?? false;
-  const regie = location.state?.regie ?? false;
+
+
+  const [yourAccount, setYourAccount] = useState<accountT | null>(null);
+  
+  useEffect(() => {
+	async function loadSession() {
+	  try {
+		const data = await getCurrentUser();
+		setYourAccount(data);
+
+	  } catch (err) {
+		if (err instanceof Error) {
+			console.log(err)
+		}
+	  } finally {
+		console.log()
+	  }
+	}
+	loadSession();
+  }, []);
+  
+  const superuser = yourAccount?.is_superuser ?? false;
+  const regie = yourAccount?.is_regie ?? false;
 
   // Code utilisé pour la connexion WebSocket
   const [activeCode, setActiveCode] = useState<string | null>(
