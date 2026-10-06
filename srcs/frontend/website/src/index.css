@@ -45,13 +45,13 @@
 }
 
 @font-face {
-  font-family: "JetBrains Mono";
-  src: url("../static/font/JetBrainsMono-VariableFont_wght.ttf") format("truetype");
+	font-family: "JetBrains Mono";
+	src: url("../static/font/JetBrainsMono-VariableFont_wght.ttf") format("truetype");
 }
 
 @font-face {
-  font-family: "DM Serif Display";
-  src: url("../static/font/DMSerifDisplay-Italic.ttf") format("truetype");
+	font-family: "DM Serif Display";
+	src: url("../static/font/DMSerifDisplay-Italic.ttf") format("truetype");
 }
 
 @layer base {
@@ -67,7 +67,7 @@
 
 	h1 {
 		font-family: "DM Serif Display";
-		@apply text-4xl text-center my-6;
+		@apply text-5xl text-center my-6 tracking-wider;
 	}
 
 	h2 {
@@ -93,34 +93,15 @@
 		@apply border border-accent w-80 bg-base-300 flex flex-col items-center gap-1 p-5;
 	}
 }
+
 @utility btn {
-  @apply btn-secondary border-hidden;
+	@apply btn-secondary border-hidden;
 }
 
 .btn-nav {
-  @apply btn-ghost;
+	@apply btn-ghost;
 }
 
 .bordered {
-  @apply border-3 border-base-300 rounded-2xl;
+	@apply border-3 border-base-300 rounded-2xl;
 }
-
-@keyframes scrollEditions {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-500);
-  }
-}
-
-.editionsScroll {
-  @apply h-60 flex gap-4 w-full;
-  animation: scrollEditions 35s linear infinite;
-}
-
-/* .editionsScroll img {
-  @apply h-60;
-  object-fit: contain;
-  transition: transform 0.3s;
-} */

@@ -7,51 +7,48 @@ export default function AboutUs() {
       <h2>CQFD</h2>
       <p>Assoc de maths</p>
       <h2>Le comité</h2>
-      <div className="h-80 carousel rounded-box">
-        <div className="carousel-item">
-          <img src="/comity/welcome.jpg" />
-        </div>
-        <div className="carousel-item">
-          <img src="/comity/all.jpg" />
-        </div>
-        <div className="carousel-item">
-          <img src="/comity/presLogSponso.jpg" />
-        </div>
-        <div className="carousel-item">
-          <img src="/comity/it.jpg" />
-        </div>
-        <div className="carousel-item">
-          <img src="/comity/animDeco.jpg" />
-        </div>
-        <div className="carousel-item">
-          <img src="/comity/designCommStaffCat.jpg" />
-        </div>
+      <div className="h-120 w-full flex justify-center py-4">
+        <img className="h-120" src="/comity/all.webp" />
+      </div>
+      <div className="h-80 flex rounded-box justify-center">
+        <img src="/comity/3.webp" />
+        <img src="/comity/4.webp" />
+        <img src="/comity/5.webp" />
+        <img src="/comity/6.webp" />
       </div>
       <div className="py-8">
         <h2>Contact</h2>
-        <div className="flex">
-          <div className="w-1/2">
-            <h3>Contactez nous à</h3>
-            <p className="w-full text-center">
+        <div className="grid grid-cols-3">
+          <div className="w-full">
+            <h3>Adresse email</h3>
+            <p className="w-full text-center pt-4">
               <a href="mailto:qpum.epfl@epfl.ch" className="link-hover">qpum.epfl@epfl.ch</a>
-              <a className="text-xl hover:scale-110" href="https://www.instagram.com/qpum_epfl/" target="_blank">
-                <FaInstagram />
-              </a>
             </p>
           </div>
-          <p className="text-center w-1/2">
-            CQFD, c/o
-            <br />
-            EPFL FSB SMA-GE
-            <br />
-            MA B1 484
-            <br />
-            Station 8 - Bâtiment MA
-            <br />
-            CH - 1015 Lausanne
-          </p>
+          <div className="w-full">
+            <h3>Réseau social</h3>
+            <div className="w-full flex justify-center pt-4">
+              <a className="text-xl scale-200 hover:scale-210" href="https://www.instagram.com/qpum_epfl/" target="_blank">
+                <FaInstagram />
+              </a>
+            </div>
+          </div>
+          <div className="w-full">
+            <h3>Adresse</h3>
+            <p className="text-center">
+              CQFD, c/o
+              <br />
+              EPFL FSB SMA-GE
+              <br />
+              MA B1 484
+              <br />
+              Station 8 - Bâtiment MA
+              <br />
+              CH - 1015 Lausanne
+            </p>
+          </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 }

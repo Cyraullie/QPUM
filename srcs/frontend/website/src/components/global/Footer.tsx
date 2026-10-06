@@ -1,4 +1,4 @@
-import { FaQuestion } from "react-icons/fa"
+import { FaInstagram, FaQuestion } from "react-icons/fa"
 import { NavLink } from "react-router-dom";
 
 export default function Footer() {
@@ -28,6 +28,14 @@ export default function Footer() {
         <h6 className="footer-title">L'asso</h6>
         <NavLink className="link link-hover" to="aboutus">À propos de nous</NavLink>
         <NavLink className="link link-hover" to="devteam">L'équipe derrière le site</NavLink>
+      </nav>
+      <nav>
+        <h6 className="footer-title">Réseau social</h6>
+        <div className="w-full flex justify-center pt-4">
+          <a className="text-xl hover:scale-110" href="https://www.instagram.com/qpum_epfl/" target="_blank">
+            <FaInstagram />
+          </a>
+        </div>
       </nav>
       <nav>
         <h6 className="footer-title">Legale</h6>

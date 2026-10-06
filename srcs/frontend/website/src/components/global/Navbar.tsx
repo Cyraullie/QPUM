@@ -7,186 +7,176 @@ import { getCurrentUser } from "../../api/auth";
 
 export default function Navbar() {
 
-  const [loggedIn, setLoggedIn] = useState(false);
+	const [loggedIn, setLoggedIn] = useState(false);
 
-  useEffect(() => {
-    async function checkLogin() {
-      try {
-        await getCurrentUser();
-        setLoggedIn(true);
-      } catch {
-        setLoggedIn(false);
-      }
-    }
+	useEffect(() => {
+		async function checkLogin() {
+			try {
+				await getCurrentUser();
+				setLoggedIn(true);
+			} catch {
+				setLoggedIn(false);
+			}
+		}
 
-    checkLogin();
+		checkLogin();
 
-    window.addEventListener(
-      "authChange",
-      checkLogin
-    );
-
-
-    return () => {
-      window.removeEventListener(
-        "authChange",
-        checkLogin
-      );
-    };
-
-  }, []);
+		window.addEventListener(
+			"authChange",
+			checkLogin
+		);
 
 
-  async function logout_caller() {
-    try {
-      //await logout();
-    } catch {
-      // even if backend fails, hide the button
-    }
+		return () => {
+			window.removeEventListener(
+				"authChange",
+				checkLogin
+			);
+		};
 
-    setLoggedIn(false);
-
-    window.dispatchEvent(
-      new Event("authChange")
-    );
-  }
+	}, []);
 
 
-  return (
-    <div className="navbar bg-base-300 shadow-sm  min-h-16 h-16 fixed top-0 z-100 ">
-      <div className="navbar-start">
-        <div className="dropdown">
-          <div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              className="h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              {" "}
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 6h16M4 12h8m-8 6h16"
-              />{" "}
-            </svg>
-          </div>
-          <ul
-            tabIndex={-1}
-            className="menu menu-sm dropdown-content bg-base-300 rounded-box z-1 mt-3 w-52 p-2 shadow"
-          >
-            <li>
-              <NavLink to="/info">Informations</NavLink>
-            </li>
-            <li>
-              <a>QPUM</a>
-              <ul className="p-2">
-                <li>
-                  <NavHashLink to={"/#event"} smooth>L'événement</NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#asso"} smooth>
-                    L'association
-                  </NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#lastEvents"} smooth>
-                    Editions précédentes
-                  </NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#contact"} smooth>
-                    Contact
-                  </NavHashLink>
-                </li>
-              </ul>
-            </li>
-            <li>
-              <NavLink to="/quiz">Quiz</NavLink>
-            </li>
-            <li>
-              <NavLink to="/admin">Admin</NavLink>
-            </li>
-            <li>
-              <NavLink to="/team">Équipe</NavLink>
-            </li>
-            <li>
-              <NavLink to="/profile">Profile</NavLink>
-            </li>
-            <li>
-              <NavLink to="/info">Informations pratiques</NavLink>
-            </li>
-            <li>
-              <NavLink to="/partners">Partenaires</NavLink>
-            </li>
-          </ul>
-        </div>
-        <NavLink to="/" className="btn-nav text-xl max-lg:hidden">
-          Question pour un majorant
-        </NavLink>
-      </div>
-      <div className="navbar-center hidden lg:flex">
-        <ul className="menu menu-horizontal px-1">
-          <li>
-            <div className="dropdown dropdown-center ">
-              <div tabIndex={0} role="button" className="btn-ghost">
-                QPUM <MdKeyboardArrowDown className="inline" />
-              </div>
-              <ul tabIndex={-1} className="dropdown-content menu bg-base-300 rounded-box z-1 w-52 p-2 shadow-sm">
-                <li>
-                  <NavHashLink to="/#event">L'événement</NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#asso"} smooth>
-                    L'association
-                  </NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#lastEvents"} smooth>
-                    Editions précédentes
-                  </NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#contact"} smooth>
-                    Contact
-                  </NavHashLink>
-                </li>
-              </ul>
-            </div>
-          </li>
-          <li>
-            <NavLink to="/quiz">Quiz</NavLink>
-          </li>
-          <li>
-            <NavLink to="/admin">Admin</NavLink>
-          </li>
-          <li>
-            <NavLink to="/team">Équipe</NavLink>
-          </li>
-          <li>
-            <NavLink to="/profile">Profile</NavLink>
-          </li>
-          <li>
-            <NavLink to="/info">Informations pratiques</NavLink>
-          </li>
-          <li>
-            <NavLink to="/partners">Partenaires</NavLink>
-          </li>
-        </ul>
-      </div>
-      <div className="navbar-end">
-        {loggedIn ? (
-          <button className="btn" onClick={logout_caller}>
-            Déconnexion
-          </button>
-        ) : (
-          <NavLink to="/login" className="btn">
-            Connexion/Inscription
-          </NavLink>
-        )}
-      </div>
-    </div>
-  );
+	async function logout_caller() {
+		try {
+			//await logout();
+		} catch {
+			// even if backend fails, hide the button
+		}
+
+		setLoggedIn(false);
+
+		window.dispatchEvent(
+			new Event("authChange")
+		);
+	}
+
+
+	return (
+		<div className="navbar bg-base-300 shadow-sm  min-h-16 h-16 fixed top-0 z-100 ">
+			<div className="navbar-start">
+				<div className="dropdown">
+					<div tabIndex={0} role="button" className="btn btn-ghost lg:hidden">
+						<svg
+							xmlns="http://www.w3.org/2000/svg"
+							className="h-5 w-5"
+							fill="none"
+							viewBox="0 0 24 24"
+							stroke="currentColor"
+						>
+							{" "}
+							<path
+								strokeLinecap="round"
+								strokeLinejoin="round"
+								strokeWidth="2"
+								d="M4 6h16M4 12h8m-8 6h16"
+							/>{" "}
+						</svg>
+					</div>
+					<ul
+						tabIndex={-1}
+						className="menu menu-sm dropdown-content bg-base-300 rounded-box z-1 mt-3 w-52 p-2 shadow"
+					>
+						<li>
+							<NavLink to="/info">Informations</NavLink>
+						</li>
+						<li>
+							<a>QPUM</a>
+							<ul className="p-2">
+								<li>
+									<NavHashLink to={"/#event"} smooth>L'événement</NavHashLink>
+								</li>
+								<li>
+									<NavHashLink to={"/#lastEvents"} smooth>
+										Editions précédentes
+									</NavHashLink>
+								</li>
+								<li>
+									<NavHashLink to={"/#contact"} smooth>
+										Contact
+									</NavHashLink>
+								</li>
+							</ul>
+						</li>
+						<li>
+							<NavLink to="/quiz">Quiz</NavLink>
+						</li>
+						<li>
+							<NavLink to="/admin">Admin</NavLink>
+						</li>
+						<li>
+							<NavLink to="/team">Équipe</NavLink>
+						</li>
+						<li>
+							<NavLink to="/profile">Profile</NavLink>
+						</li>
+						<li>
+							<NavLink to="/info">Informations pratiques</NavLink>
+						</li>
+						<li>
+							<NavLink to="/partners">Partenaires</NavLink>
+						</li>
+					</ul>
+				</div>
+				<NavLink to="/" className="btn-nav text-xl max-lg:hidden">
+					Question pour un majorant
+				</NavLink>
+			</div>
+			<div className="navbar-center hidden lg:flex">
+				<ul className="menu menu-horizontal px-1">
+					<li>
+						<div className="dropdown dropdown-center ">
+							<div tabIndex={0} role="button" className="btn-ghost">
+								QPUM <MdKeyboardArrowDown className="inline" />
+							</div>
+							<ul tabIndex={-1} className="dropdown-content menu bg-base-300 rounded-box z-1 w-52 p-2 shadow-sm">
+								<li>
+									<NavHashLink to="/#event">L'événement</NavHashLink>
+								</li>
+								<li>
+									<NavHashLink to={"/#lastEvents"} smooth>
+										Editions précédentes
+									</NavHashLink>
+								</li>
+								<li>
+									<NavHashLink to={"/#contact"} smooth>
+										Contact
+									</NavHashLink>
+								</li>
+							</ul>
+						</div>
+					</li>
+					<li>
+						<NavLink to="/quiz">Quiz</NavLink>
+					</li>
+					<li>
+						<NavLink to="/admin">Admin</NavLink>
+					</li>
+					<li>
+						<NavLink to="/team">Équipe</NavLink>
+					</li>
+					<li>
+						<NavLink to="/profile">Profile</NavLink>
+					</li>
+					<li>
+						<NavLink to="/info">Informations pratiques</NavLink>
+					</li>
+					<li>
+						<NavLink to="/partners">Partenaires</NavLink>
+					</li>
+				</ul>
+			</div>
+			<div className="navbar-end">
+				{loggedIn ? (
+					<button className="btn" onClick={logout_caller}>
+						Déconnexion
+					</button>
+				) : (
+					<NavLink to="/login" className="btn">
+						Connexion/Inscription
+					</NavLink>
+				)}
+			</div>
+		</div>
+	);
 }
