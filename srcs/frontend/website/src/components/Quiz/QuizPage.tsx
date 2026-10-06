@@ -3,7 +3,7 @@ import QuizInformations from "./QuizInformations";
 import QuizElements from "./QuizElements";
 
 export default function QuizPage({ superuser, regie, status, code }: { superuser: boolean, regie: boolean, status: string, code: string | null }) {
-	const [infoStage, setInfoStage] = useState<boolean>(status != "O");
+	const [infoStage, setInfoStage] = useState<boolean>(status != "S");
 
 	console.log(regie)
 	return (

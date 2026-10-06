@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import GameRules from "./GameRules";
 import ListTeam from "./ListTeam";
 
-export default function QuizInformations({ superuser, regie, code }: { superuser: boolean, regie: boolean, code: string }) {
+export default function QuizInformations({ superuser, regie, code }: { superuser: boolean, regie: boolean, code: string | null}) {
   const [hasClicked, setHasClicked] = useState<boolean>(false);
   const [hasClickedStart, setHasClickedStart] = useState<boolean>(false);
   const confirmModalRef = useRef<HTMLDialogElement>(null);

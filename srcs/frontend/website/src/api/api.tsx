@@ -30,7 +30,6 @@ export async function apiRequest(
 
 }
 //TODO check protocol
-export function wsConnect(endpoint: string): WebSocket {
-  const socket = new WebSocket(`${WS_URL}${endpoint}`);
-  return socket;
+export default {
+	ws: WS_URL
 }
