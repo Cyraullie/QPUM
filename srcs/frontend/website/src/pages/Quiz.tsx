@@ -39,6 +39,8 @@ export default function Quiz() {
           regie={regie}
           status={sessionState}
           code={activeCode}
+		  sendJson={sendJson}
+		  lastMessage={lastMessage}
         />
       ) : (
         <>

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import GameRules from "./GameRules";
 import ListTeam from "./ListTeam";
 
-export default function QuizInformations({ superuser, regie, code }: { superuser: boolean, regie: boolean, code: string | null}) {
+export default function QuizInformations({ superuser, regie, code, sendJson, lastMessage }: { superuser: boolean, regie: boolean, code: string | null, sendJson:(action: string, message?: object) => void, lastMessage:string }) {
   const [hasClicked, setHasClicked] = useState<boolean>(false);
   const [hasClickedStart, setHasClickedStart] = useState<boolean>(false);
   const confirmModalRef = useRef<HTMLDialogElement>(null);
@@ -11,8 +11,9 @@ export default function QuizInformations({ superuser, regie, code }: { superuser
 
 
   function handleReady() {
-    //TODO: for the back -> make this function to update ready status of the team
+	sendJson("get_ready")
     setHasClicked(true);
+
   }
 
   function handleStart() {
