@@ -1,3 +1,5 @@
+import { FaInstagram } from "react-icons/fa";
+
 export default function AboutUs() {
   return (
     <div className="page-content">
@@ -31,7 +33,10 @@ export default function AboutUs() {
           <div className="w-1/2">
             <h3>Contactez nous à</h3>
             <p className="w-full text-center">
-              <a href="mailto:questionspourunmajorant@gmail.com" className="link-hover ">questionspourunmajorant@gmail.com</a>
+              <a href="mailto:qpum.epfl@epfl.ch" className="link-hover">qpum.epfl@epfl.ch</a>
+              <a className="text-xl hover:scale-110" href="https://www.instagram.com/qpum_epfl/" target="_blank">
+                <FaInstagram />
+              </a>
             </p>
           </div>
           <p className="text-center w-1/2">
