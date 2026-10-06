@@ -82,13 +82,18 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.close()
             return
 
+        if not self.is_room_open():
+            await self.error("You don't have the autorization to enter this room.")
+
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.channel_layer.group_add(_user_group(self.user.id), self.channel_name)
 
         if self.user.is_superuser:
             await self.channel_layer.group_add(self.admin_group, self.channel_name)
 
-        await self.send(text_data=json.dumps({"type": "connected", "message": "connection enabled"}))
+        await self.send(
+            text_data=json.dumps({"type": "connected", "message": "connection enabled"})
+        )
 
     async def disconnect(self, close_code):
         if not hasattr(self, "group_name"):
@@ -123,10 +128,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
     # ------------------------------------------------------------------
     # Incoming
     # ------------------------------------------------------------------
-    
 
-    async def receive(self, text_data):        
-        
+    async def receive(self, text_data):
+
         try:
             data = json.loads(text_data)
         except json.JSONDecodeError:
@@ -134,10 +138,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if data.get("type") == "ping":
             await self.send(
-                text_data=json.dumps({
-                    "type": "pong",
-                    "message": "heartbeat"
-                })
+                text_data=json.dumps({"type": "pong", "message": "heartbeat"})
             )
             return
         if not isinstance(data, dict) or data.get("type") != "action":
@@ -326,6 +327,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if self.user.is_superuser:
             return True
         return game.teams.filter(members=self.user).exists()
+
+    @database_sync_to_async
+    def is_room_open(self):
+        game = Game.objects.get(code=self.code)
+        if game.status == "O" or game.status == "S":
+            return True
+        return False
 
     @database_sync_to_async
     def set_game_status(self, status: str):
