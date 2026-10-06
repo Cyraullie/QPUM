@@ -8,7 +8,7 @@ export default function QuizPage({ superuser, regie, status, code, sendJson, las
 	console.log(regie)
 	return (
 		<>
-			{infoStage ? <QuizInformations superuser={superuser} regie={regie} code={code} sendJson={sendJson} lastMessage={lastMessage}/> : <QuizElements superuser={superuser} regie={regie} />}
+			{infoStage ? <QuizInformations superuser={superuser} regie={regie} code={code} sendJson={sendJson} lastMessage={lastMessage} setInfoStage={setInfoStage}/> : <QuizElements superuser={superuser} regie={regie} />}
 		</>
 	);
 }
