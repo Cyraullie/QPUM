@@ -7,6 +7,7 @@
 	default: true;
 	prefersdark: true;
 	color-scheme: "light";
+	--color-start-gradient: #140057;
 	--color-base-100: oklch(26.7% 0.095 283.762);
 	--color-base-200: #0e0135;
 	--color-base-300: oklch(6.7% 0.095 283.762);
@@ -81,7 +82,7 @@
 
 	h4 {
 		font-family: "Kimberley";
-		@apply text-xl;
+		@apply text-xl text-center;
 	}
 
 	.page-content {
@@ -89,18 +90,37 @@
 	}
 
 	.card {
-		@apply border border-accent w-80 bg-base-300 flex flex-col items-center gap-1 p-5
+		@apply border border-accent w-80 bg-base-300 flex flex-col items-center gap-1 p-5;
 	}
 }
-
 @utility btn {
-	@apply bg-secondary border-hidden
+  @apply btn-secondary border-hidden;
 }
 
 .btn-nav {
-	@apply btn-ghost
+  @apply btn-ghost;
 }
 
 .bordered {
-	@apply border-3 border-base-300 rounded-2xl
+  @apply border-3 border-base-300 rounded-2xl;
 }
+
+@keyframes scrollEditions {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-500);
+  }
+}
+
+.editionsScroll {
+  @apply h-60 flex gap-4 w-full;
+  animation: scrollEditions 35s linear infinite;
+}
+
+/* .editionsScroll img {
+  @apply h-60;
+  object-fit: contain;
+  transition: transform 0.3s;
+} */
