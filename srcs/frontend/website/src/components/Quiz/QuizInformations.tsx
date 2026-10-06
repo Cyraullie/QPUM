@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import GameRules from "./GameRules";
 import ListTeam from "./ListTeam";
 
-export default function QuizInformations({ superuser, regie, code, sendJson, lastMessage, setInfoStage }: { superuser: boolean, regie: boolean, code: string | null, sendJson:(action: string, message?: object) => void, lastMessage:string, setInfoStage:(test:boolean) => void }) {
+export default function QuizInformations({ superuser, regie, code, sendJson, lastMessage, setInfoStage, setSessionState }: { superuser: boolean, regie: boolean, code: string | null, sendJson:(action: string, message?: object) => void, lastMessage:string, setInfoStage:(test:boolean) => void, setSessionState:(val:string) => void }) {
   const [hasClicked, setHasClicked] = useState<boolean>(false);
   const [hasClickedStart, setHasClickedStart] = useState<boolean>(false);
   const confirmModalRef = useRef<HTMLDialogElement>(null);
@@ -20,6 +20,7 @@ export default function QuizInformations({ superuser, regie, code, sendJson, las
 	sendJson("start")
 	setInfoStage(false);
     setHasClickedStart(true);
+	setSessionState("S")
   }
 
   return (

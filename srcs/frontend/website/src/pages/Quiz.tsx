@@ -9,9 +9,6 @@ import { getCurrentUser } from "../api/auth";
 export default function Quiz() {
   const location = useLocation();
 
-  const sessionState = location.state?.state ?? "O";
-
-
   const [yourAccount, setYourAccount] = useState<accountT | null>(null);
   
   useEffect(() => {
@@ -38,6 +35,10 @@ export default function Quiz() {
   const [activeCode, setActiveCode] = useState<string | null>(
     location.state?.code ?? null
   );
+  
+  const [sessionState, setSessionState] = useState<string>(
+	location.state?.state ?? "O"
+  )
 
   // Code actuellement écrit dans l'input
   const [codeInput, setCodeInput] = useState("");
@@ -64,6 +65,7 @@ export default function Quiz() {
           code={activeCode}
 		  sendJson={sendJson}
 		  lastMessage={lastMessage}
+		  setSessionState={setSessionState}
         />
       ) : (
         <>
