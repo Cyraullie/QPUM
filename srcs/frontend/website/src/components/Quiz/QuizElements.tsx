@@ -1,12 +1,13 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import ListTeam from "./ListTeam";
 import { FaCheck, FaHandPaper, FaHeart, FaHeartBroken } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
 import { createFakeQuestion } from "../../utils/testFunction/createFakeQuestion";
 
-export default function QuizElements({ superuser, regie, sendJson, lastMessage }: { superuser: boolean, regie: boolean, sendJson:(action: string, message?: object) => void, lastMessage:string }) {
+export default function QuizElements({ superuser, regie, sendJson, lastMessage }: { superuser: boolean, regie: boolean, sendJson:(action: string, message?: object) => void, lastMessage:MessageEvent | null }) {
   const questions = createFakeQuestion();
+  const [question, setQuestion] = useState<string>()
   const [counterQuestions, setCounterQuestions] = useState<number>(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [answer, setAnswer] = useState<string>("");
@@ -19,7 +20,15 @@ export default function QuizElements({ superuser, regie, sendJson, lastMessage }
   const [rightAnswer, setRightAnswer] = useState<string>("");
   const maxAnswers: number = 4;
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
-
+  /*
+  useEffect(() => {
+  if (lastMessage != null)
+    var test = JSON.parse(lastMessage?.data)
+    if (test.type == "question")
+      setQuestion(test.message.question)
+  }, [lastMessage])
+  */
+  
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Enter") {
       if (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0 || showAnswer) {
@@ -30,7 +39,7 @@ export default function QuizElements({ superuser, regie, sendJson, lastMessage }
 
     }
   };
-
+	
   function handleAnswer() {
     if (answer.trim().length !== 0) {
       // TODO: la vraie fonction qui enverra au back plutôt que de faire la vérif au front
@@ -55,8 +64,7 @@ export default function QuizElements({ superuser, regie, sendJson, lastMessage }
   }
 
   function handleReclamation(type:string) {
-    //TODO: this function
-	sendJson("complain", {"complain": type})
+	  sendJson("complain", {"complain": type})
     console.log("réclamation!");
   }
 
@@ -82,8 +90,8 @@ export default function QuizElements({ superuser, regie, sendJson, lastMessage }
             <div className="dropdown dropdown-center">
               <div tabIndex={0} role="button" className="btn m-1" title="Signaler"><FaHandPaper /></div>
               <ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
-                <li className="whitespace-nowrap" onClick={() => handleReclamation("question_false")}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
-                <li className="whitespace-nowrap" onClick={() => handleReclamation("answer_right")}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
+                <li className="whitespace-nowrap" onMouseDown={() => handleReclamation("question_false")}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
+                <li className="whitespace-nowrap" onMouseDown={() => handleReclamation("answer_right")}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
               </ul>
             </div>
           </div>

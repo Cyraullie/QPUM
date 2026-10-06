@@ -11,7 +11,7 @@ from apps.users.models import User
 from apps.questions.models import Question
 
 from .models import Game, GameTeam, QuestionTimer
-
+#TODO add message when session start to change windows
 ADMIN_ACTION_HANDLER = {
     "start": "handle_start_game",
     "next": "handle_next_question",

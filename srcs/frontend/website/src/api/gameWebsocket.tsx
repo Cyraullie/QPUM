@@ -37,7 +37,7 @@ export function useGameSocket(gameCode: string | null) {
       heartbeat: {
         message: JSON.stringify({ type: "ping" }),
         returnMessage: JSON.stringify({ type: "pong" }),
-        interval: 3000,
+        interval: 30000,
         timeout: 60000,
       },
 
