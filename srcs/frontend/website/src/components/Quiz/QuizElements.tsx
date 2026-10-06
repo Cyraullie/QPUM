@@ -5,7 +5,7 @@ import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
 import { createFakeQuestion } from "../../utils/testFunction/createFakeQuestion";
 
-export default function QuizElements({ superuser, regie }: { superuser: boolean, regie: boolean }) {
+export default function QuizElements({ superuser, regie, sendJson, lastMessage }: { superuser: boolean, regie: boolean, sendJson:(action: string, message?: object) => void, lastMessage:string }) {
   const questions = createFakeQuestion();
   const [counterQuestions, setCounterQuestions] = useState<number>(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -54,8 +54,9 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
     }
   }
 
-  function handleReclamation() {
+  function handleReclamation(type:string) {
     //TODO: this function
+	sendJson("complain", {"complain": type})
     console.log("réclamation!");
   }
 
@@ -81,8 +82,8 @@ export default function QuizElements({ superuser, regie }: { superuser: boolean,
             <div className="dropdown dropdown-center">
               <div tabIndex={0} role="button" className="btn m-1" title="Signaler"><FaHandPaper /></div>
               <ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
-                <li className="whitespace-nowrap" onClick={handleReclamation}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
-                <li className="whitespace-nowrap" onClick={handleReclamation}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
+                <li className="whitespace-nowrap" onClick={() => handleReclamation("question_false")}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
+                <li className="whitespace-nowrap" onClick={() => handleReclamation("answer_right")}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
               </ul>
             </div>
           </div>
