@@ -338,8 +338,14 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def is_room_open(self):
+        if self.user.is_superuser:
+            return True
+
         game = Game.objects.get(code=self.code)
-        return bool(game.status == "O" or game.status == "S")
+        game_team = _get_game_team(self.code, self.user)
+        return bool(
+            game.status == "O" or (game.status == "S" and game_team.is_ready == True)
+        )
 
     @database_sync_to_async
     def set_game_status(self, status: str):

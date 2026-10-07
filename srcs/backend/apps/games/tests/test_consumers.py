@@ -184,6 +184,11 @@ class BaseSessionTestCase(TransactionTestCase):
             started_at=timezone.now() - timedelta(seconds=timer.duration_seconds + 60)
         )
 
+    async def get_ready(self, team):
+        game_team = await self.get_game_team(team)
+        game_team.is_ready = True
+        await game_team.asave(update_fields=["is_ready"])
+
     async def get_game_team(self, team=None):
         return await GameTeam.objects.aget(game=self.game, team=team or self.team_a)
 
@@ -254,6 +259,7 @@ class ConnectionTests(BaseSessionTestCase):
         self.assertEqual(code, 4003)
 
     async def test_room_open_or_started_accepts_members(self):
+        await self.get_ready(self.team_a)
         for status in (OPEN_STATUS, START_STATUS):
             with self.subTest(status=status):
                 await Game.objects.filter(pk=self.game.pk).aupdate(status=status)
@@ -411,6 +417,7 @@ class AdminActionsTests(BaseSessionTestCase):
     # ---- pause / resume ---------------------------------------------------
     async def test_pause_then_resume(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with (
             open_socket(self.admin) as admin,
@@ -510,6 +517,7 @@ class AdminActionsTests(BaseSessionTestCase):
     async def test_next_question_after_timer_ends(self):
         await self.start_game_in_db()
         await self.expire_timer()
+        await self.get_ready(self.team_a)
         await self.set_timer(accumulated_pause=12)
         await GameTeam.objects.filter(game=self.game).aupdate(life=0)
 
@@ -568,6 +576,7 @@ class AdminActionsTests(BaseSessionTestCase):
     async def test_end_timer_reveals_answer_to_everybody(self):
         await self.start_game_in_db()
         await self.expire_timer()
+        await self.get_ready(self.team_a)
 
         async with (
             open_socket(self.admin) as admin,
@@ -649,6 +658,8 @@ class PlayerActionsTests(BaseSessionTestCase):
     # ---- answer: correct ---------------------------------------------------
     async def test_correct_answer_gives_a_point_and_broadcasts_leaderboard(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
+        await self.get_ready(self.team_b)
 
         async with open_socket(self.player1) as p1, open_socket(self.player3) as p3:
             await send_action(p1, "answer", answer="Paris")
@@ -673,6 +684,7 @@ class PlayerActionsTests(BaseSessionTestCase):
 
     async def test_answer_tolerates_case_spaces_and_small_typos(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
         answers = ("Paris", "paris", "  Paris  ", "Pariss")
 
         async with open_socket(self.player1) as p1:
@@ -687,6 +699,7 @@ class PlayerActionsTests(BaseSessionTestCase):
     # ---- answer: wrong -----------------------------------------------------
     async def test_wrong_answer_removes_a_life(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1:
             await send_action(p1, "answer", answer="Lyon")
@@ -701,6 +714,7 @@ class PlayerActionsTests(BaseSessionTestCase):
 
     async def test_lives_are_shared_by_the_whole_team(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1, open_socket(self.player2) as p2:
             await send_action(p1, "answer", answer="Lyon")
@@ -713,6 +727,7 @@ class PlayerActionsTests(BaseSessionTestCase):
 
     async def test_no_more_life_blocks_further_answers(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1:
             for _ in range(2):
@@ -742,6 +757,7 @@ class PlayerActionsTests(BaseSessionTestCase):
     # ---- answer: refused ---------------------------------------------------
     async def test_answer_invalid_payload(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1:
             for answer in (None, 123, "", "   "):
@@ -768,6 +784,7 @@ class PlayerActionsTests(BaseSessionTestCase):
     async def test_answer_after_timer_expired(self):
         await self.start_game_in_db()
         await self.expire_timer()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1:
             await send_action(p1, "answer", answer="Paris")
@@ -779,6 +796,7 @@ class PlayerActionsTests(BaseSessionTestCase):
     # ---- leaderboard -------------------------------------------------------
     async def test_leaderboard_ranks_ties_and_ignores_invalid_teams(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         team_c = await Team.objects.acreate(name="Team C", is_valid=True)
         team_d = await Team.objects.acreate(name="Team D", is_valid=False)
