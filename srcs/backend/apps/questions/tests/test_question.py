@@ -8,7 +8,7 @@ User = get_user_model()
 
 class QuestionsTestsBase(APITestCase):
 
-	def create_user(self, username="user", password="pass1234", is_superuser=False, email_verified=True):
+	def create_user(self, username="user", password="pass1234", is_regie=False, is_superuser=False, email_verified=True):
 		user = User.objects.create_user(
 			username=username,
 			password=password,
@@ -16,8 +16,15 @@ class QuestionsTestsBase(APITestCase):
 			email_verified=email_verified,
 		)
 		user.is_superuser = is_superuser
+		user.is_regie = is_regie
 		user.save()
 		return user
+
+	def create_game(self, code="ABCD1234", pools=None):
+		game = Game.objects.create(code=code)
+		if pools:
+			game.pools.set(pools)
+		return game
 
 
 class ListCreateQuestionTests(QuestionsTestsBase):
@@ -36,10 +43,10 @@ class ListCreateQuestionTests(QuestionsTestsBase):
 		self.assertEqual(len(response.data[0]["questions"]), 1)
 
 	def test_list_questions_includes_games_for_pool(self):
-		game = Game.objects.create(code="ABCD1234", pool=self.pool)
+		game = self.create_game(pools=[self.pool])
 		self.client.force_authenticate(user=self.superuser)
 		response = self.client.get("/questions/")
-		pool_entry = next(p for p in response.data if p["pool"] == self.pool.id)
+		pool_entry = next(p for p in response.data if p["id"] == self.pool.id)
 		self.assertEqual(len(pool_entry["games"]), 1)
 		self.assertEqual(pool_entry["games"][0]["id"], game.id)
 

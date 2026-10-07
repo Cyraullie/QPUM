@@ -16,6 +16,15 @@ export function login(
     );
 }
 
+export function logout(){
+    return apiRequest(
+        "/logout/",
+        {
+            method:"POST",
+        }
+    );
+}
+
 export function register(
     username:string,
     email:string,
@@ -52,6 +61,14 @@ export function verifyEmail(
     );
 }
 
+export function getCurrentVerificationStatus(){
+    return apiRequest(
+        "/users/verification_status/",
+        {
+            method:"GET",
+        }
+    );
+}
 
 export function getCurrentUser(){
     return apiRequest(

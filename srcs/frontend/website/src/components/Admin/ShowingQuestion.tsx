@@ -3,33 +3,39 @@ import type { questionT } from "../../utils/type/questionType";
 import { FaXmark } from "react-icons/fa6";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { FaPen } from "react-icons/fa";
+import { delQuestion, updateQuestion } from "../../api/question";
 
-export default function ShowingQuestion({ question }: { question: questionT }) {
+export default function ShowingQuestion({ question, loadData }: { question: questionT, loadData: () => void }) {
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
   const [isModifyingQuestion, setIsModifyingQuestion] = useState<boolean>(false);
   const [isModifyingAnswer, setIsModifyingAnswer] = useState<boolean>(false);
   const questionButtonRef = useRef<HTMLButtonElement>(null);
   const answerButtonRef = useRef<HTMLButtonElement>(null);
   const deleteQuestionModalRef = useRef<HTMLDialogElement>(null);
+  const [questionText, setQuestionText] = useState(question.question);
+  const [answerText, setAnswerText] = useState(question.answer);
 
   function handleKeyQuestion(event: KeyboardEvent) {
     if (event.key === "Enter")
       questionButtonRef.current?.click();
   }
 
-  function modifyQuestion() {
-    //TODO: for the back
-    console.log("modify question")
+  async function modifyQuestion() {
+    await updateQuestion(question.id, undefined, questionText);
+    setIsModifyingQuestion(false);
+    loadData();
   }
 
-  function modifyAnswer() {
-    //TODO: for the back
-    console.log("modify answer")
+  async function modifyAnswer() {
+    await updateQuestion(question.id, answerText, undefined);
+    setIsModifyingAnswer(false);
+    loadData();
   }
 
-  function deleteQuestion() {
-    //TODO: for the back
-    console.log("delete question")
+  async function deleteQuestion() {
+    await delQuestion(question.id);
+    deleteQuestionModalRef.current?.close();
+    loadData();
   }
 
   function handleKeyAnswer(event: KeyboardEvent) {
@@ -45,7 +51,7 @@ export default function ShowingQuestion({ question }: { question: questionT }) {
             {isModifyingQuestion ?
               <>
                 <label className="input join-item w-full">
-                  <input type="text" value={question.question} onKeyDown={handleKeyQuestion} required />
+                  <input type="text" value={questionText} onChange={(e) => setQuestionText(e.target.value)} onKeyDown={handleKeyQuestion} required />
                 </label>
                 <button className="btn join-item" onClick={modifyQuestion} ref={questionButtonRef}>Confirmer</button>
               </>
@@ -78,7 +84,7 @@ export default function ShowingQuestion({ question }: { question: questionT }) {
               {isModifyingAnswer ?
                 <>
                   < label className="input join-item w-full">
-                    <input type="text" value={question.answer} onKeyDown={handleKeyAnswer} required />
+                    <input type="text" value={answerText} onChange={(e) => setAnswerText(e.target.value)} onKeyDown={handleKeyAnswer} required />
                   </label>
                   <button className="btn join-item" onClick={modifyAnswer} ref={answerButtonRef}>Confirmer</button>
                 </>
