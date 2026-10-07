@@ -19,8 +19,6 @@ export default function Footer() {
         <FaQuestion className="text-6xl" />
         <p>
           Question pour un MAjorant
-          <br />
-          association étudiante de l'EPFL
         </p>
       </aside>
 

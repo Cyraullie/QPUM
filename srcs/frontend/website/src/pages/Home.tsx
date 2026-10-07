@@ -21,7 +21,7 @@ export default function Home() {
               <div className="aura w-full">
                 <div className="card bg-base-100 w-full">
                   <div className="card-body w-full">
-                    <h4>28.11.2026</h4>
+                    <h4>28.11.2026 à 11h</h4>
                     <h4>Bâtiment CE à l'EPFL</h4>
                   </div>
                 </div>
