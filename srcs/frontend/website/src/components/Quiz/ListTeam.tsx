@@ -2,8 +2,9 @@ import { FaCheck } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import type { leaderboardT } from "../../utils/type/leaderboardType";
 import { createFakeLeaderboard } from "../../utils/testFunction/createFakeLeaderboard";
+import type { LeaderboardEntry } from "../../api/context/QuizType";
 
-export default function ListTeam({ isInfo, superuser, regie }: { isInfo: boolean, superuser: boolean, regie: boolean }) {
+export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { isInfo: boolean, superuser: boolean, regie: boolean, leaderboard:LeaderboardEntry[] }) {
   const yourTeam: leaderboardT = {
     id: 0,
     name: "carotte",

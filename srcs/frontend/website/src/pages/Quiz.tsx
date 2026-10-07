@@ -45,7 +45,7 @@ export default function Quiz() {
 
   const {
     isConnected,
-    lastMessage,
+    state,
     sendJson,
   } = useGameSocket(activeCode);
 
@@ -64,7 +64,7 @@ export default function Quiz() {
           status={sessionState}
           code={activeCode}
 		  sendJson={sendJson}
-		  lastMessage={lastMessage}
+		  quizState={state}
 		  setSessionState={setSessionState}
         />
       ) : (

@@ -1,13 +1,15 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import type { TimerData } from "../../api/context/QuizType";
 
-export default function Timer({ setShowAnswer }: { setShowAnswer: Dispatch<SetStateAction<boolean>> }) {
-
-	const totalTime = 30;
+export default function Timer({ setShowAnswer, timer, sendJson }: { setShowAnswer: Dispatch<SetStateAction<boolean>>, timer:TimerData | null, sendJson:(action: string, message?: object) => void, }) {
+	console.log(timer)
+	const totalTime = timer?.duration_seconds ?? 30;
 	const [timeLeft, setTimeLeft] = useState<number>(totalTime);
 	const [isTimedOut, setIsTimedOut] = useState<boolean>(false);
 
 	function handleEnd() {
-		//TODO: for the back
+		
+		sendJson("timer")
 		console.log("end of timer");
 	}
 

@@ -1,137 +1,152 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import ListTeam from "./ListTeam";
 import { FaCheck, FaHandPaper, FaHeart, FaHeartBroken } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
-import { createFakeQuestion } from "../../utils/testFunction/createFakeQuestion";
+import type { QuizState } from "../../api/context/QuizType";
 
-export default function QuizElements({ superuser, regie, sendJson, lastMessage }: { superuser: boolean, regie: boolean, sendJson:(action: string, message?: object) => void, lastMessage:MessageEvent | null }) {
-  const questions = createFakeQuestion();
-  const [question, setQuestion] = useState<string>()
-  const [counterQuestions, setCounterQuestions] = useState<number>(0);
+export default function QuizElements({
+  superuser,
+  regie,
+  sendJson,
+  quizState,
+}: {
+  superuser: boolean;
+  regie: boolean;
+  sendJson: (action: string, message?: object) => void;
+  quizState: QuizState;
+}) {
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [answer, setAnswer] = useState<string>("");
+  const [answer, setAnswer] = useState("");
   const [wrongAnswers, setWrongAnswers] = useState<string[]>([]);
-  const [counterWrongAnswers, setCounterWrongAnswers] = useState<number>(0);
   const [hearts, setHearts] = useState<boolean[]>([true, true, true, true]);
-  const answerChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setAnswer(e.target.value);
-  };
-  const [rightAnswer, setRightAnswer] = useState<string>("");
-  const maxAnswers: number = 4;
-  const [showAnswer, setShowAnswer] = useState<boolean>(false);
-  /*
-  useEffect(() => {
-  if (lastMessage != null)
-    var test = JSON.parse(lastMessage?.data)
-    if (test.type == "question")
-      setQuestion(test.message.question)
-  }, [lastMessage])
-  */
+  const [gameOver, setGameOver] = useState(false);
+
+ console.log(quizState)
+  const question = quizState.question;
+  const revealedAnswer = quizState.answer;
   
-  const handleKeyDown = (event: KeyboardEvent) => {
+  const [showAnswer, setShowAnswer] = useState<boolean>(revealedAnswer !== null);
+
+  //const showAnswer = revealedAnswer !== null;
+
+  // Nouvelle question → reset de l'état local propre à cette question
+  useEffect(() => {
+    setWrongAnswers([]);
+    setHearts([true, true, true, true]);
+    setGameOver(false);
+    setAnswer("");
+  }, [question?.question]);
+
+  // Réagit au verdict envoyé par le serveur après un handleAnswer
+  useEffect(() => {
+    if (quizState.answerStatus === "incorrect") {
+      setWrongAnswers((old) => [...old, answer]);
+      setHearts((old) => {
+        const firstAlive = old.findIndex((h) => h);
+        if (firstAlive === -1) return old;
+        const next = [...old];
+        next[firstAlive] = false;
+        return next;
+      });
+      setAnswer("");
+    }
+    if (quizState.answerStatus === "no_life") {
+      setGameOver(true);
+    }
+    if (quizState.answerStatus === "correct") {
+      setAnswer("");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [quizState.eventID]);
+
+  const inputsDisabled = gameOver || showAnswer || quizState.answerStatus === "correct";
+
+  const answerChange = (e: React.ChangeEvent<HTMLInputElement>) => setAnswer(e.target.value);
+
+  const handleKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === "Enter") {
-      if (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0 || showAnswer) {
+      if (inputsDisabled) {
         setAnswer("");
         return;
       }
       buttonRef.current?.click();
-
     }
   };
-	
+
   function handleAnswer() {
-    if (answer.trim().length !== 0) {
-      // TODO: la vraie fonction qui enverra au back plutôt que de faire la vérif au front
-      if (answer === questions[counterQuestions].answer) {
-        setRightAnswer(answer);
-        setAnswer("");
-      }
-      else {
-        if (wrongAnswers.length < maxAnswers) {
-          setWrongAnswers((oldAnswers) => [...oldAnswers, answer]);
-          setHearts(hearts.map((heart, index) => {
-            if (index <= counterWrongAnswers)
-              return (false);
-            else
-              return (heart);
-          }));
-          setCounterWrongAnswers(counterWrongAnswers + 1);
-          setAnswer("");
-        }
-      }
-    }
+    if (answer.trim().length === 0 || inputsDisabled) return;
+    sendJson("answer", { answer });
   }
 
-  function handleReclamation(type:string) {
-	  sendJson("complain", {"complain": type})
-    console.log("réclamation!");
+  function handleReclamation(type: string) {
+    sendJson("complain", { complain: type });
   }
 
-  //TODO: do the timer and when time is done and after answer is shown, incremente the setCounterQuestions
+  if (!question) {
+    return <div className="p-6 text-center">En attente de la prochaine question...</div>;
+  }
 
   return (
-    < div className="grid grid-cols-3 gap-10 py-4" >
-      <ListTeam isInfo={false} superuser={superuser} regie={regie} />
+    <div className="grid grid-cols-3 gap-10 py-4">
+      <ListTeam isInfo={false} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} />
       <div className="col-span-2 flex flex-col">
-        <div className="flex justify-end p-4">Question {counterQuestions + 1}/{questions.length} </div>
-        <div className="flex bordered w-full p-6 bg-base-100 ">
-          <p className="text-center font-black w-full">
-            {questions[counterQuestions].question}
-          </p>
+        <div className="flex bordered w-full p-6 bg-base-100">
+          <p className="text-center font-black w-full">{question.question}</p>
         </div>
-        {showAnswer ?
+        {showAnswer ? (
           <div className="bordered bg-success text-center font-black p-4">
-            <p>{questions[counterQuestions].answer}</p>
+            <p>{revealedAnswer}</p>
           </div>
-          : null}
+        ) : null}
         {superuser || regie ? null : (
           <div className="w-full flex justify-end">
             <div className="dropdown dropdown-center">
-              <div tabIndex={0} role="button" className="btn m-1" title="Signaler"><FaHandPaper /></div>
+              <div tabIndex={0} role="button" className="btn m-1" title="Signaler">
+                <FaHandPaper />
+              </div>
               <ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
-                <li className="whitespace-nowrap" onMouseDown={() => handleReclamation("question_false")}><a><FaXmark className="inline text-error" scale={1.5} />La question semble fausse.</a></li>
-                <li className="whitespace-nowrap" onMouseDown={() => handleReclamation("answer_right")}><a><FaCheck className="inline text-success" />Ma réponse semble correcte.</a></li>
+                <li className="whitespace-nowrap">
+                  <a onMouseDown={() => handleReclamation("question_false")}>
+                    <FaXmark className="inline text-error" scale={1.5} />
+                    La question semble fausse.
+                  </a>
+                </li>
+                <li className="whitespace-nowrap">
+                  <a onMouseDown={() => handleReclamation("answer_right")}>
+                    <FaCheck className="inline text-success" />
+                    Ma réponse semble correcte.
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
         )}
-        {superuser || regie ? null : (<div className="flex-1"></div>)}
+        {superuser || regie ? null : <div className="flex-1"></div>}
         <div className="flex w-full justify-end py-2 gap-6 items-end">
-
           {superuser || regie ? null : (
             <div className="flex flex-col gap-1 bordered bg-base-100 p-4 px-8">
               <div className="flex items-center gap-1">
                 Essais restants :
-                {hearts.map((heart) => {
-                  return (
-                    (heart ? <FaHeart className="text-primary" />
-                      : <FaHeartBroken className="text-base-300" />
-                    )
-                  );
-                })}
+                {hearts.map((heart, index) =>
+                  heart ? (
+                    <FaHeart key={index} className="text-primary" />
+                  ) : (
+                    <FaHeartBroken key={index} className="text-base-300" />
+                  )
+                )}
               </div>
-              {wrongAnswers.length > 0 ?
+              {wrongAnswers.length > 0 ? (
                 <>
                   <a><FaXmark className="inline text-error" scale={1.5} /> Tes essais :</a>
-                  {wrongAnswers.map((wrongAnswer) => {
-                    return (
-                      <div className="flex justify-center" key={wrongAnswers.indexOf(wrongAnswer)}>
-                        {wrongAnswer}
-                      </div>
-                    );
-                  })}
+                  {wrongAnswers.map((wrongAnswer, index) => (
+                    <div className="flex justify-center" key={index}>{wrongAnswer}</div>
+                  ))}
                 </>
-                : null
-              }
-              {rightAnswer.trim().length !== 0 ?
-                <>
-                  <a><FaCheck className="inline text-success" /> Ta bonne réponse : </a>
-                  <div className="flex justify-center">{rightAnswer}</div>
-                </> : null}
+              ) : null}
             </div>
           )}
-          <Timer setShowAnswer={setShowAnswer} />
+          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} />
         </div>
         {superuser || regie ? null : (
           <div className="flex justify-center join w-full py-2">
@@ -142,12 +157,20 @@ export default function QuizElements({ superuser, regie, sendJson, lastMessage }
                 value={answer}
                 onChange={answerChange}
                 onKeyDown={handleKeyDown}
-                required />
+                disabled={inputsDisabled}
+                required
+              />
             </label>
-            <button ref={buttonRef} className={"btn join-item" + (wrongAnswers.length === maxAnswers || rightAnswer.trim().length !== 0 || showAnswer ? " btn-disabled" : "")} onClick={handleAnswer}>Entrer</button>
+            <button
+              ref={buttonRef}
+              className={"btn join-item" + (inputsDisabled ? " btn-disabled" : "")}
+              onClick={handleAnswer}
+            >
+              Entrer
+            </button>
           </div>
         )}
       </div>
-    </div >
+    </div>
   );
 }
