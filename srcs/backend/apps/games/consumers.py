@@ -182,7 +182,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
     async def handle_start_game(self, payload):
         if not await self.first_question():
             return await self.error("The pool has no question.")
-        await self.set_game_status("Start")
+        await self.set_game_status("S")
         await self.reset_team_life()
         await self.send_question_informations()
 
