@@ -16,6 +16,7 @@ import QuestionsDatabase from "./components/Admin/QuestionsDatabase";
 import AccountMgmt from "./components/Admin/AccountMgmt";
 import InGameMgmt from "./components/Admin/InGameMgmt";
 import VerifyEmail from "./pages/VerifyEmail";
+import TeamMgmt from "./components/Admin/TeamMgmt";
 
 function App() {
   return (
@@ -36,12 +37,13 @@ function App() {
           <Route path="/account-mgmt" element={<AccountMgmt />} />
           <Route path="/session-mgmt" element={<SessionMgmt />} />
           <Route path="/ingame-mgmt" element={<InGameMgmt />} />
+          <Route path="/team-mgmt" element={<TeamMgmt />} />
           <Route path="/admin" element={<Admin />} />
           <Route path="/*" element={<NotFound />} />
         </Routes>
         <Footer />
       </BrowserRouter>
-    </main>
+    </main >
   );
 }
 
