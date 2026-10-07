@@ -24,7 +24,7 @@ TEST_CHANNEL_LAYERS = {
 }
 
 OPEN_STATUS = "O"
-START_STATUS = "Start"
+START_STATUS = "S"
 CLOSED_STATUS = "C"
 
 application = URLRouter(
