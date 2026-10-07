@@ -7,49 +7,49 @@ import { getCurrentUser } from "../../api/auth";
 
 export default function Navbar() {
 
-  const [loggedIn, setLoggedIn] = useState(false);
+	const [loggedIn, setLoggedIn] = useState(false);
 
-  useEffect(() => {
-    async function checkLogin() {
-      try {
-        await getCurrentUser();
-        setLoggedIn(true);
-      } catch {
-        setLoggedIn(false);
-      }
-    }
+	useEffect(() => {
+		async function checkLogin() {
+			try {
+				await getCurrentUser();
+				setLoggedIn(true);
+			} catch {
+				setLoggedIn(false);
+			}
+		}
 
-    checkLogin();
+		checkLogin();
 
-    window.addEventListener(
-      "authChange",
-      checkLogin
-    );
-
-
-    return () => {
-      window.removeEventListener(
-        "authChange",
-        checkLogin
-      );
-    };
-
-  }, []);
+		window.addEventListener(
+			"authChange",
+			checkLogin
+		);
 
 
-  async function logout_caller() {
-    try {
-      //await logout();
-    } catch {
-      // even if backend fails, hide the button
-    }
+		return () => {
+			window.removeEventListener(
+				"authChange",
+				checkLogin
+			);
+		};
 
-    setLoggedIn(false);
+	}, []);
 
-    window.dispatchEvent(
-      new Event("authChange")
-    );
-  }
+
+	async function logout_caller() {
+		try {
+			//await logout();
+		} catch {
+			// even if backend fails, hide the button
+		}
+
+		setLoggedIn(false);
+
+		window.dispatchEvent(
+			new Event("authChange")
+		);
+	}
 
 
   return (
@@ -82,11 +82,6 @@ export default function Navbar() {
               <ul className="p-2">
                 <li>
                   <NavHashLink to={"/#event"} smooth>L'événement</NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#asso"} smooth>
-                    L'association
-                  </NavHashLink>
                 </li>
                 <li>
                   <NavHashLink to={"/#lastEvents"} smooth>
@@ -137,11 +132,6 @@ export default function Navbar() {
               <ul tabIndex={-1} className="dropdown-content menu bg-base-300 rounded-box z-1 w-52 p-2 shadow-sm">
                 <li>
                   <NavHashLink to="/#event">L'événement</NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#asso"} smooth>
-                    L'association
-                  </NavHashLink>
                 </li>
                 <li>
                   <NavHashLink to={"/#lastEvents"} smooth>
