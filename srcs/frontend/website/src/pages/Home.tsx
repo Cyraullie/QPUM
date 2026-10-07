@@ -1,8 +1,8 @@
 import Edition2024 from "../components/Home/Edition2024";
 import Countdown from "../components/Home/Countdown"
-import Subscription from "../components/Home/Subscription";
 import Edition2025 from "../components/Home/Edition2025";
 import { FaInstagram } from "react-icons/fa";
+import Registration from "../components/Home/Registration";
 
 export default function Home() {
   return (
@@ -27,7 +27,7 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <Subscription />
+            <Registration />
           </div>
         </div>
         <div id="lastEvents" className="pt-20">

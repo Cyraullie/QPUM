@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 
-export default function Subscription() {
+export default function Registration() {
 
   return (
     <div className="flex flex-col justify-center">
