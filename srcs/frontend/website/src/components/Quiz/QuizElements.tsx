@@ -29,6 +29,26 @@ export default function QuizElements({
   const [showAnswer, setShowAnswer] = useState<boolean>(revealedAnswer !== null);
 
   //const showAnswer = revealedAnswer !== null;
+  const [userStay, setUserStay] = useState<boolean>(true)
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        setUserStay(false)
+      }
+    };
+
+    const handleWindowBlur = () => {
+      setUserStay(false)
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("blur", handleWindowBlur);
+
+    return () => {
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("blur", handleWindowBlur);
+    };
+  }, []);
 
   // Nouvelle question → reset de l'état local propre à cette question
   useEffect(() => {
@@ -36,6 +56,7 @@ export default function QuizElements({
     setHearts([true, true, true, true]);
     setGameOver(false);
     setAnswer("");
+    setUserStay(true)
   }, [question?.question]);
 
   // Réagit au verdict envoyé par le serveur après un handleAnswer
@@ -60,7 +81,7 @@ export default function QuizElements({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizState.eventID]);
 
-  const inputsDisabled = gameOver || showAnswer || quizState.answerStatus === "correct";
+  const inputsDisabled = gameOver || showAnswer || !userStay || quizState.answerStatus === "correct";
 
   const answerChange = (e: React.ChangeEvent<HTMLInputElement>) => setAnswer(e.target.value);
 
@@ -122,6 +143,8 @@ export default function QuizElements({
             </div>
           </div>
         )}
+        {//TODO change message like front
+        superuser || regie ? "" : userStay ? "" : (<p>Tu as quitté la page tu est bloqué pour cette question</p>)}
         {superuser || regie ? null : <div className="flex-1"></div>}
         <div className="flex w-full justify-end py-2 gap-6 items-end">
           {superuser || regie ? null : (
