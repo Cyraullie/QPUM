@@ -10,7 +10,6 @@ export default function Countdown() {
 			const currentTime = new Date().getTime();
 			const eventTime = new Date(eventDate).getTime();
 			let remainingTime = eventTime - currentTime;
-			console.log("now : " + new Date().getDate());
 
 			if (remainingTime <= 0) {
 				remainingTime = 0;
