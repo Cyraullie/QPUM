@@ -82,8 +82,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.close()
             return
 
-        if not self.is_room_open():
+        if not await self.is_room_open():
             await self.error("You don't have the autorization to enter this room.")
+            await self.close()
 
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.channel_layer.group_add(_user_group(self.user.id), self.channel_name)
@@ -94,6 +95,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send(
             text_data=json.dumps({"type": "connected", "message": "connection enabled"})
         )
+        await self.send_team_list()
 
     async def disconnect(self, close_code):
         if not hasattr(self, "group_name"):
@@ -136,13 +138,14 @@ class SessionConsumer(AsyncWebsocketConsumer):
         except json.JSONDecodeError:
             return await self.error("Invalid JSON")
 
+        if not isinstance(data, dict) or data.get("type") != "action":
+            return await self.error("Unknown message type")
+
         if data.get("type") == "ping":
             await self.send(
                 text_data=json.dumps({"type": "pong", "message": "heartbeat"})
             )
             return
-        if not isinstance(data, dict) or data.get("type") != "action":
-            return await self.error("Unknown message type")
 
         payload = data.get("payload") or {}
         if not isinstance(payload, dict):
@@ -279,6 +282,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
     async def handle_get_ready(self, payload):
         await self.be_ready()
         await self.send_ready_team()
+        await self.send_team_list()
 
     # ------------------------------------------------------------------
     # Async helpers that talk to the group
@@ -315,6 +319,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
         ready = await self.get_team_ready()
         await self.group_broadcast(self.admin_group, "ready", ready)
 
+    async def send_team_list(self):
+        team_list = await self.get_list_team_ready()
+        await self.group_broadcast(self.group_name, "team_list", team_list)
+
     # ------------------------------------------------------------------
     # Database access (each method is self-contained and purely synchronous)
     # ------------------------------------------------------------------
@@ -331,7 +339,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def is_room_open(self):
         game = Game.objects.get(code=self.code)
-        return bool(game.status == "O" or game.status == "S")
+        return bool(game.status == "O" or game.status == "Start")
 
     @database_sync_to_async
     def set_game_status(self, status: str):
@@ -346,6 +354,20 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def get_team_ready(self):
         return GameTeam.objects.filter(game__code=self.code, is_ready=True).count()
+
+    @database_sync_to_async
+    def get_list_team_ready(self):
+        game_team = (
+            GameTeam.objects.filter(game__code=self.code)
+            .select_related("team")
+            .order_by("team__name")
+        )
+        game_teams = []
+
+        for teams in game_team:
+            game_teams.append({"teams_name": teams.team.name, "ready": teams.is_ready})
+
+        return game_teams
 
     @database_sync_to_async
     def actual_question(self):
