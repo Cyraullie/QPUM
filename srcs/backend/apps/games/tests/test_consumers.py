@@ -23,6 +23,10 @@ TEST_CHANNEL_LAYERS = {
     "default": {"BACKEND": "channels.layers.InMemoryChannelLayer"},
 }
 
+OPEN_STATUS = "O"
+START_STATUS = "S"
+CLOSED_STATUS = "C"
+
 application = URLRouter(
     [re_path(r"ws/session/(?P<code>\w+)/$", SessionConsumer.as_asgi())]
 )
@@ -38,18 +42,56 @@ def build_communicator(code, user=None):
     return communicator
 
 
+_room_sockets = {}  # code -> communicators currently connected to that room
+
+
 @asynccontextmanager
 async def open_socket(user, code=GAME_CODE):
-    """Connect, consume the 'connection enabled' greeting, always disconnect."""
+    """Connect, consume the greeting and the team_list broadcast(s) of the join."""
     communicator = build_communicator(code, user)
     connected, _ = await communicator.connect()
     assert connected, "the connection was refused"
-    greeting = await communicator.receive_from()
-    assert greeting == "connection enabled", f"unexpected greeting: {greeting}"
     try:
-        yield communicator
+        greeting = await recv(communicator)
+        assert greeting == {"type": "connected", "message": "connection enabled"}, (
+            f"unexpected greeting: {greeting}"
+        )
+
+        # the newcomer gets the team list...
+        message = await recv(communicator)
+        assert message["type"] == "team_list", message
+        communicator.team_list = message["message"]
+
+        # ...and so does everybody already in the room
+        room = _room_sockets.setdefault(code, [])
+        for other in room:
+            broadcast = await recv(other)
+            assert broadcast["type"] == "team_list", broadcast
+            other.team_list = broadcast["message"]
+
+        room.append(communicator)
+        try:
+            yield communicator
+        finally:
+            room.remove(communicator)
     finally:
         await communicator.disconnect()
+
+
+async def recv_type(communicator, type_):
+    """Next message of the given type, skipping the others."""
+    while True:
+        message = await recv(communicator)
+        if message["type"] == type_:
+            return message
+
+
+async def recv_skip_team_list(communicator):
+    """Next message that isn't a team_list broadcast."""
+    while True:
+        message = await recv(communicator)
+        if message["type"] != "team_list":
+            return message
 
 
 async def send_action(communicator, action, **payload):
@@ -96,7 +138,7 @@ class BaseSessionTestCase(TransactionTestCase):
         self.q2 = self.make_question("Capital of Italy?", "Rome")
         self.q3 = self.make_question("Capital of Spain?", "Madrid")
 
-        self.game = Game.objects.create(code=GAME_CODE)
+        self.game = Game.objects.create(code=GAME_CODE, status=OPEN_STATUS)
         self.game.pools.add(self.pool)
 
         self.team_a = Team.objects.create(name="Team A", is_valid=True)
@@ -124,7 +166,7 @@ class BaseSessionTestCase(TransactionTestCase):
             status=QuestionTimer.Status.RUNNING,
         )
         await Game.objects.filter(pk=self.game.pk).aupdate(
-            question_timer=timer, status="Start"
+            question_timer=timer, status=START_STATUS
         )
         return timer
 
@@ -141,6 +183,11 @@ class BaseSessionTestCase(TransactionTestCase):
         await self.set_timer(
             started_at=timezone.now() - timedelta(seconds=timer.duration_seconds + 60)
         )
+
+    async def get_ready(self, team):
+        game_team = await self.get_game_team(team)
+        game_team.is_ready = True
+        await game_team.asave(update_fields=["is_ready"])
 
     async def get_game_team(self, team=None):
         return await GameTeam.objects.aget(game=self.game, team=team or self.team_a)
@@ -166,7 +213,10 @@ class ConnectionTests(BaseSessionTestCase):
         communicator = build_communicator(GAME_CODE, self.player1)
         connected, _ = await communicator.connect()
         self.assertTrue(connected)
-        self.assertEqual(await communicator.receive_from(), "connection enabled")
+        self.assertEqual(
+            await recv(communicator),
+            {"type": "connected", "message": "connection enabled"},
+        )
         await communicator.disconnect()
 
     async def test_admin_can_connect_without_being_in_a_team(self):
@@ -207,6 +257,58 @@ class ConnectionTests(BaseSessionTestCase):
         connected, code = await communicator.connect()
         self.assertFalse(connected)
         self.assertEqual(code, 4003)
+
+    async def test_room_open_or_started_accepts_members(self):
+        await self.get_ready(self.team_a)
+        for status in (OPEN_STATUS, START_STATUS):
+            with self.subTest(status=status):
+                await Game.objects.filter(pk=self.game.pk).aupdate(status=status)
+                async with open_socket(self.player1):
+                    pass
+
+    async def test_closed_room_is_refused(self):
+        await Game.objects.filter(pk=self.game.pk).aupdate(status=CLOSED_STATUS)
+        communicator = build_communicator(GAME_CODE, self.player1)
+
+        connected, _ = await communicator.connect()
+        self.assertTrue(connected)
+        self.assert_error(
+            await recv(communicator),
+            "You don't have the autorization to enter this room.",
+        )
+        close = await communicator.receive_output()
+        self.assertEqual(close["type"], "websocket.close")
+        await communicator.disconnect()
+
+    async def test_team_list_is_sent_on_connect(self):
+        async with open_socket(self.player1) as p1:
+            self.assertCountEqual(
+                p1.team_list,
+                [
+                    {"teams_name": "Team A", "ready": False},
+                    {"teams_name": "Team B", "ready": False},
+                ],
+            )
+
+    async def test_team_list_is_broadcast_to_the_room_when_someone_joins(self):
+        first = build_communicator(GAME_CODE, self.admin)
+        await first.connect()
+        self.assertEqual(
+            await recv(first),
+            {"type": "connected", "message": "connection enabled"},
+        )
+        self.assertEqual((await recv(first))["type"], "team_list")  # its own join
+
+        second = build_communicator(GAME_CODE, self.player1)
+        await second.connect()
+        self.assertEqual(
+            await recv(second), {"type": "connected", "message": "connection enabled"}
+        )
+        self.assertEqual((await recv(second))["type"], "team_list")  # its own join
+        self.assertEqual((await recv(first))["type"], "team_list")  # broadcast to first
+
+        await first.disconnect()
+        await second.disconnect()
 
 
 # --------------------------------------------------------------------------
@@ -254,7 +356,7 @@ class MessageValidationTests(BaseSessionTestCase):
 
         await self.game.arefresh_from_db()
         self.assertIsNone(self.game.question_timer_id)
-        self.assertNotEqual(self.game.status, "Start")
+        self.assertNotEqual(self.game.status, START_STATUS)
 
     async def test_admin_cannot_use_player_actions(self):
         async with open_socket(self.admin) as admin:
@@ -290,7 +392,7 @@ class AdminActionsTests(BaseSessionTestCase):
             self.assertEqual(await recv(player), expected)
 
         await self.game.arefresh_from_db()
-        self.assertEqual(self.game.status, "Start")
+        self.assertEqual(self.game.status, START_STATUS)
 
         timer = await self.get_timer()
         self.assertEqual(timer.question_id, self.q1.id)
@@ -302,7 +404,7 @@ class AdminActionsTests(BaseSessionTestCase):
             self.assertEqual((await self.get_game_team(team)).life, 4)
 
     async def test_start_game_without_questions(self):
-        empty_game = await Game.objects.acreate(code="EMPTY1")
+        empty_game = await Game.objects.acreate(code="EMPTY1", status=OPEN_STATUS)
         await empty_game.pools.aadd(await Pool.objects.acreate())
 
         async with open_socket(self.admin, code="EMPTY1") as admin:
@@ -315,6 +417,7 @@ class AdminActionsTests(BaseSessionTestCase):
     # ---- pause / resume ---------------------------------------------------
     async def test_pause_then_resume(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with (
             open_socket(self.admin) as admin,
@@ -414,6 +517,7 @@ class AdminActionsTests(BaseSessionTestCase):
     async def test_next_question_after_timer_ends(self):
         await self.start_game_in_db()
         await self.expire_timer()
+        await self.get_ready(self.team_a)
         await self.set_timer(accumulated_pause=12)
         await GameTeam.objects.filter(game=self.game).aupdate(life=0)
 
@@ -472,6 +576,7 @@ class AdminActionsTests(BaseSessionTestCase):
     async def test_end_timer_reveals_answer_to_everybody(self):
         await self.start_game_in_db()
         await self.expire_timer()
+        await self.get_ready(self.team_a)
 
         async with (
             open_socket(self.admin) as admin,
@@ -553,6 +658,8 @@ class PlayerActionsTests(BaseSessionTestCase):
     # ---- answer: correct ---------------------------------------------------
     async def test_correct_answer_gives_a_point_and_broadcasts_leaderboard(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
+        await self.get_ready(self.team_b)
 
         async with open_socket(self.player1) as p1, open_socket(self.player3) as p3:
             await send_action(p1, "answer", answer="Paris")
@@ -577,6 +684,7 @@ class PlayerActionsTests(BaseSessionTestCase):
 
     async def test_answer_tolerates_case_spaces_and_small_typos(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
         answers = ("Paris", "paris", "  Paris  ", "Pariss")
 
         async with open_socket(self.player1) as p1:
@@ -591,6 +699,7 @@ class PlayerActionsTests(BaseSessionTestCase):
     # ---- answer: wrong -----------------------------------------------------
     async def test_wrong_answer_removes_a_life(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1:
             await send_action(p1, "answer", answer="Lyon")
@@ -605,6 +714,7 @@ class PlayerActionsTests(BaseSessionTestCase):
 
     async def test_lives_are_shared_by_the_whole_team(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1, open_socket(self.player2) as p2:
             await send_action(p1, "answer", answer="Lyon")
@@ -617,6 +727,7 @@ class PlayerActionsTests(BaseSessionTestCase):
 
     async def test_no_more_life_blocks_further_answers(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1:
             for _ in range(2):
@@ -646,6 +757,7 @@ class PlayerActionsTests(BaseSessionTestCase):
     # ---- answer: refused ---------------------------------------------------
     async def test_answer_invalid_payload(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1:
             for answer in (None, 123, "", "   "):
@@ -672,6 +784,7 @@ class PlayerActionsTests(BaseSessionTestCase):
     async def test_answer_after_timer_expired(self):
         await self.start_game_in_db()
         await self.expire_timer()
+        await self.get_ready(self.team_a)
 
         async with open_socket(self.player1) as p1:
             await send_action(p1, "answer", answer="Paris")
@@ -683,6 +796,7 @@ class PlayerActionsTests(BaseSessionTestCase):
     # ---- leaderboard -------------------------------------------------------
     async def test_leaderboard_ranks_ties_and_ignores_invalid_teams(self):
         await self.start_game_in_db()
+        await self.get_ready(self.team_a)
 
         team_c = await Team.objects.acreate(name="Team C", is_valid=True)
         team_d = await Team.objects.acreate(name="Team D", is_valid=False)
@@ -749,6 +863,19 @@ class PlayerActionsTests(BaseSessionTestCase):
             open_socket(self.admin) as admin,
         ):
             await send_action(p1, "get_ready")
-            self.assertEqual((await recv(admin))["message"], 1)
+            self.assertEqual((await recv_skip_team_list(admin))["message"], 1)
             await send_action(p3, "get_ready")
-            self.assertEqual((await recv(admin))["message"], 2)
+            self.assertEqual((await recv_skip_team_list(admin))["message"], 2)
+
+    async def test_team_list_is_updated_when_a_team_gets_ready(self):
+        async with open_socket(self.player1) as p1, open_socket(self.admin) as admin:
+            await send_action(p1, "get_ready")
+
+            message = await recv_type(admin, "team_list")
+            self.assertCountEqual(
+                message["message"],
+                [
+                    {"teams_name": "Team A", "ready": True},
+                    {"teams_name": "Team B", "ready": False},
+                ],
+            )
