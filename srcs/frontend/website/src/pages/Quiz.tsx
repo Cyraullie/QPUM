@@ -49,6 +49,11 @@ export default function Quiz() {
     sendJson,
   } = useGameSocket(activeCode);
 
+  useEffect(() => {
+	if (state?.error != null)
+		setActiveCode("")
+  }, [state?.error, activeCode])
+
   function handleSessionCode() {
     if (!codeInput.trim()) return;
 
