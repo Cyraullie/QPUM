@@ -26,7 +26,7 @@ export default function QuizInformations({ superuser, regie, code, sendJson, qui
 
   return (
     <div className="grid grid-cols-3 gap-10 py-4" >
-      <ListTeam isInfo={true} superuser={superuser} regie={regie} />
+      <ListTeam isInfo={true} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} />
       <div className="col-span-2 flex flex-col">
         <GameRules />
         <div className="flex justify-center items-center flex-1  flex-col">

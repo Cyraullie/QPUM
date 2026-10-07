@@ -10,6 +10,7 @@ export type LeaderboardEntry = {
   rank: number;
   name: string;
   score: number;
+  is_ready: boolean;
 };
 
 export type QuizState = {

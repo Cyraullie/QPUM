@@ -22,7 +22,7 @@ export default function QuizElements({
   const [hearts, setHearts] = useState<boolean[]>([true, true, true, true]);
   const [gameOver, setGameOver] = useState(false);
 
- console.log(quizState)
+ console.log("caca", quizState)
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
   
@@ -107,7 +107,7 @@ export default function QuizElements({
   if (!question) {
     return <div className="p-6 text-center">En attente de la prochaine question...</div>;
   }
-
+  console.log(quizState.leaderboard)
   return (
     <div className="grid grid-cols-3 gap-10 py-4">
       <ListTeam isInfo={false} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} />

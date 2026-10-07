@@ -52,4 +52,5 @@ urlpatterns = [
     path("users/verification_status/", verification_status),
     path("users/me/", profile),
     path("users/teams/", list_team_pending),
+    #TODO add list of all leader like accountT from front
 ]

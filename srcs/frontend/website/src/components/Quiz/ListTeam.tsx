@@ -1,10 +1,9 @@
 import { FaCheck } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import type { leaderboardT } from "../../utils/type/leaderboardType";
-import { createFakeLeaderboard } from "../../utils/testFunction/createFakeLeaderboard";
 import type { LeaderboardEntry } from "../../api/context/QuizType";
 
-export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { isInfo: boolean, superuser: boolean, regie: boolean, leaderboard:LeaderboardEntry[] }) {
+export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { isInfo: boolean, superuser: boolean, regie: boolean, leaderboard:LeaderboardEntry[] | null }) {
   const yourTeam: leaderboardT = {
     id: 0,
     name: "carotte",
@@ -13,8 +12,9 @@ export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { is
     is_ready: false,
     is_qualified: false,
   }
-  const fakeLeaderboard = createFakeLeaderboard();
-  const sortedTeams = fakeLeaderboard.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
+
+  console.log(leaderboard)
+  const sortedTeams = leaderboard?.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
   const counter = 39;
 
   console.log(regie);
@@ -22,16 +22,16 @@ export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { is
   return (
     <div className="flex flex-col h-full">
       {superuser || regie ?
-        <p className="p-2">Nombre d'équipes prêtes : {counter}/{fakeLeaderboard.length}</p>
+        <p className="p-2">Nombre d'équipes prêtes : {counter}/{leaderboard?.length}</p>
         : null}
       <div className="max-flex-1 bordered mb-4 bg-base-100">
         {regie}
-        {sortedTeams.map((team, index) => {
+        {sortedTeams?.map((team, index) => {
           return (
             <div className={"flex p-4" +
               (team.name === yourTeam.name && (!superuser && !regie) ? " bg-accent text-accent-content" : "") +
               (isInfo ? " " :
-                (team.is_qualified ?
+                (index === 0 ||index === 1 ?
                   (team.name === yourTeam.name ?
                     " bg-warning text-warning-content"
                     :

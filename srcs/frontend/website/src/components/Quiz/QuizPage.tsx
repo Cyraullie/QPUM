@@ -22,10 +22,8 @@ export default function QuizPage(
   		quizState: QuizState;
 		setSessionState:(val:string) => void
 	}) {
-	console.log(status)
-	const [infoStage, setInfoStage] = useState<boolean>(status != "O");
 
-	console.log(regie)
+	const [infoStage, setInfoStage] = useState<boolean>(status != "S");
 	return (
 		<>
 			{infoStage ? 

@@ -320,8 +320,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.group_broadcast(self.admin_group, "ready", ready)
 
     async def send_team_list(self):
-        team_list = await self.get_list_team_ready()
-        await self.group_broadcast(self.group_name, "team_list", team_list)
+        team_list = await self.get_leaderboard()
+        await self.group_broadcast(self.group_name, "leaderboard", team_list)
 
     # ------------------------------------------------------------------
     # Database access (each method is self-contained and purely synchronous)
@@ -371,7 +371,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game_teams = []
 
         for teams in game_team:
-            game_teams.append({"teams_name": teams.team.name, "ready": teams.is_ready})
+            game_teams.append({"name": teams.team.name, "is_ready": teams.is_ready})
 
         return game_teams
 
@@ -483,7 +483,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         top_teams = (
             GameTeam.objects.filter(game__code=self.code, team__is_valid=True)
             .order_by("-score", "team__name")
-            .values("team__name", "score")[:10]
+            .values("team__name", "score", "is_ready")[:10]
         )
 
         leaderboard = []
@@ -498,6 +498,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
                     "rank": current_rank,
                     "name": game_team["team__name"],
                     "score": game_team["score"],
+                    "is_ready": game_team["is_ready"]
                 }
             )
             previous_score = game_team["score"]
