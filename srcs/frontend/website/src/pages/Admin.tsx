@@ -6,7 +6,7 @@ export default function Admin() {
   return (
     <div className=" page-content">
       <div className="grid grid-cols-2 gap-8 py-4">
-        <div className="bordered p-4 bg-base-100">
+        <div className="bordered p-4 bg-base-100 pb-8">
           <h1 className="text-center">Gestion des questions</h1>
           <div className="flex justify-center">
             <NavLink to={"/database"} className="btn">
@@ -14,15 +14,15 @@ export default function Admin() {
             </NavLink>
           </div>
         </div>
-        <div className="bordered p-4 bg-base-100">
-          <h1 className="text-center">Gestion des inscriptions et comptes</h1>
+        <div className="bordered p-4 bg-base-100 pb-8">
+          <h1 className="text-center">Gestion des comptes</h1>
           <div className="flex justify-center">
             <NavLink to={"/account-mgmt"} className="btn">
               <FaArrowRight />
             </NavLink>
           </div>
         </div>
-        <div className="bordered p-4 bg-base-100">
+        <div className="bordered p-4 bg-base-100 pb-8">
           <h1 className="text-center">Gestion des sessions</h1>
           <div className="flex justify-center">
             <NavLink to={"/session-mgmt"} className="btn">
@@ -30,7 +30,7 @@ export default function Admin() {
             </NavLink>
           </div>
         </div>
-        <div className="bordered p-4 bg-base-100">
+        <div className="bordered p-4 bg-base-100 pb-8">
           <h1 className="text-center">Gestion des équipes</h1>
           <div className="flex justify-center">
             <NavLink to={"/team-mgmt"} className="btn">
@@ -38,7 +38,7 @@ export default function Admin() {
             </NavLink>
           </div>
         </div>
-        <div className="bordered p-4 bg-base-100 col-span-2">
+        <div className="bordered p-4 bg-base-100 col-span-2 pb-8">
           <h1 className="text-center">Lancer une session</h1>
           <div className="flex justify-center">
             <NavLink to={"/ingame-mgmt"} className="btn">

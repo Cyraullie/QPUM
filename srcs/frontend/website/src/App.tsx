@@ -16,6 +16,7 @@ import QuestionsDatabase from "./components/Admin/QuestionsDatabase";
 import AccountMgmt from "./components/Admin/AccountMgmt";
 import InGameMgmt from "./components/Admin/InGameMgmt";
 import VerifyEmail from "./pages/VerifyEmail";
+import AboutUs from "./pages/AboutUs";
 import TeamMgmt from "./components/Admin/TeamMgmt";
 
 function App() {
@@ -39,6 +40,7 @@ function App() {
           <Route path="/ingame-mgmt" element={<InGameMgmt />} />
           <Route path="/team-mgmt" element={<TeamMgmt />} />
           <Route path="/admin" element={<Admin />} />
+          <Route path="/aboutus" element={<AboutUs />} />
           <Route path="/*" element={<NotFound />} />
         </Routes>
         <Footer />

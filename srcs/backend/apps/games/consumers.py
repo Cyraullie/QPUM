@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from apps.games.serializers import GameTeamSerializer, QuestionTimerSerializer
 from apps.users.models import User
+from apps.questions.models import Question
 
 from .models import Game, GameTeam, QuestionTimer
 
@@ -22,6 +23,7 @@ ADMIN_ACTION_HANDLER = {
 PLAYER_ACTION_HANDLER = {
     "answer": "handle_answer",
     "complain": "handle_complain",
+    "get_ready": "handle_get_ready",
 }
 
 
@@ -43,6 +45,10 @@ def _get_game_team(code, user=None, username=None):
 
 def _user_group(user_id):
     return f"user_{user_id}"
+
+
+def _game_questions(game):
+    return Question.objects.filter(pool__in=game.pools.all()).order_by("pool_id", "id")
 
 
 class SessionConsumer(AsyncWebsocketConsumer):
@@ -258,6 +264,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
             },
         )
 
+    async def handle_get_ready(self, payload):
+        await self.be_ready()
+        await self.send_ready_team()
+
     # ------------------------------------------------------------------
     # Async helpers that talk to the group
     # ------------------------------------------------------------------
@@ -289,6 +299,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
         question = await self.actual_question()
         await self.group_broadcast(self.group_name, "answer", question.answer)
 
+    async def send_ready_team(self):
+        ready = await self.get_team_ready()
+        await self.group_broadcast(self.admin_group, "ready", ready)
+
     # ------------------------------------------------------------------
     # Database access (each method is self-contained and purely synchronous)
     # ------------------------------------------------------------------
@@ -307,14 +321,24 @@ class SessionConsumer(AsyncWebsocketConsumer):
         Game.objects.filter(code=self.code).update(status=status)
 
     @database_sync_to_async
+    def be_ready(self):
+        game_team = _get_game_team(self.code, self.user)
+        game_team.is_ready = True
+        game_team.save()
+
+    @database_sync_to_async
+    def get_team_ready(self):
+        return GameTeam.objects.filter(game__code=self.code, is_ready=True).count()
+
+    @database_sync_to_async
     def actual_question(self):
         timer = _get_timer(self.code)
         return timer.question if timer else None
 
     @database_sync_to_async
     def first_question(self):
-        game = Game.objects.select_related("pool", "question_timer").get(code=self.code)
-        question = game.pool.questions.order_by("id").first()
+        game = Game.objects.select_related("question_timer").get(code=self.code)
+        question = _game_questions(game).first()
         if question is None:
             return False
 
@@ -332,9 +356,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def link_next_question(self):
-        game = Game.objects.select_related("pool", "question_timer").get(code=self.code)
+        game = Game.objects.select_related("question_timer").get(code=self.code)
         timer = game.question_timer
-        ids = list(game.pool.questions.order_by("id").values_list("id", flat=True))
+        ids = list(_game_questions(game).values_list("id", flat=True))
 
         index = ids.index(timer.question_id)
         if index + 1 >= len(ids):
@@ -370,7 +394,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def is_question_finished(self):
-        return _get_timer(self.code)).remaining_seconds() <= 0
+        return _get_timer(self.code).remaining_seconds() <= 0
 
     @database_sync_to_async
     def get_timer_data(self):
@@ -407,7 +431,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def reset_team_life(self):
-        GameTeam.objects.filter(game__code=self.code).update(life=3)
+        GameTeam.objects.filter(game__code=self.code).update(life=4)
 
     @database_sync_to_async
     def get_leaderboard(self):
