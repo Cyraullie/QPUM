@@ -9,7 +9,7 @@ export default function ListTeam({ isInfo, superuser, regie, leaderboard, readyC
 
   return (
     <div className="flex flex-col h-full">
-      {superuser || regie ?
+      {(superuser || regie) && isInfo ?
         <p className="p-2">Nombre d'équipes prêtes : {counter}/{leaderboard?.leaderboard?.length}</p>
         : null}
       <div className="max-flex-1 bordered mb-4 bg-base-100">
