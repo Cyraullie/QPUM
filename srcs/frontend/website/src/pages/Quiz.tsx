@@ -49,13 +49,13 @@ export default function Quiz() {
     sendJson,
   } = useGameSocket(activeCode);
 
-  useEffect(() => {
+  /*useEffect(() => {
 	if (yourAccount?.is_superuser)
 		return
 	//TODO Fix that when player want join and they cant the page reload infinitly
 	if (state?.error != null)
 		setActiveCode("")
-  }, [activeCode, state])
+  }, [activeCode, state])*/
 
   function handleSessionCode() {
     if (!codeInput.trim()) return;

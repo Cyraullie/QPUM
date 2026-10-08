@@ -1,20 +1,13 @@
 import { FaCheck } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import type { leaderboardT } from "../../utils/type/leaderboardType";
-import type { LeaderboardEntry } from "../../api/context/QuizType";
+import type { LeaderboardData, LeaderboardEntry } from "../../api/context/QuizType";
 
-export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { isInfo: boolean, superuser: boolean, regie: boolean, leaderboard:LeaderboardEntry[] | null }) {
-  const yourTeam: leaderboardT = {
-    id: 0,
-    name: "carotte",
-    score: 34,
-    rank: 5,
-    is_ready: false,
-    is_qualified: false,
-  }
+export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { isInfo: boolean, superuser: boolean, regie: boolean, leaderboard:LeaderboardData | null }) {
+  const yourTeam = leaderboard?.team_rank
 
   console.log(leaderboard)
-  const sortedTeams = leaderboard?.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
+  const sortedTeams = leaderboard?.leaderboard?.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
   const counter = 39;
 
   console.log(regie);
@@ -22,17 +15,17 @@ export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { is
   return (
     <div className="flex flex-col h-full">
       {superuser || regie ?
-        <p className="p-2">Nombre d'équipes prêtes : {counter}/{leaderboard?.length}</p>
+        <p className="p-2">Nombre d'équipes prêtes : {counter}/{leaderboard?.leaderboard?.length}</p>
         : null}
       <div className="max-flex-1 bordered mb-4 bg-base-100">
         {regie}
         {sortedTeams?.map((team, index) => {
           return (
             <div className={"flex p-4" +
-              (team.name === yourTeam.name && (!superuser && !regie) ? " bg-accent text-accent-content" : "") +
+              (team.name === yourTeam?.name && (!superuser && !regie) ? " bg-accent text-accent-content" : "") +
               (isInfo ? " " :
                 (index === 0 ||index === 1 ?
-                  (team.name === yourTeam.name ?
+                  (team.name === yourTeam?.name ?
                     " bg-warning text-warning-content"
                     :
                     " text-warning")
@@ -56,15 +49,15 @@ export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { is
           (isInfo ?
             " bg-accent text-accent-content"
             :
-            (yourTeam.is_qualified ? " bg-warning text-warning-content"
+            (yourTeam?.rank == 1 || yourTeam?.rank == 2 ? " bg-warning text-warning-content"
               : " bg-accent text-accent-content"))
         }>
-          <div className="flex w-full justify-start">{yourTeam.rank}</div>
-          <div className="flex w-full justify-center">{yourTeam.name}</div>
+          <div className="flex w-full justify-start">{yourTeam?.rank}</div>
+          <div className="flex w-full justify-center">{yourTeam?.name}</div>
           {isInfo ?
-            <div className="flex w-full justify-end items-center">{yourTeam.is_ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" scale={1.5} />}</div>
+            <div className="flex w-full justify-end items-center">{yourTeam?.is_ready ? <FaCheck className="inline bg-success rounded-2xl p-1 h-6 w-6" /> : <FaXmark className="inline bg-error p-1 rounded-2xl h-6 w-6" scale={1.5} />}</div>
             :
-            <div className="flex w-full justify-end size-6">{yourTeam.score}</div>
+            <div className="flex w-full justify-end size-6">{yourTeam?.score}</div>
           }
         </div>
       )}
