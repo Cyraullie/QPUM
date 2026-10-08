@@ -294,8 +294,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     async def handle_get_ready(self, payload):
         await self.be_ready()
+        await self.send_leaderboard()
         await self.send_ready_team()
-        await self.send_team_list()
 
     # ------------------------------------------------------------------
     # Async helpers that talk to the group

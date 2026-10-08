@@ -8,7 +8,6 @@ export default function QuizInformations({ superuser, regie, code, sendJson, qui
   const [hasClickedStart, setHasClickedStart] = useState<boolean>(false);
   const confirmModalRef = useRef<HTMLDialogElement>(null);
   const confirmModalStartRef = useRef<HTMLDialogElement>(null);
-  console.log(regie)
 	//TODO: for the back -> make function to list all team
 
   function handleReady() {
@@ -26,7 +25,7 @@ export default function QuizInformations({ superuser, regie, code, sendJson, qui
 
   return (
     <div className="grid grid-cols-3 gap-10 py-4" >
-      <ListTeam isInfo={true} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} />
+      <ListTeam isInfo={true} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} readyCount={quizState.readyCount} />
       <div className="col-span-2 flex flex-col">
         <GameRules />
         <div className="flex justify-center items-center flex-1  flex-col">

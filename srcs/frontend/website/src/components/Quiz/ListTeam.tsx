@@ -1,16 +1,11 @@
 import { FaCheck } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
-import type { leaderboardT } from "../../utils/type/leaderboardType";
-import type { LeaderboardData, LeaderboardEntry } from "../../api/context/QuizType";
+import type { LeaderboardData } from "../../api/context/QuizType";
 
-export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { isInfo: boolean, superuser: boolean, regie: boolean, leaderboard:LeaderboardData | null }) {
+export default function ListTeam({ isInfo, superuser, regie, leaderboard, readyCount }: { isInfo: boolean, superuser: boolean, regie: boolean, leaderboard:LeaderboardData | null, readyCount:number | null }) {
   const yourTeam = leaderboard?.team_rank
-
-  console.log(leaderboard)
   const sortedTeams = leaderboard?.leaderboard?.slice().sort((a, b) => a.rank - b.rank).slice(0, 10);
-  const counter = 39;
-
-  console.log(regie);
+  const counter = readyCount;
 
   return (
     <div className="flex flex-col h-full">
@@ -22,7 +17,7 @@ export default function ListTeam({ isInfo, superuser, regie, leaderboard }: { is
         {sortedTeams?.map((team, index) => {
           return (
             <div className={"flex p-4" +
-              (team.name === yourTeam?.name && (!superuser && !regie) ? " bg-accent text-accent-content" : "") +
+              (team.name === yourTeam?.name && (!superuser && !regie) ? " bg-accent text-accent-content " + (index == 0 ? "rounded-t-2xl" : (index == 1 ? "rounded-b-2xl" : ""))  : "") +
               (isInfo ? " " :
                 (index === 0 ||index === 1 ?
                   (team.name === yourTeam?.name ?
