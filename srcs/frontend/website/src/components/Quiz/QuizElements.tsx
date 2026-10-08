@@ -4,7 +4,7 @@ import { FaCheck, FaHandPaper, FaHeart, FaHeartBroken } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
 import type { QuizState } from "../../api/context/QuizType";
-
+//TODO add modal to end session with qualified and bravo message
 export default function QuizElements({
   superuser,
   regie,
@@ -100,7 +100,7 @@ export default function QuizElements({
     console.log("quizState", quizState)
     sendJson("next")
     setShowAnswer(false)
-    
+
   }
 
   function handleAnswer() {
