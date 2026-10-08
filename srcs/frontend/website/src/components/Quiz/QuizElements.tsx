@@ -94,6 +94,12 @@ export default function QuizElements({
     }
   };
 
+  function handleNextQuestion() {
+    if (!showAnswer) return;
+    console.log("test")
+    console.log("quizState", quizState)
+  }
+
   function handleAnswer() {
     if (answer.trim().length === 0 || inputsDisabled) return;
     sendJson("answer", { answer });
@@ -168,9 +174,20 @@ export default function QuizElements({
               ) : null}
             </div>
           )}
-          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} />
+          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} superuser={superuser}/>
         </div>
-        {superuser || regie ? null : (
+        {superuser || regie ? 
+        (
+          <div className="flex justify-center join w-full py-2">
+            <button
+              onClick={handleNextQuestion}
+              className={"btn join-item" + (!showAnswer ? " btn-disabled" : "")}
+              disabled={!showAnswer}
+            >
+              Question suivante
+            </button>
+          </div>
+        ) : (
           <div className="flex justify-center join w-full py-2">
             <label className="input join-item w-full">
               <input
