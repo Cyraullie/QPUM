@@ -198,6 +198,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.set_game_status("S")
         await self.reset_team_life()
         await self.send_question_informations()
+        await self.send_question_timer()
 
     async def handle_next_question(self, payload):
         if not await self.ensure_started():
@@ -211,6 +212,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         await self.reset_team_life()
         await self.send_question_informations()
+        await self.send_question_timer()
 
     async def handle_pause_question(self, payload):
         if not await self.ensure_started():
