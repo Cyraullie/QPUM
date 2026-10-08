@@ -21,7 +21,7 @@ export default function Info() {
         <p className="text-center">Des parkings ?</p>
       </div>
       <h2 className="mt-8">Comment s'inscrire à l'événement Questions pour un MAjorant ?</h2>
-      <p className="py-4">Sur la page principale <NavLink to={"/"} className="link-hover">(home)</NavLink>, vous pouvez trouver deux manières de vous inscrire selon si vous êtes un spectateur ou un participant.
+      <p>Sur la page principale <NavLink to={"/"} className="link-hover">(home)</NavLink>, vous pouvez trouver deux manières de vous inscrire selon si vous êtes un spectateur ou un participant.
         <br />
         <br />
         Si vous souhaitez uniquement regarder l'événement, cliquez sur le bouton "S'inscrire comme spectateur".
@@ -35,6 +35,8 @@ export default function Info() {
         <br />
         Une fois une équipe rejointe ou créée, si vous êtes le leader de votre équipe, vous pouvez vous inscrire à autant de session que vous voulez. Les sessions sont les phases de qualifications qui permettent d'accéder à la finale du soir.
       </p>
+      <h2 className="mt-8">Règles de Questions pour un MAjorant</h2>
+      <p className="py-4">idk</p>
     </div >
   );
 }
