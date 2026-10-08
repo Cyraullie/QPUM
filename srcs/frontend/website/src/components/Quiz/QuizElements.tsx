@@ -98,6 +98,9 @@ export default function QuizElements({
     if (!showAnswer) return;
     console.log("test")
     console.log("quizState", quizState)
+    sendJson("next")
+    setShowAnswer(false)
+    
   }
 
   function handleAnswer() {
@@ -174,7 +177,7 @@ export default function QuizElements({
               ) : null}
             </div>
           )}
-          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} superuser={superuser}/>
+          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson}/>
         </div>
         {superuser || regie ? 
         (

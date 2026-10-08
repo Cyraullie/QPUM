@@ -21,9 +21,14 @@ export default function Timer({
 	}
 
 	useEffect(() => {
-		setTimeLeft(totalTime);
+		if (!timer) {
+			return;
+		}
+
+		setTimeLeft(timer.duration_seconds);
 		setIsTimedOut(false);
-	}, [totalTime]);
+		setShowAnswer(false);
+	}, [timer?.started_at]);
 
 	useEffect(() => {
 		if (isTimedOut || timeLeft <= 0) {
