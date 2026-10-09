@@ -100,10 +100,23 @@ async def send_action(communicator, action, **payload):
 _room_sockets = {}  # code -> communicators currently connected to that room
 
 
+async def rejoin_types(code):
+    """Messages sent on connect when the game is already running."""
+    game = await Game.objects.aget(code=code)
+    if game.status == START_STATUS and game.question_timer_id:
+        return ["question", "timer"]
+    return []
+
+
+async def read_leaderboard(communicator):
+    message = await recv(communicator)
+    assert message["type"] == ROOM_STATE_TYPE, message
+    communicator.room_state = message["message"]
+
+
 @asynccontextmanager
 async def open_socket(user, code=GAME_CODE):
-    """Connect, consume the greeting and the room-state broadcast(s) of the join,
-    and always disconnect at the end."""
+    """Connect, consume everything the join triggers, always disconnect."""
     communicator = build_communicator(code, user)
     connected, _ = await communicator.connect()
     assert connected, "the connection was refused"
@@ -111,17 +124,18 @@ async def open_socket(user, code=GAME_CODE):
         greeting = await recv(communicator)
         assert greeting == CONNECTED_MESSAGE, f"unexpected greeting: {greeting}"
 
-        # the newcomer gets the room state...
-        message = await recv(communicator)
-        assert message["type"] == ROOM_STATE_TYPE, message
-        communicator.room_state = message["message"]
+        # running game: question + timer, sent to the newcomer only
+        communicator.rejoin = {}
+        for expected in await rejoin_types(code):
+            message = await recv(communicator)
+            assert message["type"] == expected, message
+            communicator.rejoin[expected] = message
 
-        # ...and so does everybody already in the room
+        # the leaderboard goes to the whole room, newcomer included
+        await read_leaderboard(communicator)
         room = _room_sockets.setdefault(code, [])
         for other in room:
-            broadcast = await recv(other)
-            assert broadcast["type"] == ROOM_STATE_TYPE, broadcast
-            other.room_state = broadcast["message"]
+            await read_leaderboard(other)
 
         room.append(communicator)
         try:
@@ -132,8 +146,6 @@ async def open_socket(user, code=GAME_CODE):
         try:
             await communicator.disconnect()
         except asyncio.CancelledError:
-            # the consumer was already killed by a receive timeout: keep the
-            # real error instead of this secondary one
             pass
 
 

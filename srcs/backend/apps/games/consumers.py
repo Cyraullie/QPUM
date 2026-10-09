@@ -99,6 +99,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
         await self.send_leaderboard()
 
+        if await self.get_game_status() == "S":
+            await self.send_question_informations_to_me()
+            await self.send_question_timer_to_me()
+
     async def disconnect(self, close_code):
         if not hasattr(self, "group_name"):
             return
@@ -267,6 +271,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
             return
         if await self.is_question_finished():
             return await self.error("Time is up.")
+        if await self.is_paused():
+            return await self.error("Question is paused.")
         if await self.get_life() <= 0:
             return await self.send_json("no_life", "Game Over, no more life")
 
@@ -350,6 +356,21 @@ class SessionConsumer(AsyncWebsocketConsumer):
         team_list = await self.get_leaderboard()
         await self.group_broadcast(self.group_name, "leaderboard", team_list)
 
+    async def send_question_informations_to_me(self):
+        """Current question, sent only to the socket that just connected."""
+        question = await self.actual_question()
+        if not question:
+            return
+        await self.send_json(
+            "question", {"type": question.type, "question": question.question}
+        )
+
+    async def send_question_timer_to_me(self):
+        """Current timer state, sent only to the socket that just connected."""
+        if not await self.actual_question():  # no timer yet: nothing to serialize
+            return
+        await self.send_json("timer", await self.get_timer_data())
+
     # ------------------------------------------------------------------
     # Database access (each method is self-contained and purely synchronous)
     # ------------------------------------------------------------------
@@ -377,6 +398,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def set_game_status(self, status: str):
         Game.objects.filter(code=self.code).update(status=status)
+
+    @database_sync_to_async
+    def get_game_status(self):
+        return Game.objects.get(code=self.code).status
 
     @database_sync_to_async
     def be_ready(self):
@@ -587,4 +612,3 @@ class SessionConsumer(AsyncWebsocketConsumer):
             "is_ready": game_team.is_ready,
             "is_qualified": game_team.team.is_qualified,
         }
-
