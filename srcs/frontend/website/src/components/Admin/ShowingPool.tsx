@@ -35,7 +35,7 @@ export default function ShowingPool({ pool, loadData }: { pool: poolT, loadData:
   }
 
   return (
-    <div className="bordered bg-base-100 collapse collapse-arrow mt-4">
+    <div className="bordered bg-base-100 collapse collapse-arrow my-4">
       <input type="checkbox" name="profile-radio" />
       <div className="collapse-title flex items-center gap-6 justify-center">
         <h3 className="text-center">Pool de question numéro {pool.id}</h3>
@@ -67,7 +67,7 @@ export default function ShowingPool({ pool, loadData }: { pool: poolT, loadData:
         {showNewQuestion ?
           (
             <div className="p-4 w-full flex flex-col gap-2 bordered">
-              <input className="input w-full" type="text" onChange={(e) => setCreatedQuestionText(e.target.value)}  value={createdQuestionText} placeholder="La question" required />
+              <input className="input w-full" type="text" onChange={(e) => setCreatedQuestionText(e.target.value)} value={createdQuestionText} placeholder="La question" required />
               <input className="input w-full" type="text" onChange={(e) => setCreatedAnswerText(e.target.value)} value={createdAnswerText} placeholder="La réponse" required />
               <div className="flex justify-end">
                 <button className="btn " onClick={createNewQuestion}>Confirmer</button>
