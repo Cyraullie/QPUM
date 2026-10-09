@@ -134,7 +134,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 "message": {**message, "team_rank": await self.get_team_rank()},
             }
         await self.send(text_data=json.dumps(payload))
-    #async def broadcast(self, event):
+
+    # async def broadcast(self, event):
     #    """Handler for every group_send: forwards the payload to the client."""
     #    await self.send(text_data=json.dumps(event["payload"]))
 
@@ -160,7 +161,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if data.get("type") != "action":
             return await self.error("Unknown message type")
-    
+
         payload = data.get("payload") or {}
         if not isinstance(payload, dict):
             return await self.error("invalid payload")
@@ -561,7 +562,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
             previous_score = game_team["score"]
 
         return leaderboard
-            
 
     @database_sync_to_async
     def get_team_rank(self):
@@ -580,4 +580,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
             ).count()
             + 1
         )
-        return {"name": game_team.team.name, "score": game_team.score, "rank": rank, "is_ready": game_team.is_ready, "is_qualified": game_team.team.is_qualified}
+        return {
+            "name": game_team.team.name,
+            "score": game_team.score,
+            "rank": rank,
+            "is_ready": game_team.is_ready,
+            "is_qualified": game_team.team.is_qualified,
+        }
+

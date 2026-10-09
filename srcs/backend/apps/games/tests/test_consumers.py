@@ -338,12 +338,26 @@ class ConnectionTests(BaseSessionTestCase):
     async def test_leaderboard_is_sent_on_connect(self):
         async with open_socket(self.player1) as p1:
             self.assertEqual(
-                p1.room_state,
+                p1.room_state["leaderboard"],
                 [
                     {"rank": 1, "name": "Team A", "score": 0, "is_ready": False},
                     {"rank": 1, "name": "Team B", "score": 0, "is_ready": False},
                 ],
             )
+            self.assertEqual(
+                p1.room_state["team_rank"],
+                {
+                    "name": "Team A",
+                    "score": 0,
+                    "rank": 1,
+                    "is_ready": False,
+                    "is_qualified": False,
+                },
+            )
+
+    async def test_admin_has_no_team_rank(self):
+        async with open_socket(self.admin) as admin:
+            self.assertIsNone(admin.room_state["team_rank"])
 
     async def test_leaderboard_is_broadcast_to_the_room_when_someone_joins(self):
         first = build_communicator(GAME_CODE, self.admin)
@@ -789,21 +803,47 @@ class PlayerActionsTests(BaseSessionTestCase):
         await self.get_ready(self.team_b)
 
         async with open_socket(self.player1) as p1, open_socket(self.player3) as p3:
-            await send_action(p1, "answer", answer="Paris")
+            await send_action(
+                p1, "answer", answer="Paris"
+            )  # <- cette ligne doit être là, avant collect
 
             by_type = {m["type"]: m for m in await collect(p1, 2)}
             self.assertEqual(set(by_type), {"correct", "leaderboard"})
             self.assertEqual(by_type["correct"]["message"], "Correct response !")
+
+            board = by_type["leaderboard"]["message"]
             self.assertEqual(
-                by_type["leaderboard"]["message"],
+                board["leaderboard"],
                 [
                     {"rank": 1, "name": "Team A", "score": 1, "is_ready": True},
                     {"rank": 2, "name": "Team B", "score": 0, "is_ready": True},
                 ],
             )
+            self.assertEqual(
+                board["team_rank"],
+                {
+                    "name": "Team A",
+                    "score": 1,
+                    "rank": 1,
+                    "is_ready": True,
+                    "is_qualified": False,
+                },
+            )
 
-            # the whole room gets the new leaderboard
-            self.assertEqual(await recv(p3), by_type["leaderboard"])
+            # the whole room gets the same list, but each team sees its own rank
+            other = await recv(p3)
+            self.assertEqual(other["type"], "leaderboard")
+            self.assertEqual(other["message"]["leaderboard"], board["leaderboard"])
+            self.assertEqual(
+                other["message"]["team_rank"],
+                {
+                    "name": "Team B",
+                    "score": 0,
+                    "rank": 2,
+                    "is_ready": True,
+                    "is_qualified": False,
+                },
+            )
 
         team = await self.get_game_team()
         self.assertEqual(team.score, 1)
@@ -940,14 +980,24 @@ class PlayerActionsTests(BaseSessionTestCase):
             await send_action(p1, "answer", answer="Paris")  # team A: 4 -> 5
             messages = await collect(p1, 2)
 
-        leaderboard = next(m for m in messages if m["type"] == "leaderboard")
+        message = next(m for m in messages if m["type"] == "leaderboard")["message"]
         self.assertEqual(
-            leaderboard["message"],
+            message["leaderboard"],
             [
                 {"rank": 1, "name": "Team A", "score": 5, "is_ready": True},
                 {"rank": 1, "name": "Team B", "score": 5, "is_ready": False},
                 {"rank": 3, "name": "Team C", "score": 3, "is_ready": True},
             ],
+        )
+        self.assertEqual(
+            message["team_rank"],
+            {
+                "name": "Team A",
+                "score": 5,
+                "rank": 1,
+                "is_ready": True,
+                "is_qualified": False,
+            },
         )
 
     # ---- complain ----------------------------------------------------------
@@ -1008,6 +1058,11 @@ class PlayerActionsTests(BaseSessionTestCase):
             await send_action(p1, "get_ready")
 
             message = await recv_type(admin, ROOM_STATE_TYPE)
-            by_name = {t["name"]: t for t in message["message"]}
+            by_name = {t["name"]: t for t in message["message"]["leaderboard"]}
             self.assertTrue(by_name["Team A"]["is_ready"])
             self.assertFalse(by_name["Team B"]["is_ready"])
+            self.assertIsNone(message["message"]["team_rank"])  # admin: no team
+
+            # the player sees its own team as ready too
+            own = await recv_type(p1, ROOM_STATE_TYPE)
+            self.assertTrue(own["message"]["team_rank"]["is_ready"])
