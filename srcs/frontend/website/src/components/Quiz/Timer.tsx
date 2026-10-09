@@ -5,10 +5,12 @@ export default function Timer({
 	setShowAnswer,
 	timer,
 	sendJson,
+	pauseTimer
 }: {
 	setShowAnswer: Dispatch<SetStateAction<boolean>>;
 	timer: TimerData | null;
 	sendJson: (action: string, message?: object) => void;
+	pauseTimer: boolean;
 }) {
 	const totalTime = timer?.duration_seconds ?? 30;
 
@@ -41,11 +43,12 @@ export default function Timer({
 		}
 
 		const intervalId = setInterval(() => {
-			setTimeLeft((prev) => prev - 1);
+			if (!pauseTimer)
+				setTimeLeft((prev) => prev - 1);
 		}, 1000);
 
 		return () => clearInterval(intervalId);
-	}, [timeLeft, isTimedOut]);
+	}, [timeLeft, isTimedOut, pauseTimer]);
 
 	return (
 		<div

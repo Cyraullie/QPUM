@@ -21,7 +21,8 @@ export default function QuizElements({
   const [answer, setAnswer] = useState("");
   const [wrongAnswers, setWrongAnswers] = useState<string[]>([]);
   const [hearts, setHearts] = useState<boolean[]>([true, true, true, true]);
-  const [gameOver, setGameOver] = useState(false);
+  const [gameOver, setGameOver] = useState<boolean>(false);
+  const [pauseTimer, setPauseTimer] = useState<boolean>(false);
 
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
@@ -118,6 +119,12 @@ export default function QuizElements({
     sendJson("complain", { complain: type });
   }
 
+  function handlePauseResume() {
+	setPauseTimer(!pauseTimer)
+	sendJson("pause")
+  }
+
+
   if (!question) {
     return <div className="p-6 text-center">En attente de la prochaine question...</div>;
   }
@@ -198,17 +205,24 @@ export default function QuizElements({
               ) : null}
             </div>
           )}
-          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson}/>
+          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} pauseTimer={pauseTimer} />
         </div>
         {superuser || regie ? 
         (
-          <div className="flex justify-center join w-full py-2">
+          <div className="flex justify-between w-full py-2">
             <button
               onClick={handleNextQuestion}
-              className={"btn join-item" + (!showAnswer ? " btn-disabled" : "")}
+              className={"btn" + (!showAnswer ? " btn-disabled" : "")}
               disabled={!showAnswer}
             >
               Question suivante
+            </button>
+			
+            <button
+              onClick={handlePauseResume}
+              className={"btn"}
+            >
+              {pauseTimer ? "Resume" : "Pause"}
             </button>
           </div>
         ) : (
