@@ -26,7 +26,6 @@ class TeamListCreateView(APIView):
         if self.request.method == "GET":
             return [
                 IsAuthenticated(),
-                IsSuperUser(),
             ]
 
         return super().get_permissions()
