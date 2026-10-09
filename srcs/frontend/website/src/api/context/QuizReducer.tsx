@@ -16,6 +16,8 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
       return { ...base, leaderboard: message as QuizState["leaderboard"] };
     case "answer":
       return { ...base, answer: message as string };
+    case "qualify":
+      return { ...base, qualify: message as QuizState["qualify"] };
     case "correct":
       return { ...base, answerStatus: "correct" };
     case "incorrect":

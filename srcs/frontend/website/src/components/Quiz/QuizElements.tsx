@@ -25,6 +25,7 @@ export default function QuizElements({
 
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
+  const qualify = quizState.qualify;
   
   const [showAnswer, setShowAnswer] = useState<boolean>(revealedAnswer !== null);
 
@@ -106,7 +107,7 @@ export default function QuizElements({
 
   useEffect(() => {
 	endModalRef.current?.showModal()
-  }, [])
+  }, [quizState.qualify])
 
   function handleAnswer() {
     if (answer.trim().length === 0 || inputsDisabled) return;
@@ -162,8 +163,9 @@ export default function QuizElements({
 		<dialog id="deleteModalSession" ref={endModalRef} className="modal">
 			<div className="modal-box p-8 px-10">
 			<h2>Bravo aux qualifés</h2>
-			<p className="text-center p-2">{"qualifié1"}</p>
-			<p className="text-center p-2">{"qualifié2"}</p>
+			{quizState.qualify.map((qualif, index) => (
+				<p className="text-center p-2" key={index}>{qualif.name}</p>
+			))}
 			<div className="modal-action">
 				<button className="btn" onClick={() => endModalRef.current?.close()}> ok</button>
 			</div>
