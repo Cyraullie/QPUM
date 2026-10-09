@@ -17,6 +17,7 @@ export default function QuizElements({
   quizState: QuizState;
 }) {
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const endModalRef = useRef<HTMLDialogElement>(null);
   const [answer, setAnswer] = useState("");
   const [wrongAnswers, setWrongAnswers] = useState<string[]>([]);
   const [hearts, setHearts] = useState<boolean[]>([true, true, true, true]);
@@ -103,6 +104,10 @@ export default function QuizElements({
 
   }
 
+  useEffect(() => {
+	endModalRef.current?.showModal()
+  }, [])
+
   function handleAnswer() {
     if (answer.trim().length === 0 || inputsDisabled) return;
     sendJson("answer", { answer });
@@ -152,7 +157,21 @@ export default function QuizElements({
           </div>
         )}
         {//TODO change message like front
-        superuser || regie ? "" : userStay ? "" : (<p>Tu as quitté la page tu est bloqué pour cette question</p>)}
+        superuser || regie ? "" : userStay ? "" : (<p>Tu as quitté la page tu est bloqué pour cette question</p>
+		)}
+		<dialog id="deleteModalSession" ref={endModalRef} className="modal">
+			<div className="modal-box p-8 px-10">
+			<h2>Bravo aux qualifés</h2>
+			<p className="text-center p-2">{"qualifié1"}</p>
+			<p className="text-center p-2">{"qualifié2"}</p>
+			<div className="modal-action">
+				<button className="btn" onClick={() => endModalRef.current?.close()}> ok</button>
+			</div>
+			</div>
+			<form method="dialog" className="modal-backdrop">
+			<button>close</button>
+			</form>
+		</dialog>
         {superuser || regie ? null : <div className="flex-1"></div>}
         <div className="flex w-full justify-end py-2 gap-6 items-end">
           {superuser || regie ? null : (
