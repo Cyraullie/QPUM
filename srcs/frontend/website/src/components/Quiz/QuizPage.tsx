@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import QuizInformations from "./QuizInformations";
 import QuizElements from "./QuizElements";
 import type { QuizState } from "../../api/context/QuizType";
@@ -23,7 +23,11 @@ export default function QuizPage(
 		setSessionState:(val:string) => void
 	}) {
 
-	const [infoStage, setInfoStage] = useState<boolean>(status != "S");
+	const [infoStage, setInfoStage] = useState<boolean>(true);
+
+	useEffect(() => {
+		setInfoStage(quizState.question == null)
+	}, [quizState.question])
 	return (
 		<>
 			{infoStage ? 

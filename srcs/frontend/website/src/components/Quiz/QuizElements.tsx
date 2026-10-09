@@ -83,7 +83,7 @@ export default function QuizElements({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizState.eventID]);
 
-  const inputsDisabled = gameOver || showAnswer || !userStay || quizState.answerStatus === "correct";
+  const inputsDisabled = gameOver || showAnswer || !userStay || quizState.timer?.status === "paused" || quizState.answerStatus === "correct";
 
   const answerChange = (e: React.ChangeEvent<HTMLInputElement>) => setAnswer(e.target.value);
 
@@ -205,7 +205,7 @@ export default function QuizElements({
               ) : null}
             </div>
           )}
-          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} pauseTimer={pauseTimer} />
+          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} pauseTimer={quizState.timer?.status === "paused"} superuser={superuser}/>
         </div>
         {superuser || regie ? 
         (

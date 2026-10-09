@@ -5,12 +5,14 @@ export default function Timer({
 	setShowAnswer,
 	timer,
 	sendJson,
-	pauseTimer
+	pauseTimer,
+	superuser
 }: {
 	setShowAnswer: Dispatch<SetStateAction<boolean>>;
 	timer: TimerData | null;
 	sendJson: (action: string, message?: object) => void;
 	pauseTimer: boolean;
+	superuser:boolean;
 }) {
 	const totalTime = timer?.duration_seconds ?? 30;
 
@@ -18,7 +20,8 @@ export default function Timer({
 	const [isTimedOut, setIsTimedOut] = useState<boolean>(false);
 
 	function handleEnd() {
-		sendJson("timer");
+		if (superuser)
+			sendJson("timer");
 		console.log("end of timer");
 	}
 
