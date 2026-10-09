@@ -4,13 +4,13 @@ import { FaXmark } from "react-icons/fa6";
 import { getQuestionList } from "../../api/question";
 import { createSession } from "../../api/session";
 
-export default function NewSessionElmt({loadData}: {loadData:() => void}) {
+export default function NewSessionElmt({ loadData }: { loadData: () => void }) {
   const [pools, setPools] = useState<poolT[] | null>(null)
   const [whichPool, setWhichPool] = useState<number>(-1);
   const [valLimiter, setValLimiter] = useState<number>(1);
   const [selectedPools, setSelectedPools] = useState<poolT[]>([]);
   const [addingMsg, setAddingMsg] = useState<string>("");
-  const [start, setStart] = useState<string>(null);
+  const [start, setStart] = useState<string>("");
   const [end, setEnd] = useState<string>("");
   const [room, setRoom] = useState<string>("");
 
@@ -18,7 +18,7 @@ export default function NewSessionElmt({loadData}: {loadData:() => void}) {
     setValLimiter(e);
   }
 
-	function handleAdding() {
+  function handleAdding() {
     if (whichPool === -1) {
       setAddingMsg("Sélectionne une pool valide.");
       return;
@@ -26,27 +26,27 @@ export default function NewSessionElmt({loadData}: {loadData:() => void}) {
     if (selectedPools.length < valLimiter) {
       const found = selectedPools.find((pool) => pool.id === whichPool);
       if (found !== undefined) {
-      setAddingMsg("Cette pool est déjà ajoutée.");
+        setAddingMsg("Cette pool est déjà ajoutée.");
       } else {
-      const poolToAdd = pools?.find((pool) => pool.id === whichPool);
-      if (poolToAdd) {
-        setSelectedPools([...selectedPools, poolToAdd]);
-        setAddingMsg("");
-      }
+        const poolToAdd = pools?.find((pool) => pool.id === whichPool);
+        if (poolToAdd) {
+          setSelectedPools([...selectedPools, poolToAdd]);
+          setAddingMsg("");
+        }
       }
     } else {
       setAddingMsg("Il n'y a plus de places disponibles.");
     }
-	}
+  }
 
   useEffect(() => {
-	async function loadPools() {
-		
-		const data = await getQuestionList();
-		setPools(data);
-		
-	}
-	loadPools()
+    async function loadPools() {
+
+      const data = await getQuestionList();
+      setPools(data);
+
+    }
+    loadPools()
   }, [])
 
   useEffect(() => {
@@ -79,8 +79,8 @@ export default function NewSessionElmt({loadData}: {loadData:() => void}) {
     const endTime: string = addOneHour(startTime);
     const poolIds: number[] = selectedPools.map((pool) => pool.id);
     console.log({ startTime, endTime, roomName, selectedPools });
-    
-    //TODO need to change to array of pool to send when it's ready
+
+    //TODO: need to change to array of pool to send when it's ready
     await createSession(startTime, endTime, poolIds, roomName);
     loadData()
   }
@@ -123,16 +123,16 @@ export default function NewSessionElmt({loadData}: {loadData:() => void}) {
           <p>Combien de pools :</p>
           <div className="flex justify-center pt-2">
             <div className="w-full max-w-xs">
-              <input type="range" min={1} max={pools?.length} value={valLimiter} className="range w-full" onChange={(e) => handleChangeLimiter(Number(e.target.value))} step="1" />
+              <input type="range" min={1} max={start === "11:00 / CE 1 6" || start === "16:30 / CE 1 1" ? 2 : 1} value={valLimiter} className="range w-full" onChange={(e) => handleChangeLimiter(Number(e.target.value))} step="1" />
               <div className="flex justify-between px-2.5 mt-2 text-xs w-full">
-                {pools?.map((pool) => {
-                  return (
-                    <div className="flex flex-col text-center">
-                      <span>|</span>
-                      <span>{pools.indexOf(pool) + 1}</span>
-                    </div>
-                  );
-                })}
+                <div className="flex flex-col text-center">
+                  <span>|</span>
+                  <span>1</span>
+                </div>
+                <div className="flex flex-col text-center">
+                  <span>|</span>
+                  <span>2</span>
+                </div>
               </div>
             </div>
           </div>
@@ -154,7 +154,7 @@ export default function NewSessionElmt({loadData}: {loadData:() => void}) {
         </div>
       </div>
       <div className="flex justify-end pt-4">
-        <button className="btn" onClick={handleCreateSession} disabled={start == null}>Créer la session</button>
+        <button className="btn" onClick={handleCreateSession} disabled={start === "" || ((start === "11:00 / CE 1 6" || start === "16:30 / CE 1 1") && selectedPools?.length < 2) || selectedPools.length === 0}>Créer la session</button>
       </div>
     </div>
   );
