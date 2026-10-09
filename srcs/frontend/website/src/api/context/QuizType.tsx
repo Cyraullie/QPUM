@@ -11,12 +11,26 @@ export type LeaderboardEntry = {
   name: string;
   score: number;
   is_ready: boolean;
+  is_qualified: boolean;
+};
+
+export type TeamRank = {
+  rank: number;
+  name: string;
+  score: number;
+  is_ready: boolean;
+  is_qualified: boolean;
+};
+
+export type LeaderboardData = {
+  leaderboard: LeaderboardEntry[];
+  team_rank: TeamRank | null;
 };
 
 export type QuizState = {
   question: { type: string; question: string } | null;
   timer: TimerData | null;
-  leaderboard: LeaderboardEntry[];
+  leaderboard: LeaderboardData;
   answer: string | null; // la vraie réponse, révélée par l'admin
   answerStatus: "correct" | "incorrect" | "no_life" | null;
   readyCount: number | null;
@@ -27,7 +41,7 @@ export type QuizState = {
 export const initialQuizState: QuizState = {
   question: null,
   timer: null,
-  leaderboard: [],
+  leaderboard: { leaderboard: [], team_rank: null },
   answer: null,
   answerStatus: null,
   readyCount: null,

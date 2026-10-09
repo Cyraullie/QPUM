@@ -4,7 +4,7 @@ import { FaCheck, FaHandPaper, FaHeart, FaHeartBroken } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
 import type { QuizState } from "../../api/context/QuizType";
-
+//TODO add modal to end session with qualified and bravo message
 export default function QuizElements({
   superuser,
   regie,
@@ -22,7 +22,6 @@ export default function QuizElements({
   const [hearts, setHearts] = useState<boolean[]>([true, true, true, true]);
   const [gameOver, setGameOver] = useState(false);
 
- console.log("caca", quizState)
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
   
@@ -95,6 +94,15 @@ export default function QuizElements({
     }
   };
 
+  function handleNextQuestion() {
+    if (!showAnswer) return;
+    console.log("test")
+    console.log("quizState", quizState)
+    sendJson("next")
+    setShowAnswer(false)
+
+  }
+
   function handleAnswer() {
     if (answer.trim().length === 0 || inputsDisabled) return;
     sendJson("answer", { answer });
@@ -107,10 +115,10 @@ export default function QuizElements({
   if (!question) {
     return <div className="p-6 text-center">En attente de la prochaine question...</div>;
   }
-  console.log(quizState.leaderboard)
+
   return (
     <div className="grid grid-cols-3 gap-10 py-4">
-      <ListTeam isInfo={false} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} />
+      <ListTeam isInfo={false} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} readyCount={quizState.readyCount}/>
       <div className="col-span-2 flex flex-col">
         <div className="flex bordered w-full p-6 bg-base-100">
           <p className="text-center font-black w-full">{question.question}</p>
@@ -169,9 +177,20 @@ export default function QuizElements({
               ) : null}
             </div>
           )}
-          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} />
+          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson}/>
         </div>
-        {superuser || regie ? null : (
+        {superuser || regie ? 
+        (
+          <div className="flex justify-center join w-full py-2">
+            <button
+              onClick={handleNextQuestion}
+              className={"btn join-item" + (!showAnswer ? " btn-disabled" : "")}
+              disabled={!showAnswer}
+            >
+              Question suivante
+            </button>
+          </div>
+        ) : (
           <div className="flex justify-center join w-full py-2">
             <label className="input join-item w-full">
               <input

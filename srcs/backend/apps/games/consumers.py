@@ -7,7 +7,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from apps.games.serializers import GameTeamSerializer, QuestionTimerSerializer
-from apps.users.models import User, Team
+from apps.users.models import User, Team, Member
 from apps.questions.models import Question
 
 from .models import Game, GameTeam, QuestionTimer
@@ -97,7 +97,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send(
             text_data=json.dumps({"type": "connected", "message": "connection enabled"})
         )
-        await self.send_team_list()
+        await self.send_leaderboard()
 
     async def disconnect(self, close_code):
         if not hasattr(self, "group_name"):
@@ -126,8 +126,17 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     async def broadcast(self, event):
-        """Handler for every group_send: forwards the payload to the client."""
-        await self.send(text_data=json.dumps(event["payload"]))
+        payload = event["payload"]
+        message = payload.get("message")
+        if payload.get("type") == "leaderboard" and isinstance(message, dict):
+            payload = {
+                **payload,
+                "message": {**message, "team_rank": await self.get_team_rank()},
+            }
+        await self.send(text_data=json.dumps(payload))
+    #async def broadcast(self, event):
+    #    """Handler for every group_send: forwards the payload to the client."""
+    #    await self.send(text_data=json.dumps(event["payload"]))
 
     # ------------------------------------------------------------------
     # Incoming
@@ -140,7 +149,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         except json.JSONDecodeError:
             return await self.error("Invalid JSON")
 
-        if not isinstance(data, dict) or data.get("type") != "action":
+        if not isinstance(data, dict):
             return await self.error("Unknown message type")
 
         if data.get("type") == "ping":
@@ -149,6 +158,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
             )
             return
 
+        if data.get("type") != "action":
+            return await self.error("Unknown message type")
+    
         payload = data.get("payload") or {}
         if not isinstance(payload, dict):
             return await self.error("invalid payload")
@@ -187,6 +199,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.set_game_status("S")
         await self.reset_team_life()
         await self.send_question_informations()
+        await self.send_question_timer()
 
     async def handle_next_question(self, payload):
         if not await self.ensure_started():
@@ -200,6 +213,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         await self.reset_team_life()
         await self.send_question_informations()
+        await self.send_question_timer()
 
     async def handle_pause_question(self, payload):
         if not await self.ensure_started():
@@ -289,8 +303,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     async def handle_get_ready(self, payload):
         await self.be_ready()
+        await self.send_leaderboard()
         await self.send_ready_team()
-        await self.send_team_list()
 
     # ------------------------------------------------------------------
     # Async helpers that talk to the group
@@ -316,8 +330,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.group_broadcast(self.group_name, "timer", data)
 
     async def send_leaderboard(self):
-        leaderboard = await self.get_leaderboard()
-        await self.group_broadcast(self.group_name, "leaderboard", leaderboard)
+        leaderboard = await self.get_leaderboard()  # liste seule
+        await self.group_broadcast(
+            self.group_name,
+            "leaderboard",
+            {"leaderboard": leaderboard, "team_rank": None},
+        )
 
     async def send_answer(self):
         question = await self.actual_question()
@@ -543,3 +561,23 @@ class SessionConsumer(AsyncWebsocketConsumer):
             previous_score = game_team["score"]
 
         return leaderboard
+            
+
+    @database_sync_to_async
+    def get_team_rank(self):
+        if self.user.is_superuser:
+            return None
+        game_team = (
+            GameTeam.objects.filter(game__code=self.code, team__members=self.user)
+            .select_related("team")
+            .first()
+        )
+        if game_team is None:
+            return None
+        rank = (
+            GameTeam.objects.filter(
+                game__code=self.code, team__is_valid=True, score__gt=game_team.score
+            ).count()
+            + 1
+        )
+        return {"name": game_team.team.name, "score": game_team.score, "rank": rank, "is_ready": game_team.is_ready, "is_qualified": game_team.team.is_qualified}
