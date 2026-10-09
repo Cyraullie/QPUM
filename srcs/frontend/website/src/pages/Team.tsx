@@ -4,7 +4,7 @@ import type { accountT } from "../utils/type/accountType";
 import { FaXmark } from "react-icons/fa6";
 import createFakePendingList from "../utils/testFunction/createFakePendingList";
 import type { pendingT } from "../utils/type/pendingType";
-import { createTeam, getTeamsList } from "../api/team";
+import { createTeam, denyPlayer, getTeamsList, kickPlayer } from "../api/team";
 import type { teamT } from "../utils/type/teamType";
 import { getCurrentUser } from "../api/auth";
 
@@ -40,6 +40,18 @@ export default function Team() {
     await createTeam(createName);
     loadTeams()
     console.log("create team");
+  }
+
+  function handleAcceptMember(member)
+  {
+    
+  }
+
+  async function handleKickMember(member)
+  {
+
+    await kickPlayer(member.member_id)
+    loadTeams()
   }
 
   async function loadTeams() {
@@ -93,18 +105,34 @@ export default function Team() {
             <div className="w-1/2">
               <h3>Les membres de ton équipe</h3>
               <div className="w-full flex-col justify-center px-24">
-                {yourAccount?.team.members.map((member: { id: number, username: string, is_leader: boolean }) => {
+                {yourAccount?.team.members.map((member: { id: number, username: string, is_leader: boolean, is_pending: boolean }) => {
                   return (
                     <div className="flex items-center justify-between py-1">
                       <div className="w-full flex justify-center">{member.is_leader ? <FaCrown className="text-warning" /> : <div />}</div>
                       <p className="w-full text-center">{member.username}</p>
                       {yourAccount?.is_leader ?
                         <div className="w-full justify-center flex gap-2">
-                          {member.is_leader ? null : (member.is_pending ? <button className="btn"><FaCheck /></button> : null)}
-                          <button className="btn"><FaXmark /></button>
+                          {
+                            member.is_leader ? 
+                              null 
+                            : 
+                            (member.is_pending ?
+                              <button className="btn"onClick={() => handleAcceptMember(member)}><FaCheck />accept</button>
+                              : null
+                            )
+                          }
+                          <button className="btn" onClick={() => handleKickMember(member)}><FaXmark />kick</button>
                         </div>
                         :
-                        <div className="w-full py-1 flex justify-center">{yourAccount?.id === member.id ? <button className="btn"><FaXmark /></button> : <div className="py-4" />}</div>}
+                        <div className="w-full py-1 flex justify-center">
+                          {
+                          yourAccount?.id === member.id ?
+                            <button className="btn"><FaXmark /> leave</button> 
+                          :
+                            <div className="py-4" />
+                          }
+                        </div>
+                      }
                     </div>
                   );
                 })}
