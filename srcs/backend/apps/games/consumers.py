@@ -7,11 +7,12 @@ from django.db.models import F
 from django.utils import timezone
 
 from apps.games.serializers import GameTeamSerializer, QuestionTimerSerializer
-from apps.users.models import User
+from apps.users.models import User, Team
 from apps.questions.models import Question
 
 from .models import Game, GameTeam, QuestionTimer
-#TODO add message when session start to change windows
+
+# TODO add message when session start to change windows
 ADMIN_ACTION_HANDLER = {
     "start": "handle_start_game",
     "next": "handle_next_question",
@@ -85,6 +86,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not await self.is_room_open():
             await self.error("You don't have the autorization to enter this room.")
             await self.close()
+            return
 
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.channel_layer.group_add(_user_group(self.user.id), self.channel_name)
@@ -231,6 +233,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not await self.is_question_finished():
             return await self.error("The question is not yet finished.")
         await self.send_answer()
+        if await self.is_last_question():
+            await self.group_broadcast(
+                self.group_name, "qualify", await self.get_top_unqualified_teams()
+            )
+            await self.qualify_top_two()
+            await self.set_game_status("E")
 
     # ------------------------------------------------------------------
     # Player actions
@@ -376,9 +384,40 @@ class SessionConsumer(AsyncWebsocketConsumer):
         return game_teams
 
     @database_sync_to_async
+    def get_top_unqualified_teams(self):
+        game_teams = (
+            GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
+            .select_related("team")
+            .order_by("-score", "team__name")[:2]
+        )
+        return [
+            {"team_id": gt.team_id, "name": gt.team.name, "score": gt.score}
+            for gt in game_teams
+        ]
+
+    @database_sync_to_async
+    def qualify_top_two(self):
+        team_ids = list(
+            GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
+            .order_by("-score", "team__name")
+            .values_list("team_id", flat=True)[:2]
+        )
+        Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
+        return team_ids
+
+    @database_sync_to_async
     def actual_question(self):
         timer = _get_timer(self.code)
         return timer.question if timer else None
+
+    @database_sync_to_async
+    def is_last_question(self):
+        game = Game.objects.select_related("question_timer").get(code=self.code)
+        timer = game.question_timer
+        ids = list(_game_questions(game).values_list("id", flat=True))
+
+        index = ids.index(timer.question_id)
+        return index == len(ids) - 1
 
     @database_sync_to_async
     def first_question(self):
@@ -498,7 +537,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
                     "rank": current_rank,
                     "name": game_team["team__name"],
                     "score": game_team["score"],
-                    "is_ready": game_team["is_ready"]
+                    "is_ready": game_team["is_ready"],
                 }
             )
             previous_score = game_team["score"]
