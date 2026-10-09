@@ -11,7 +11,8 @@ from apps.users.models import User, Team, Member
 from apps.questions.models import Question
 
 from .models import Game, GameTeam, QuestionTimer
-#TODO add message when session start to change windows
+
+# TODO add message when session start to change windows
 ADMIN_ACTION_HANDLER = {
     "start": "handle_start_game",
     "next": "handle_next_question",
@@ -133,7 +134,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 "message": {**message, "team_rank": await self.get_team_rank()},
             }
         await self.send(text_data=json.dumps(payload))
-    #async def broadcast(self, event):
+
+    # async def broadcast(self, event):
     #    """Handler for every group_send: forwards the payload to the client."""
     #    await self.send(text_data=json.dumps(event["payload"]))
 
@@ -159,7 +161,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if data.get("type") != "action":
             return await self.error("Unknown message type")
-    
+
         payload = data.get("payload") or {}
         if not isinstance(payload, dict):
             return await self.error("invalid payload")
@@ -246,6 +248,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not await self.is_question_finished():
             return await self.error("The question is not yet finished.")
         await self.send_answer()
+        if await self.is_last_question():
+            await self.group_broadcast(
+                self.group_name, "qualify", await self.get_top_unqualified_teams()
+            )
+            await self.qualify_top_two()
+            await self.set_game_status("E")
 
     # ------------------------------------------------------------------
     # Player actions
@@ -395,9 +403,40 @@ class SessionConsumer(AsyncWebsocketConsumer):
         return game_teams
 
     @database_sync_to_async
+    def get_top_unqualified_teams(self):
+        game_teams = (
+            GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
+            .select_related("team")
+            .order_by("-score", "team__name")[:2]
+        )
+        return [
+            {"team_id": gt.team_id, "name": gt.team.name, "score": gt.score}
+            for gt in game_teams
+        ]
+
+    @database_sync_to_async
+    def qualify_top_two(self):
+        team_ids = list(
+            GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
+            .order_by("-score", "team__name")
+            .values_list("team_id", flat=True)[:2]
+        )
+        Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
+        return team_ids
+
+    @database_sync_to_async
     def actual_question(self):
         timer = _get_timer(self.code)
         return timer.question if timer else None
+
+    @database_sync_to_async
+    def is_last_question(self):
+        game = Game.objects.select_related("question_timer").get(code=self.code)
+        timer = game.question_timer
+        ids = list(_game_questions(game).values_list("id", flat=True))
+
+        index = ids.index(timer.question_id)
+        return index == len(ids) - 1
 
     @database_sync_to_async
     def first_question(self):
@@ -517,13 +556,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
                     "rank": current_rank,
                     "name": game_team["team__name"],
                     "score": game_team["score"],
-                    "is_ready": game_team["is_ready"]
+                    "is_ready": game_team["is_ready"],
                 }
             )
             previous_score = game_team["score"]
 
         return leaderboard
-            
 
     @database_sync_to_async
     def get_team_rank(self):
@@ -542,4 +580,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
             ).count()
             + 1
         )
-        return {"name": game_team.team.name, "score": game_team.score, "rank": rank, "is_ready": game_team.is_ready, "is_qualified": game_team.team.is_qualified}
+        return {
+            "name": game_team.team.name,
+            "score": game_team.score,
+            "rank": rank,
+            "is_ready": game_team.is_ready,
+            "is_qualified": game_team.team.is_qualified,
+        }
+
