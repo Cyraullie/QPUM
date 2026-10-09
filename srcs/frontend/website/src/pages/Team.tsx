@@ -114,14 +114,18 @@ export default function Team() {
                         <div className="w-full justify-center flex gap-2">
                           {
                             member.is_leader ? 
-                              null 
+                              <button className="btn"><FaXmark /> leave</button> 
                             : 
                             (member.is_pending ?
+                              <>
                               <button className="btn"onClick={() => handleAcceptMember(member)}><FaCheck />accept</button>
-                              : null
+                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark />kick</button>
+                              </>
+                              : 
+                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark />kick</button>
                             )
                           }
-                          <button className="btn" onClick={() => handleKickMember(member)}><FaXmark />kick</button>
+                          
                         </div>
                         :
                         <div className="w-full py-1 flex justify-center">
