@@ -46,5 +46,12 @@ export function kickPlayer(member_id:number){
 	)
 }
 
-
+export function acceptPlayer(member_id:number){
+	return apiRequest(
+		"/teams/members/" + member_id + "/accept/",
+		{
+			method: "POST"
+		}
+	)
+}
 

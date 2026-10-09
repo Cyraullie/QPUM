@@ -4,7 +4,7 @@ import type { accountT } from "../utils/type/accountType";
 import { FaXmark } from "react-icons/fa6";
 import createFakePendingList from "../utils/testFunction/createFakePendingList";
 import type { pendingT } from "../utils/type/pendingType";
-import { createTeam, denyPlayer, getTeamsList, kickPlayer } from "../api/team";
+import { acceptPlayer, createTeam, getTeamsList, kickPlayer } from "../api/team";
 import type { teamT } from "../utils/type/teamType";
 import { getCurrentUser } from "../api/auth";
 
@@ -42,16 +42,16 @@ export default function Team() {
     console.log("create team");
   }
 
-  function handleAcceptMember(member)
+  async function handleAcceptMember(member)
   {
-    
+    await acceptPlayer(member.member_id);
+    loadTeams();
   }
 
   async function handleKickMember(member)
   {
-
-    await kickPlayer(member.member_id)
-    loadTeams()
+    await kickPlayer(member.member_id);
+    loadTeams();
   }
 
   async function loadTeams() {
