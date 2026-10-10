@@ -1,12 +1,17 @@
 import { useState } from "react";
 import type { accountT } from "../../utils/type/accountType";
 import ShowingMember from "./ShowingMember";
+import { modifyTeamName } from "../../api/team";
 
-export default function ShowingTeam({ account }: { account: accountT }) {
+export default function ShowingTeam({ account, loadData }: { account: accountT, loadData:() => void }) {
   const [showInput, setShowInput] = useState<boolean>(false);
-  function handleModifyName() {
+  const [name, setName] = useState<string>("")
 
+  async function handleModifyName(team_id:number) {
+    await modifyTeamName(team_id, name)
+    loadData()
   }
+
   return (
     <div>
       {account.team ?
@@ -20,15 +25,15 @@ export default function ShowingTeam({ account }: { account: accountT }) {
               <button className="btn" onClick={() => setShowInput(!showInput)}>Modifier le nom de l'équipe</button>
               {showInput ?
                 <div className="join w-full pl-4">
-                  <input type="text" className="input join-item" placeholder="code" required />
-                  <button className="btn join-item" onClick={handleModifyName}>Modifier</button>
+                  <input type="text" className="input join-item" placeholder="nom" required  onChange={(e) => setName(e.target.value)}/>
+                  <button className="btn join-item" onClick={() => handleModifyName(account.team?.id)}>Modifier</button>
                 </div>
                 : null}
             </div>
             <p className="p-4">Nombre de membres : {account.team.members.length}</p>
             {account.team.members.map((member) => {
               return (
-                <ShowingMember member={member} />
+                <ShowingMember member={member} loadData={loadData}/>
               );
             })}
           </div>

@@ -23,6 +23,7 @@ from .views.user_views import (
     update_me,
     change_password,
     list_team_pending,
+    list_leader,
 )
 from .views.verification_views import send_code, validate_code
 
@@ -52,4 +53,5 @@ urlpatterns = [
     path("users/verification_status/", verification_status),
     path("users/me/", profile),
     path("users/teams/", list_team_pending),
+    path("users/leader/", list_leader)
 ]

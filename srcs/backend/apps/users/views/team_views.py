@@ -90,11 +90,12 @@ def join_team(request, id):
 	return Response({"success": True}, status=200)
 
 @api_view(["POST"])
-@permission_classes([IsUserLambda, IsEmailVerified])
+@permission_classes([IsEmailVerified])
 def accept_member(request, member_id):
 	member = Member.objects.filter(user=request.user).first()
-	if not member.is_leader:
-		return Response({"success": False, "error": "Not leader of this team"}, status=403)
+	if not member.user.is_superuser:
+		if not member.is_leader:
+			return Response({"success": False, "error": "Not leader of this team"}, status=403)
 	if not Member.objects.filter(id=member_id, is_accepted=False).exists():
 		return Response({"success": False, "error": "Not a pending member"}, status=403)
 	m = Member.objects.filter(id=member_id).first()

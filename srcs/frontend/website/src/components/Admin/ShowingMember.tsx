@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { FaCheck, FaCrown } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
+import { acceptPlayer, kickPlayer } from "../../api/team";
 
 type Props = {
   member: {
@@ -12,15 +13,17 @@ type Props = {
   }
 }
 
-export default function ShowingMember({ member }: Props) {
+export default function ShowingMember({ member, loadData }: {member: Props, loadData: () => void} ) {
   const deleteMemberModalRef = useRef<HTMLDialogElement>(null);
 
-  function handleAddMember() {
-    //TODO: for the back
+  async function handleAddMember() {
+    await acceptPlayer(member.member_id);
+    loadData();
   }
 
-  function handleDeleteMember() {
-    //TODO: for the back
+  async function handleDeleteMember() {
+    await kickPlayer(member.member_id);
+    loadData();
   }
 
   return (
