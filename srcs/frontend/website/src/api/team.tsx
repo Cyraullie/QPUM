@@ -1,20 +1,5 @@
 import {apiRequest} from "./api";
 
-
-/*
-
-path("teams/<int:id>/join/", join_team),
-path("teams/open/", list_open_teams),
-path("teams/<int:id>/", update_team),
-path("teams/leave/", leave_team),
-path("teams/members/<int:member_id>/change_leader/", change_leader),
-path("teams/members/<int:member_id>/accept/", accept_member),
-path("teams/leaderboard/<int:session_id>/", leaderboard),
-path("teams/qualified/", list_qualified),
-
-*/
-
-
 export function getTeamsList(){
 	return apiRequest(
 		"/teams/open/",
@@ -55,3 +40,21 @@ export function acceptPlayer(member_id:number){
 	)
 }
 
+export function leaveTeam(){
+	return apiRequest(
+		"/teams/leave/",
+		{
+			method: "POST"
+		}
+	)
+}
+
+export function joinTeam(team_id:number)
+{
+	return apiRequest(
+		"/teams/" + team_id + "/join/",
+		{
+			method: "POST"
+		}
+	)
+}

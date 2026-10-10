@@ -4,7 +4,7 @@ import type { accountT } from "../utils/type/accountType";
 import { FaXmark } from "react-icons/fa6";
 import createFakePendingList from "../utils/testFunction/createFakePendingList";
 import type { pendingT } from "../utils/type/pendingType";
-import { acceptPlayer, createTeam, getTeamsList, kickPlayer } from "../api/team";
+import { acceptPlayer, createTeam, getTeamsList, joinTeam, kickPlayer, leaveTeam } from "../api/team";
 import type { teamT } from "../utils/type/teamType";
 import { getCurrentUser } from "../api/auth";
 
@@ -51,6 +51,18 @@ export default function Team() {
   async function handleKickMember(member)
   {
     await kickPlayer(member.member_id);
+    loadTeams();
+  }
+
+  async function handleLeaveMember()
+  {
+    await leaveTeam();
+    loadTeams();
+  }
+
+  async function handleJoinTeam(team_id: number)
+  {
+    await joinTeam(team_id);
     loadTeams();
   }
 
@@ -114,15 +126,15 @@ export default function Team() {
                         <div className="w-full justify-center flex gap-2">
                           {
                             member.is_leader ? 
-                              <button className="btn"><FaXmark /> leave</button> 
+                              <button className="btn" onClick={handleLeaveMember}><FaXmark /> leave</button> 
                             : 
                             (member.is_pending ?
                               <>
-                              <button className="btn"onClick={() => handleAcceptMember(member)}><FaCheck />accept</button>
-                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark />kick</button>
+                              <button className="btn"onClick={() => handleAcceptMember(member)}><FaCheck /></button>
+                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark /></button>
                               </>
                               : 
-                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark />kick</button>
+                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark /></button>
                             )
                           }
                           
@@ -131,7 +143,7 @@ export default function Team() {
                         <div className="w-full py-1 flex justify-center">
                           {
                           yourAccount?.id === member.id ?
-                            <button className="btn"><FaXmark /> leave</button> 
+                            <button className="btn" onClick={handleLeaveMember}><FaXmark /> leave</button> 
                           :
                             <div className="py-4" />
                           }
@@ -207,7 +219,7 @@ export default function Team() {
                     <div className="flex justify-center">
                       <div className={"flex justify-between size-fit p-2 w-80" + (searchedTeams.indexOf(team) === 0 ? "" : " border-t-2 border-base-200")}>
                         <p className="flex items-center p-2">{team.name}</p>
-                        <button className="btn">Joindre</button>
+                        <button className="btn" onClick={() => handleJoinTeam(team.id)}>Joindre</button>
                       </div>
                     </div>
                   );
