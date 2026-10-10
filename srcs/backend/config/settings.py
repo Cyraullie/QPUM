@@ -66,8 +66,6 @@ CHANNEL_LAYERS = {
     },
 }
 
-#CHANNEL_LAYERS["default"]["CONFIG"]["symmetric_encryption_keys"] = []
-
 # Application definition
 
 INSTALLED_APPS = [
