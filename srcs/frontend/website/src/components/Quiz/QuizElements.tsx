@@ -4,7 +4,10 @@ import { FaCheck, FaHandPaper, FaHeart, FaHeartBroken } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
 import type { QuizState } from "../../api/context/QuizType";
-//TODO add modal to end session with qualified and bravo message
+import { createFakeQuestion } from "../../utils/testFunction/createFakeQuestion";
+import type { complainT } from "../../utils/type/complainType";
+import createFakeComplaint from "../../utils/testFunction/createFakeComplaint";
+
 export default function QuizElements({
   superuser,
   regie,
@@ -16,6 +19,8 @@ export default function QuizElements({
   sendJson: (action: string, message?: object) => void;
   quizState: QuizState;
 }) {
+  const questions = createFakeQuestion();
+  const [counterQuestions, setCounterQuestions] = useState<number>(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const endModalRef = useRef<HTMLDialogElement>(null);
   const [answer, setAnswer] = useState("");
@@ -23,10 +28,12 @@ export default function QuizElements({
   const [hearts, setHearts] = useState<boolean[]>([true, true, true, true]);
   const [gameOver, setGameOver] = useState<boolean>(false);
   const [pauseTimer, setPauseTimer] = useState<boolean>(false);
+  const [rightAnswer, setRightAnswer] = useState<string>("");
+  const maxAnswers: number = 4;
+  const [teamSignalement, setTeamSignalement] = useState<complainT[]>(createFakeComplaint());
 
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
-  const qualify = quizState.qualify;
   
   const [showAnswer, setShowAnswer] = useState<boolean>(revealedAnswer !== null);
 
@@ -99,6 +106,9 @@ export default function QuizElements({
 
   function handleNextQuestion() {
     if (!showAnswer) return;
+    
+    if (counterQuestions < questions.length - 1)
+      setCounterQuestions(counterQuestions + 1);
     console.log("test")
     console.log("quizState", quizState)
     sendJson("next")
@@ -107,7 +117,7 @@ export default function QuizElements({
   }
 
   useEffect(() => {
-	endModalRef.current?.showModal()
+	  endModalRef.current?.showModal()
   }, [quizState.qualify])
 
   function handleAnswer() {
@@ -124,6 +134,9 @@ export default function QuizElements({
 	sendJson("pause")
   }
 
+  function handleComplain() {
+    //TODO: for the back
+  }
 
   if (!question) {
     return <div className="p-6 text-center">En attente de la prochaine question...</div>;
@@ -207,12 +220,26 @@ export default function QuizElements({
           )}
           <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} pauseTimer={quizState.timer?.status === "paused"} superuser={superuser}/>
         </div>
-        {superuser || regie ? 
+        {superuser || regie ?
         (
-          <div className="flex justify-between w-full py-2">
-            <button
+          <>
+            {teamSignalement.length === 0 ? null
+              :
+              <div className="bordered bg-base-100 p-4 overflow-scroll scrollbar-track-accent h-60">
+                {teamSignalement.map((team) => {
+                  return (
+                    <div className="flex justify-between py-1 items-center">
+                      <p>{team.team.name}</p>
+                      {team.type === "questionFalse" ? <p><FaXmark className="inline text-error" scale={1.5} /> question fausse</p> : <p><FaCheck className="inline text-success" /> réponse correcte</p>}
+                      <button className="btn" onClick={handleComplain}>Problème réglée</button>
+                    </div>
+                  );
+                })}
+              </div>
+            }
+            < button
               onClick={handleNextQuestion}
-              className={"btn" + (!showAnswer ? " btn-disabled" : "")}
+              className={"btn my-6" + (!showAnswer ? " btn-disabled" : "")}
               disabled={!showAnswer}
             >
               Question suivante
@@ -224,7 +251,7 @@ export default function QuizElements({
             >
               {pauseTimer ? "Resume" : "Pause"}
             </button>
-          </div>
+          </>
         ) : (
           <div className="flex justify-center join w-full py-2">
             <label className="input join-item w-full">
