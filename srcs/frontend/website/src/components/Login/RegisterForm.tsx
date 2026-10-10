@@ -12,7 +12,7 @@ export default function RegisterForm({
   const [confPassword, setConfPassword] = useState<string>("");
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
-  const [success,setSuccess] = useState(false);
+  const [success, setSuccess] = useState(false);
 
   async function register_call() {
     try {
@@ -78,12 +78,12 @@ export default function RegisterForm({
   }
 
   return (
-    <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
+    <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto my-2">
       <legend className="fieldset-legend">Inscription</legend>
       {success && (
-          <p className="text-success text-center">
-              Registration successful. Check your email to verify your account.
-          </p>
+        <p className="text-success text-center">
+          Registration successful. Check your email to verify your account.
+        </p>
       )}
       <form className="flex flex-col">
         {failure ? (
