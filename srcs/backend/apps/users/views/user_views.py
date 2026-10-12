@@ -181,9 +181,8 @@ def profile(request):
 
     data_m = []
     if not user.is_superuser:
-        m = Member.objects.filter(user=user).first()
-        if m is not None:
-            if m.team_id is not None:
+        if member_me is not None:
+            if member_me.team_id is not None:
                 team = Member.objects.filter(user=user).first().team
                 members = Member.objects.filter(team=team)
                 for member in members:
@@ -206,10 +205,11 @@ def profile(request):
         "is_leader": False if not member_me else member_me.is_leader,
         "team": (
             None
-				if user.is_superuser or member_me is None
-				else {"name": team.name, "members": data_m}
+            if user.is_superuser or member_me is None
+            else {"name": team.name, "members": data_m}
         ),
     }
+    
 
     return Response(data, status=200)
 

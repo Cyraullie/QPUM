@@ -7,34 +7,34 @@ import { logout } from "../../api/auth";
 
 export default function Navbar() {
 
-  const [loggedIn, setLoggedIn] = useState(false);
+	const [loggedIn, setLoggedIn] = useState(false);
 
-  useEffect(() => {
-    async function checkLogin() {
-      try {
-        await getCurrentUser();
-        setLoggedIn(true);
-      } catch {
-        setLoggedIn(false);
-      }
-    }
+	useEffect(() => {
+		async function checkLogin() {
+			try {
+				await getCurrentUser();
+				setLoggedIn(true);
+			} catch {
+				setLoggedIn(false);
+			}
+		}
 
-    checkLogin();
+		checkLogin();
 
-    window.addEventListener(
-      "authChange",
-      checkLogin
-    );
+		window.addEventListener(
+			"authChange",
+			checkLogin
+		);
 
 
-    return () => {
-      window.removeEventListener(
-        "authChange",
-        checkLogin
-      );
-    };
+		return () => {
+			window.removeEventListener(
+				"authChange",
+				checkLogin
+			);
+		};
 
-  }, []);
+	}, []);
 
 
   async function logout_caller() {
@@ -43,13 +43,14 @@ export default function Navbar() {
     } catch {
     }
 
-    setLoggedIn(false);
+		setLoggedIn(false);
 
-    window.dispatchEvent(
-      new Event("authChange")
-    );
-  }
-
+		window.dispatchEvent(
+			new Event("authChange")
+		);
+	}
+//TODO admin can see profile and admin (can access to quiz but not see in navbar)
+//TODO player can see profile quiz team
 
   return (
     <div className="navbar bg-base-300 shadow-sm  min-h-16 h-16 fixed top-0 z-100 ">
@@ -77,18 +78,10 @@ export default function Navbar() {
             className="menu menu-sm dropdown-content bg-base-300 rounded-box z-1 mt-3 w-52 p-2 shadow"
           >
             <li>
-              <NavLink to="/info">Informations</NavLink>
-            </li>
-            <li>
               <a>QPUM</a>
               <ul className="p-2">
                 <li>
                   <NavHashLink to={"/#event"} smooth>L'événement</NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#asso"} smooth>
-                    L'association
-                  </NavHashLink>
                 </li>
                 <li>
                   <NavHashLink to={"/#lastEvents"} smooth>
@@ -112,7 +105,7 @@ export default function Navbar() {
               <NavLink to="/team">Équipe</NavLink>
             </li>
             <li>
-              <NavLink to="/profile">Profile</NavLink>
+              <NavLink to="/profile">Profil</NavLink>
             </li>
             <li>
               <NavLink to="/info">Informations pratiques</NavLink>
@@ -126,8 +119,11 @@ export default function Navbar() {
           Question pour un majorant
         </NavLink>
       </div>
-      <div className="navbar-center hidden lg:flex">
-        <ul className="menu menu-horizontal px-1">
+      <div className="navbar-center lg:flex">
+        <NavLink to="/" className="btn-nav text-xl lg:hidden">
+          Question pour un majorant
+        </NavLink>
+        <ul className="menu menu-horizontal max-lg:hidden px-1">
           <li>
             <div className="dropdown dropdown-center ">
               <div tabIndex={0} role="button" className="btn-ghost">
@@ -136,11 +132,6 @@ export default function Navbar() {
               <ul tabIndex={-1} className="dropdown-content menu bg-base-300 rounded-box z-1 w-52 p-2 shadow-sm">
                 <li>
                   <NavHashLink to="/#event">L'événement</NavHashLink>
-                </li>
-                <li>
-                  <NavHashLink to={"/#asso"} smooth>
-                    L'association
-                  </NavHashLink>
                 </li>
                 <li>
                   <NavHashLink to={"/#lastEvents"} smooth>
@@ -165,7 +156,7 @@ export default function Navbar() {
             <NavLink to="/team">Équipe</NavLink>
           </li>
           <li>
-            <NavLink to="/profile">Profile</NavLink>
+            <NavLink to="/profile">Profil</NavLink>
           </li>
           <li>
             <NavLink to="/info">Informations pratiques</NavLink>
