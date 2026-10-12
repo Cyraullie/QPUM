@@ -35,8 +35,8 @@ jobs:
             cd /home/ubuntu/transcendence/
             
             git fetch origin
-            git checkout main
-            git reset --hard origin/main
+            git checkout 244-wsdeploy-workflow
+            git reset --hard origin/244-wsdeploy-workflow
 
             make fclean
             make serv-build
@@ -52,7 +52,7 @@ jobs:
             cd /home/ubuntu/transcendence/
 
             git fetch origin
-            git checkout main
-            git reset --hard origin/main
+            git checkout 244-wsdeploy-workflow
+            git reset --hard origin/244-wsdeploy-workflow
 
             make serv-build
