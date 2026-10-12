@@ -241,6 +241,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if choice == "accepted":
             await self.give_points(username=username)
+            await self.send_leaderboard()
 
         await self.group_broadcast(
             _user_group(player_id), "response_complain", {"complain": choice}
