@@ -3,7 +3,7 @@ import GameRules from "./GameRules";
 import ListTeam from "./ListTeam";
 import type { QuizState } from "../../api/context/QuizType";
 
-export default function QuizInformations({ superuser, regie, code, sendJson, quizState, setInfoStage, setSessionState }: { superuser: boolean, regie: boolean, code: string | null, sendJson:(action: string, message?: object) => void, quizState: QuizState, setInfoStage:(test:boolean) => void, setSessionState:(val:string) => void }) {
+export default function QuizInformations({ superuser, regie, code, sendJson, quizState, setInfoStage }: { superuser: boolean, regie: boolean, code: string | null, sendJson:(action: string, message?: object) => void, quizState: QuizState, setInfoStage:(test:boolean) => void}) {
   const [hasClicked, setHasClicked] = useState<boolean>(false);
   const [hasClickedStart, setHasClickedStart] = useState<boolean>(false);
   const confirmModalRef = useRef<HTMLDialogElement>(null);
@@ -20,7 +20,6 @@ export default function QuizInformations({ superuser, regie, code, sendJson, qui
 	sendJson("start")
 	setInfoStage(false);
     setHasClickedStart(true);
-	setSessionState("S")
   }
 
   return (

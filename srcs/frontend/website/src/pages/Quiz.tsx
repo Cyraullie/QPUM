@@ -36,10 +36,6 @@ export default function Quiz() {
     location.state?.code ?? null
   );
   
-  const [sessionState, setSessionState] = useState<string>(
-	location.state?.state ?? "O"
-  )
-
   // Code actuellement écrit dans l'input
   const [codeInput, setCodeInput] = useState("");
 
@@ -69,11 +65,9 @@ export default function Quiz() {
         <QuizPage
           superuser={superuser}
           regie={regie}
-          status={sessionState}
           code={activeCode}
 		  sendJson={sendJson}
 		  quizState={state}
-		  setSessionState={setSessionState}
         />
       ) : (
         <>

@@ -7,20 +7,16 @@ export default function QuizPage(
 	{ 
 		superuser,
 		regie,
-		status,
 		code,
 		sendJson,
-		quizState,
-		setSessionState
+		quizState
 	}:
 	{
 		superuser: boolean,
 		regie: boolean,
-		status: string,
 		code: string | null,
 		sendJson:(action: string, message?: object) => void,
   		quizState: QuizState;
-		setSessionState:(val:string) => void
 	}) {
 
 	const [infoStage, setInfoStage] = useState<boolean>(true);
@@ -38,7 +34,6 @@ export default function QuizPage(
 					sendJson={sendJson}
 					quizState={quizState}
 					setInfoStage={setInfoStage}
-					setSessionState={setSessionState}
 				/>
 			: 
 				<QuizElements
