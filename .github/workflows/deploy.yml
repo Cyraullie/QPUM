@@ -1,0 +1,58 @@
+name: Deploy to VM
+
+on:
+  push:
+    branches:
+      - 244-wsdeploy-workflow
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Check migrations changes
+        id: migrations
+        run: |
+          if git diff --name-only HEAD~1 HEAD | grep -E ".*/migrations/.*\.py$"; then
+            echo "changed=true" >> $GITHUB_OUTPUT
+          else
+            echo "changed=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Deploy with reset
+        if: steps.migrations.outputs.changed == 'true'
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            cd /home/ubuntu/transcendence/
+            
+            git fetch origin
+            git checkout main
+            git reset --hard origin/main
+
+            make fclean
+            make serv-build
+
+      - name: Normal deploy
+        if: steps.migrations.outputs.changed == 'false'
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            cd /home/ubuntu/transcendence/
+
+            git fetch origin
+            git checkout main
+            git reset --hard origin/main
+
+            make serv-build
