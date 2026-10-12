@@ -48,7 +48,7 @@ export type ComplainData = {
 };
 
 export type QuizState = {
-  question: { type: string; question: string, total_question: number, actual_question: number } | null;
+  question: { type: string; question: string, total_questions: number, actual_question: number } | null;
   timer: TimerData | null;
   leaderboard: LeaderboardData;
   qualify: QualifyData[];
