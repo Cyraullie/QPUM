@@ -38,7 +38,20 @@ export function createSession(
 	);
 }
 
-
+export function changeStatusSession(
+	session_id:number,
+	status:string
+){
+	return apiRequest(
+		"/games/" + session_id + "/",
+		{
+			method: "PATCH",
+			body:JSON.stringify({
+				status
+			})
+		}
+	)
+}
 
 export function registerSession(
 	sessionCode:string | undefined
