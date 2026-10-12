@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { register, sendVerificationCode } from "../../api/auth";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function RegisterForm({
   setLogin,
@@ -13,6 +14,8 @@ export default function RegisterForm({
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
   const [success,setSuccess] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   async function register_call() {
     try {
@@ -22,10 +25,16 @@ export default function RegisterForm({
         password,
         confPassword
       );
-
-      await sendVerificationCode();
-
+      
       setFailure(false);
+      
+      window.dispatchEvent(
+        new Event("authChange")
+      );
+      try {
+        await sendVerificationCode();
+      }
+      catch(error){}
       setSuccess(true);
 
       return true;
@@ -36,6 +45,7 @@ export default function RegisterForm({
 
       return false;
     }
+	
   }
 
 
@@ -73,6 +83,11 @@ export default function RegisterForm({
         setPassword("");
         setUsername("");
         setConfPassword("");
+        if (location.state) {
+          navigate(location.state, { state: location.pathname });
+          return;
+        }
+        navigate("/profile", { state: location.pathname });
       }
     }
   }
