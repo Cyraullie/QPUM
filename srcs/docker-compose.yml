@@ -112,7 +112,7 @@ services:
       REDIS_PORT: ${REDIS_PORT}
 
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://backend:8000/user/me/"]
+      test: ["CMD", "curl", "-f", "http://backend:8000/users/me/"]
       start_period: 60s
       interval: 15s
       timeout: 10s
