@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { FaCheck, FaCrown, FaSearch } from "react-icons/fa";
 import type { accountT } from "../utils/type/accountType";
 import { FaXmark } from "react-icons/fa6";
-import createFakePendingList from "../utils/testFunction/createFakePendingList";
 import type { pendingT } from "../utils/type/pendingType";
 import { acceptPlayer, createTeam, getTeamsList, joinTeam, kickPlayer, leaveTeam } from "../api/team";
 import type { teamT } from "../utils/type/teamType";
@@ -19,7 +18,7 @@ type memberT = {
 
 export default function Team() {
 
-	const [yourAccount, setYourAccount] = useState<accountT | null>(null);
+  const [yourAccount, setYourAccount] = useState<accountT | null>(null);
   const [teams, setTeams] = useState<teamT[] | []>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -29,8 +28,6 @@ export default function Team() {
   const nameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
   };
-  const fakePending: pendingT[] = createFakePendingList();
-
 
   const searchedTeams = teams.filter((team) => {
     if (!name) return true;
@@ -166,14 +163,14 @@ export default function Team() {
           :
           <div>
             <p className="flex justify-center">Tu n'as pas encore d'équipe.</p>
-            {fakePending.length === 0 ?
+            {teams.length === 0 ?
               <p>Tu ne t'es inscrit.e à aucune équipe.</p>
               :
               <div className="px-4">
                 <p>Voici celles auxquelles tu t'es inscrit.e.</p>
                 <div className="px-4">
                   {
-                    fakePending.map((pending) => {
+                    teams.map((pending: pendingT) => {
                       return (
                         <li>{pending.name}</li>
                       );

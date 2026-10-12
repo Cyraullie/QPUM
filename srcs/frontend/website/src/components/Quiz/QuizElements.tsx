@@ -4,7 +4,6 @@ import { FaCheck, FaHandPaper, FaHeart, FaHeartBroken } from "react-icons/fa";
 import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
 import type { QuizState } from "../../api/context/QuizType";
-import { createFakeQuestion } from "../../utils/testFunction/createFakeQuestion";
 
 export default function QuizElements({
   superuser,
@@ -23,7 +22,6 @@ export default function QuizElements({
   ) => void;
   quizState: QuizState;
 }) {
-  const questions = createFakeQuestion();
   const [counterQuestions, setCounterQuestions] = useState<number>(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const endModalRef = useRef<HTMLDialogElement>(null);
@@ -90,6 +88,10 @@ export default function QuizElements({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizState.eventID]);
 
+  if (!question) {
+    return <div className="p-6 text-center">En attente de la prochaine question...</div>;
+  }
+
   const inputsDisabled = gameOver || showAnswer || !userStay || quizState.timer?.status === "paused" || quizState.answerStatus === "correct";
 
   const answerChange = (e: React.ChangeEvent<HTMLInputElement>) => setAnswer(e.target.value);
@@ -105,12 +107,10 @@ export default function QuizElements({
   };
 
   function handleNextQuestion() {
-    if (!showAnswer) return;
+    if (!showAnswer || !question) return;
     
-    if (counterQuestions < questions.length - 1)
+    if (counterQuestions < question.total_question)
       setCounterQuestions(counterQuestions + 1);
-    console.log("test")
-    console.log("quizState", quizState)
     sendJson("next")
     setShowAnswer(false)
 
@@ -132,10 +132,6 @@ export default function QuizElements({
   function handlePauseResume() {
 	setPauseTimer(!pauseTimer)
 	sendJson("pause")
-  }
-
-  if (!question) {
-    return <div className="p-6 text-center">En attente de la prochaine question...</div>;
   }
 
   return (
