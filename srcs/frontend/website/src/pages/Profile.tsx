@@ -27,10 +27,9 @@ export default function Profile() {
 
 				if (!verification.email_verified) {
 					setIsVerified(false);
-					return;
 				}
-
-				setIsVerified(true);
+				else
+					setIsVerified(true);
 
 				const data = await getCurrentUser();
 
@@ -93,24 +92,9 @@ export default function Profile() {
 		);
 	}
 
-	if (isVerified === false) {
-		return (
-			<div className="page-content">
-				<h1>Ton profil</h1>
-				<p>Not verified</p>
-
-				{errorVerificationCodeRequest && (
-				<p className="text-error text-center mt-2">
-					{error}
-				</p>
-				)}
-
-				<button className="btn" onClick={handleVerificationCodeRequest}>Envoyer un mail de vérification</button>
-			</div>
-		);
-	}
-
 	if (error || !yourAccount) {
+		console.log(error)
+		console.log(yourAccount)
 		return (
 			<div className="page-content">
 				<p>{"Impossible de charger le profil"}</p>
@@ -122,6 +106,20 @@ export default function Profile() {
 		<div className="page-content">
 			<h1>Ton profil</h1>
 			<div className="bordered bg-base-100 p-8 px-14 grid grid-cols-3 gap-2">
+			{isVerified === false ? 
+				<>
+				<p>Not verified</p>
+
+				{errorVerificationCodeRequest && (
+				<p className="text-error text-center mt-2">
+					{error}
+				</p>
+				)}
+				<div></div>
+				<button className="btn" onClick={handleVerificationCodeRequest}>Envoyer un mail de vérification</button>
+				
+				</>
+			 : null}
 				<p className="font-black flex items-center">Ton pseudo</p>
 				<p className="flex items-center">{yourAccount.username}</p>
 				<button className="btn" onClick={() => usernameModalRef.current?.showModal()}>Modifier</button>
