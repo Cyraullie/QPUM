@@ -28,7 +28,7 @@ export default function ShowingTeam({ account, loadData }: { account: accountT, 
               {showInput ?
                 <div className="join w-full pl-4">
                   <input type="text" className="input join-item" placeholder="nom" required  onChange={(e) => setName(e.target.value)}/>
-                  <button className="btn join-item" onClick={() => handleModifyName(account.team?.id)}>Modifier</button>
+                  <button className="btn join-item" onClick={() => handleModifyName(account.team?.id ?? null)}>Modifier</button>
                 </div>
                 : null}
             </div>
