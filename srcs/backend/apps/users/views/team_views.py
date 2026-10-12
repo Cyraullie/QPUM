@@ -92,8 +92,8 @@ def join_team(request, id):
 @api_view(["POST"])
 @permission_classes([IsEmailVerified])
 def accept_member(request, member_id):
-	member = Member.objects.filter(user=request.user).first()
-	if not member.user.is_superuser:
+	if not request.user.is_superuser:
+		member = Member.objects.filter(user=request.user).first()
 		if not member.is_leader:
 			return Response({"success": False, "error": "Not leader of this team"}, status=403)
 	if not Member.objects.filter(id=member_id, is_accepted=False).exists():
