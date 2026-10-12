@@ -47,5 +47,14 @@ export function useGameSocket(gameCode: string | null) {
 
   const isConnected = readyState === ReadyState.OPEN;
 
-  return { isConnected, state, sendJson };
+  function resolveComplain(
+    username: string,
+    complain: string,
+    choice: "accepted" | "refused"
+  ) {
+    sendJson("resolve", { username, choice });
+    dispatch({ type: "REMOVE_COMPLAIN", payload: { username, complain } });
+  }
+
+  return { isConnected, state, sendJson, resolveComplain };
 }

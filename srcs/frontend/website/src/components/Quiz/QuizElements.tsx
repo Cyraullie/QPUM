@@ -5,18 +5,22 @@ import { FaXmark } from "react-icons/fa6";
 import Timer from "./Timer";
 import type { QuizState } from "../../api/context/QuizType";
 import { createFakeQuestion } from "../../utils/testFunction/createFakeQuestion";
-import type { complainT } from "../../utils/type/complainType";
-import createFakeComplaint from "../../utils/testFunction/createFakeComplaint";
 
 export default function QuizElements({
   superuser,
   regie,
   sendJson,
+  resolveComplain,
   quizState,
 }: {
   superuser: boolean;
   regie: boolean;
   sendJson: (action: string, message?: object) => void;
+  resolveComplain: (
+    username: string,
+    complain: string,
+    choice: "accepted" | "refused"
+  ) => void;
   quizState: QuizState;
 }) {
   const questions = createFakeQuestion();
@@ -30,7 +34,6 @@ export default function QuizElements({
   const [pauseTimer, setPauseTimer] = useState<boolean>(false);
   const [rightAnswer, setRightAnswer] = useState<string>("");
   const maxAnswers: number = 4;
-  const [teamSignalement, setTeamSignalement] = useState<complainT[]>(createFakeComplaint());
 
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
@@ -134,10 +137,6 @@ export default function QuizElements({
 	sendJson("pause")
   }
 
-  function handleComplain() {
-    //TODO: for the back
-  }
-
   if (!question) {
     return <div className="p-6 text-center">En attente de la prochaine question...</div>;
   }
@@ -223,18 +222,22 @@ export default function QuizElements({
         {superuser || regie ?
         (
           <>
-            {teamSignalement.length === 0 ? null
+            {quizState.complains.length === 0 ? null
               :
               <div className="bordered bg-base-100 p-4 overflow-scroll scrollbar-track-accent h-60">
-                {teamSignalement.map((team) => {
-                  return (
-                    <div className="flex justify-between py-1 items-center">
-                      <p>{team.team.name}</p>
-                      {team.type === "questionFalse" ? <p><FaXmark className="inline text-error" scale={1.5} /> question fausse</p> : <p><FaCheck className="inline text-success" /> réponse correcte</p>}
-                      <button className="btn" onClick={handleComplain}>Problème réglée</button>
+                {quizState.complains.map((c) => (
+                  <div
+                    className="flex justify-between py-1 items-center gap-4"
+                    key={`${c.username}-${c.complain}`}
+                  >
+                    <p>{c.game_team.team_name} ({c.username})</p>
+                    {c.complain === "question_false" ? <p><FaXmark className="inline text-error" scale={1.5} /> question fausse</p> : <p><FaCheck className="inline text-success" /> réponse correcte</p>}
+                    <div className="flex gap-1">
+                      <button className="btn" onClick={() => resolveComplain(c.username, c.complain, "accepted")}>Accepter</button>
+                      <button className="btn" onClick={() => resolveComplain(c.username, c.complain, "refused")}>Refuser</button>
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             }
             < button

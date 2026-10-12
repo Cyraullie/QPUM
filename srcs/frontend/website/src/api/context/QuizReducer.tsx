@@ -1,6 +1,19 @@
-import { type QuizState, type QuizAction } from "./QuizType";
+import { type QuizState, type QuizAction, type ComplainData, type IncomingMessage } from "./QuizType";
+
+export type QuizAction =
+  | { type: "MESSAGE"; payload: IncomingMessage }
+  | { type: "REMOVE_COMPLAIN"; payload: { username: string; complain: string } };
 
 export function quizReducer(state: QuizState, action: QuizAction): QuizState {
+  if (action.type === "REMOVE_COMPLAIN") {
+    return {
+      ...state,
+      complains: state.complains.filter(
+        (c) =>
+          !(c.username === action.payload.username && c.complain === action.payload.complain)
+      ),
+    };
+  }
   if (action.type !== "MESSAGE") return state;
 
   const { type, message } = action.payload;
@@ -8,8 +21,13 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
 
   switch (type) {
     case "question":
-      // nouvelle question : on efface la réponse révélée précédente
-      return { ...base, question: message as QuizState["question"], answer: null, answerStatus: null };
+      return {
+        ...base,
+        question: message as QuizState["question"],
+        answer: null,
+        answerStatus: null,
+        complains: [],
+      };
     case "timer":
       return { ...base, timer: message as QuizState["timer"] };
     case "leaderboard":
@@ -28,6 +46,15 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
       return { ...base, readyCount: message as number };
     case "error":
       return { ...base, error: message as string };
+    case "complain": {
+      const complain = message as ComplainData;
+      // évite les doublons si un joueur clique deux fois sur la même réclamation
+      const alreadyThere = state.complains.some(
+        (c) => c.username === complain.username && c.complain === complain.complain
+      );
+      if (alreadyThere) return base;
+      return { ...base, complains: [...state.complains, complain] };
+    }
     default:
       return base;
   }
