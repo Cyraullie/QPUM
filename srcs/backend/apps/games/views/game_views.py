@@ -1,7 +1,8 @@
 from rest_framework.views import APIView
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework import status
 
 from apps.games.models import Game, GameTeam
 from apps.users.models import Team, Member
@@ -178,3 +179,10 @@ def unregister_game(request, code):
     GameTeam.objects.filter(team=team, game=game).first().delete()
     return Response({"success": True, "message": "Team unregister to this game"})
 
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def health_check(request):
+    return Response(
+        {"status": "ok"},
+        status=status.HTTP_200_OK
+    )
