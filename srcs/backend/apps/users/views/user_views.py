@@ -173,7 +173,7 @@ def verification_status(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated, IsEmailVerified])
+@permission_classes([IsAuthenticated])
 def profile(request):
     data = {}
     user = User.objects.filter(id=request.user.id).first()
