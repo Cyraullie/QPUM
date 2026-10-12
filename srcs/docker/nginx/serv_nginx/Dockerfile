@@ -2,6 +2,8 @@ FROM node:22-bookworm-slim AS build
 
 WORKDIR /app
 
+RUN npm install -g npm@11.6.2
+
 COPY frontend/website/package*.json ./
 
 RUN npm ci
