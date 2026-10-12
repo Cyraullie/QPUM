@@ -101,7 +101,7 @@ export default function Navbar() {
             </li>
 			{loggedIn ? 
 			<>
-			{yourAccount?.is_superuser ? 
+			{yourAccount?.is_superuser || yourAccount?.is_regie ? 
             <li>
               <NavLink to="/admin">Admin</NavLink>
             </li>
@@ -162,7 +162,7 @@ export default function Navbar() {
           </li>
           {loggedIn ? 
 			<>
-			{yourAccount?.is_superuser ? 
+			{yourAccount?.is_superuser || yourAccount?.is_regie ? 
             <li>
               <NavLink to="/admin">Admin</NavLink>
             </li>
