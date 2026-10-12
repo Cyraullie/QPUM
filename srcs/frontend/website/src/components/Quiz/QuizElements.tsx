@@ -28,10 +28,8 @@ export default function QuizElements({
   const [hearts, setHearts] = useState<boolean[]>([true, true, true, true]);
   const [gameOver, setGameOver] = useState<boolean>(false);
   const [pauseTimer, setPauseTimer] = useState<boolean>(false);
-  const [rightAnswer, setRightAnswer] = useState<string>("");
-  const maxAnswers: number = 4;
   const [teamSignalement, setTeamSignalement] = useState<complainT[]>(createFakeComplaint());
-
+  setTeamSignalement([])
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
   

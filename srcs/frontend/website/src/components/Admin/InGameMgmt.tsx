@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
 import { NavLink } from "react-router";
 import type { sessionT } from "../../utils/type/sessionType";
 import {changeStatusSession, getSessionList} from "../../api/session";
