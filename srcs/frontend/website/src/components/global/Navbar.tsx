@@ -4,15 +4,19 @@ import { NavLink } from "react-router-dom";
 import { NavHashLink } from "react-router-hash-link";
 import { getCurrentUser } from "../../api/auth";
 import { logout } from "../../api/auth";
+import type { accountT } from "../../utils/type/accountType";
 
 export default function Navbar() {
+	const [yourAccount, setYourAccount] = useState<accountT | null>(null);
 
 	const [loggedIn, setLoggedIn] = useState(false);
 
 	useEffect(() => {
 		async function checkLogin() {
 			try {
-				await getCurrentUser();
+				const data = await getCurrentUser();
+
+				setYourAccount(data);
 				setLoggedIn(true);
 			} catch {
 				setLoggedIn(false);
@@ -95,18 +99,28 @@ export default function Navbar() {
                 </li>
               </ul>
             </li>
+			{loggedIn ? 
+			<>
+			{yourAccount?.is_superuser || yourAccount?.is_regie ? 
+            <li>
+              <NavLink to="/admin">Admin</NavLink>
+            </li>
+			: 
+			<>
             <li>
               <NavLink to="/quiz">Quiz</NavLink>
             </li>
             <li>
-              <NavLink to="/admin">Admin</NavLink>
-            </li>
-            <li>
               <NavLink to="/team">Équipe</NavLink>
             </li>
+			</>
+			}
+
             <li>
               <NavLink to="/profile">Profil</NavLink>
             </li>
+			</>
+			: null }
             <li>
               <NavLink to="/info">Informations pratiques</NavLink>
             </li>
@@ -146,18 +160,28 @@ export default function Navbar() {
               </ul>
             </div>
           </li>
-          <li>
-            <NavLink to="/quiz">Quiz</NavLink>
-          </li>
-          <li>
-            <NavLink to="/admin">Admin</NavLink>
-          </li>
-          <li>
-            <NavLink to="/team">Équipe</NavLink>
-          </li>
-          <li>
-            <NavLink to="/profile">Profil</NavLink>
-          </li>
+          {loggedIn ? 
+			<>
+			{yourAccount?.is_superuser || yourAccount?.is_regie ? 
+            <li>
+              <NavLink to="/admin">Admin</NavLink>
+            </li>
+			: 
+			<>
+            <li>
+              <NavLink to="/quiz">Quiz</NavLink>
+            </li>
+            <li>
+              <NavLink to="/team">Équipe</NavLink>
+            </li>
+			</>
+			}
+
+            <li>
+              <NavLink to="/profile">Profil</NavLink>
+            </li>
+			</>
+			: null }
           <li>
             <NavLink to="/info">Informations pratiques</NavLink>
           </li>
