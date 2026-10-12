@@ -40,6 +40,7 @@ export type ComplainData = {
     id: number;
     game_id: number;
     team_id: number;
+	team_name: string;
     is_ready: boolean;
     life: number;
     score: number;

@@ -7,7 +7,9 @@ export default function ShowingTeam({ account, loadData }: { account: accountT, 
   const [showInput, setShowInput] = useState<boolean>(false);
   const [name, setName] = useState<string>("")
 
-  async function handleModifyName(team_id:number) {
+  async function handleModifyName(team_id:number | null) {
+	if (team_id === null)
+		return
     await modifyTeamName(team_id, name)
     loadData()
   }
