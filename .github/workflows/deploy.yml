@@ -32,7 +32,7 @@ jobs:
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
           script: |
-            cd /home/ubuntu/transcendence/
+            cd /home/ubuntu/QPUM/
             
             git fetch origin
             git checkout 244-wsdeploy-workflow
@@ -49,7 +49,7 @@ jobs:
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
           script: |
-            cd /home/ubuntu/transcendence/
+            cd /home/ubuntu/QPUM/
 
             git fetch origin
             git checkout 244-wsdeploy-workflow
