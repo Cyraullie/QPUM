@@ -58,3 +58,26 @@ export function joinTeam(team_id:number)
 		}
 	)
 }
+
+export function leaderList()
+{
+	return apiRequest(
+		"/users/leader/",
+		{
+			method: "GET"
+		}
+	)
+}
+
+export function modifyTeamName(team_id:number, name:string)
+{
+	return apiRequest(
+		"/teams/" + team_id + "/",
+		{
+			method: "PATCH",
+            body:JSON.stringify({
+                name
+            })
+		}
+	)
+}

@@ -54,7 +54,7 @@ def list_users(request):
                 "team": (
                     None
                     if user.is_superuser or member_me is None
-                    else {"name": team.name, "members": data_m}
+                    else {"name": team.name, "members": data_m, "is_qualified": team.is_qualified, "id": team.id}
                 ),
             }
         )
@@ -173,7 +173,7 @@ def verification_status(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated, IsEmailVerified])
+@permission_classes([IsAuthenticated])
 def profile(request):
     data = {}
     user = User.objects.filter(id=request.user.id).first()
@@ -206,7 +206,7 @@ def profile(request):
         "team": (
             None
             if user.is_superuser or member_me is None
-            else {"name": team.name, "members": data_m}
+            else {"name": team.name, "members": data_m, "is_qualified": team.is_qualified, "id": team.id}
         ),
     }
     
@@ -222,4 +222,42 @@ def list_team_pending(request):
 
     for member in members:
         data.append({"id": member.team.id, "name": member.team.name})
+    return Response(data, status=200)
+
+@api_view(["GET"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def list_leader(request):
+    leaders = (
+        Member.objects.filter(is_leader=True, is_accepted=True)
+        .select_related("user", "team")
+    )
+
+    data = []
+    for leader in leaders:
+        members = Member.objects.filter(team=leader.team).select_related("user")
+        data.append(
+            {
+                "id": leader.user.id,
+                "username": leader.user.username,
+                "email": leader.user.email,
+                "is_superuser": leader.user.is_superuser,
+                "is_regie": leader.user.is_regie,
+                "is_leader": True,
+                "team": {
+                    "id": leader.team.id,
+                    "name": leader.team.name,
+                    "is_qualified": leader.team.is_qualified,
+                    "members": [
+                        {
+                            "id": m.user.id,
+                            "member_id": m.id,
+                            "username": m.user.username,
+                            "is_leader": m.is_leader,
+                            "is_pending": not m.is_accepted,
+                        }
+                        for m in members
+                    ],
+                },
+            }
+        )
     return Response(data, status=200)

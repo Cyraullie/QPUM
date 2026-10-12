@@ -9,7 +9,8 @@ export default function QuizPage(
 		regie,
 		code,
 		sendJson,
-		quizState
+		quizState,
+ 		resolveComplain,
 	}:
 	{
 		superuser: boolean,
@@ -17,6 +18,11 @@ export default function QuizPage(
 		code: string | null,
 		sendJson:(action: string, message?: object) => void,
   		quizState: QuizState;
+		resolveComplain: (
+			username: string,
+			complain: string,
+			choice: "accepted" | "refused"
+		) => void;
 	}) {
 
 	const [infoStage, setInfoStage] = useState<boolean>(true);
@@ -41,6 +47,7 @@ export default function QuizPage(
 					regie={regie}
 					sendJson={sendJson}
           			quizState={quizState}
+					resolveComplain={resolveComplain}
 				/>}
 		</>
 	);

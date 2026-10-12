@@ -45,10 +45,8 @@ export default function Team() {
   };
 
   async function handleTeamCreation() {
-    //TODO: for the back
     await createTeam(createName);
     loadTeams()
-    console.log("create team");
   }
 
   async function handleAcceptMember(member:memberT)

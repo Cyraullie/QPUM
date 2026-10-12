@@ -1,5 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import {login} from "../../api/auth";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function LoginForm({
   setLogin,
@@ -10,6 +11,9 @@ export default function LoginForm({
   const [password, setPassword] = useState<string>("");
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
+
+  const navigate = useNavigate();
+  const location = useLocation();
 
   async function checkAndSend() {
     if (username.trim() === "" || password.trim() === "") {
@@ -31,6 +35,12 @@ export default function LoginForm({
       );
 
       setLogin(true);
+
+      if (location.state) {
+        navigate(location.state, { state: location.pathname });
+        return;
+      }
+      navigate("/profile", { state: location.pathname });
 
       setUsername("");
       setPassword("");

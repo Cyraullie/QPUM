@@ -43,6 +43,7 @@ export default function Quiz() {
     isConnected,
     state,
     sendJson,
+    resolveComplain
   } = useGameSocket(activeCode);
 
   useEffect(() => {
@@ -66,8 +67,9 @@ export default function Quiz() {
           superuser={superuser}
           regie={regie}
           code={activeCode}
-		  sendJson={sendJson}
-		  quizState={state}
+          sendJson={sendJson}
+          quizState={state}
+      		resolveComplain={resolveComplain}
         />
       ) : (
         <>

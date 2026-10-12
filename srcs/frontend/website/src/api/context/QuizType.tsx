@@ -33,11 +33,25 @@ export type QualifyData = {
   score: number;
 }
 
+export type ComplainData = {
+  complain: "question_false" | "answer_right";
+  username: string;
+  game_team: {
+    id: number;
+    game_id: number;
+    team_id: number;
+    is_ready: boolean;
+    life: number;
+    score: number;
+  };
+};
+
 export type QuizState = {
   question: { type: string; question: string } | null;
   timer: TimerData | null;
   leaderboard: LeaderboardData;
   qualify: QualifyData[];
+  complains: ComplainData[];
   answer: string | null; // la vraie réponse, révélée par l'admin
   answerStatus: "correct" | "incorrect" | "no_life" | null;
   readyCount: number | null;
@@ -50,6 +64,7 @@ export const initialQuizState: QuizState = {
   timer: null,
   leaderboard: { leaderboard: [], team_rank: null },
   qualify: [],
+  complains: [],
   answer: null,
   answerStatus: null,
   readyCount: null,

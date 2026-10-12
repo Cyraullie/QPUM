@@ -5,6 +5,7 @@ export type accountT = {
   is_superuser: boolean,
   is_regie: boolean,
   team: {
+    id: number,
     name: string,
     members: {
       id: number,
