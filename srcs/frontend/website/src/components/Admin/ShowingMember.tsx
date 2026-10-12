@@ -4,13 +4,12 @@ import { FaXmark } from "react-icons/fa6";
 import { acceptPlayer, kickPlayer } from "../../api/team";
 
 type Props = {
-  member: {
-    id: number,
-    member_id: number,
-    username: string,
-    is_leader: boolean,
-    is_pending: boolean,
-  }
+	id: number,
+	member_id: number,
+	username: string,
+	is_leader: boolean,
+	is_pending: boolean,
+  
 }
 
 export default function ShowingMember({ member, loadData }: {member: Props, loadData: () => void} ) {
