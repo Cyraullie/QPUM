@@ -173,7 +173,7 @@ def verification_status(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated, IsEmailVerified])
+@permission_classes([IsAuthenticated])
 def profile(request):
     data = {}
     user = User.objects.filter(id=request.user.id).first()
@@ -206,8 +206,8 @@ def profile(request):
         "is_leader": False if not member_me else member_me.is_leader,
         "team": (
             None
-            if user.is_superuser or team is None
-            else {"name": team.name, "members": data_m}
+				if user.is_superuser or member_me is None
+				else {"name": team.name, "members": data_m}
         ),
     }
 
