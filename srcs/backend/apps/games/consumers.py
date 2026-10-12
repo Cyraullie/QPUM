@@ -363,7 +363,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not question:
             return
         await self.send_json(
-            "question", {"type": question.type, "question": question.question}
+            "question",
+            {
+                "type": question.type,
+                "question": question.question,
+                "total_questions": await self.total_questions(),
+                "actual_question": await self.idx_question(),
+            },
         )
 
     async def send_question_timer_to_me(self):
@@ -454,6 +460,22 @@ class SessionConsumer(AsyncWebsocketConsumer):
     def actual_question(self):
         timer = _get_timer(self.code)
         return timer.question if timer else None
+
+    @database_sync_to_async
+    def total_questions(self):
+        game = Game.objects.select_related("question_timer").get(code=self.code)
+        timer = game.question_timer
+        ids = list(_game_questions(game).values_list("id", flat=True))
+
+        return len(ids)
+
+    @database_sync_to_async
+    def idx_question(self):
+        game = Game.objects.select_related("question_timer").get(code=self.code)
+        timer = game.question_timer
+        ids = list(_game_questions(game).values_list("id", flat=True))
+
+        return ids.index(timer.question_id)
 
     @database_sync_to_async
     def is_last_question(self):
