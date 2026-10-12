@@ -368,7 +368,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 "type": question.type,
                 "question": question.question,
                 "total_questions": await self.total_questions(),
-                "actual_question": await tself.idx_question(),
+                "actual_question": await self.idx_question(),
             },
         )
 
