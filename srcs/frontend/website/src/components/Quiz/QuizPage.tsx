@@ -7,21 +7,17 @@ export default function QuizPage(
 	{ 
 		superuser,
 		regie,
-		status,
 		code,
 		sendJson,
 		quizState,
-		setSessionState,
  		resolveComplain,
 	}:
 	{
 		superuser: boolean,
 		regie: boolean,
-		status: string,
 		code: string | null,
 		sendJson:(action: string, message?: object) => void,
   		quizState: QuizState;
-		setSessionState:(val:string) => void;
 		resolveComplain: (
 			username: string,
 			complain: string,
@@ -44,7 +40,6 @@ export default function QuizPage(
 					sendJson={sendJson}
 					quizState={quizState}
 					setInfoStage={setInfoStage}
-					setSessionState={setSessionState}
 				/>
 			: 
 				<QuizElements

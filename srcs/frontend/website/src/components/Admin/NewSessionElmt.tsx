@@ -11,8 +11,6 @@ export default function NewSessionElmt({ loadData }: { loadData: () => void }) {
   const [selectedPools, setSelectedPools] = useState<poolT[]>([]);
   const [addingMsg, setAddingMsg] = useState<string>("");
   const [start, setStart] = useState<string>("");
-  const [end, setEnd] = useState<string>("");
-  const [room, setRoom] = useState<string>("");
 
   function handleChangeLimiter(e: number) {
     setValLimiter(e);

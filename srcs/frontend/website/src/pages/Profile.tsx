@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, type KeyboardEvent } from "react";
+import { useRef, useState, useEffect } from "react";
 import type { accountT } from "../utils/type/accountType";
 import UsernameChange from "../components/Profile/UsernameChange";
 import EmailChange from "../components/Profile/EmailChange";

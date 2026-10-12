@@ -7,7 +7,9 @@ export default function ShowingTeam({ account, loadData }: { account: accountT, 
   const [showInput, setShowInput] = useState<boolean>(false);
   const [name, setName] = useState<string>("")
 
-  async function handleModifyName(team_id:number) {
+  async function handleModifyName(team_id:number | null) {
+	if (team_id === null)
+		return
     await modifyTeamName(team_id, name)
     loadData()
   }
@@ -26,7 +28,7 @@ export default function ShowingTeam({ account, loadData }: { account: accountT, 
               {showInput ?
                 <div className="join w-full pl-4">
                   <input type="text" className="input join-item" placeholder="nom" required  onChange={(e) => setName(e.target.value)}/>
-                  <button className="btn join-item" onClick={() => handleModifyName(account.team?.id)}>Modifier</button>
+                  <button className="btn join-item" onClick={() => handleModifyName(account.team?.id ?? null)}>Modifier</button>
                 </div>
                 : null}
             </div>

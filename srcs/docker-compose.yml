@@ -77,6 +77,8 @@ services:
       dockerfile: docker/nginx/serv_nginx/Dockerfile
       args:
         DOMAIN_NAME: ${DOMAIN_NAME}
+    ports:
+      -80:80
     profiles: [serv]
     container_name: nginx_serv
     depends_on:
@@ -111,13 +113,12 @@ services:
       REDIS_HOST: ${REDIS_HOST}
       REDIS_PORT: ${REDIS_PORT}
 
-    #TODO add later when project is started
-    #healthcheck:
-    #  test: ["CMD", "curl", "-f", "http://backend:8000/test/"]
-    #  start_period: 60s
-    #  interval: 15s
-    #  timeout: 10s
-    #  retries: 3
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://backend:8000/health/"]
+      start_period: 60s
+      interval: 15s
+      timeout: 10s
+      retries: 3
 
     env_file:
       - secrets/.env

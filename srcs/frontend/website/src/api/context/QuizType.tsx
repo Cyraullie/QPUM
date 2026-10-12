@@ -40,6 +40,7 @@ export type ComplainData = {
     id: number;
     game_id: number;
     team_id: number;
+	team_name: string;
     is_ready: boolean;
     life: number;
     score: number;
@@ -47,7 +48,7 @@ export type ComplainData = {
 };
 
 export type QuizState = {
-  question: { type: string; question: string } | null;
+  question: { type: string; question: string, total_questions: number, actual_question: number } | null;
   timer: TimerData | null;
   leaderboard: LeaderboardData;
   qualify: QualifyData[];

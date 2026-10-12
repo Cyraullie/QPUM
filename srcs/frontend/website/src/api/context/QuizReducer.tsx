@@ -1,4 +1,4 @@
-import { type QuizState, type QuizAction, type ComplainData, type IncomingMessage } from "./QuizType";
+import { type QuizState, type ComplainData, type IncomingMessage } from "./QuizType";
 
 export type QuizAction =
   | { type: "MESSAGE"; payload: IncomingMessage }

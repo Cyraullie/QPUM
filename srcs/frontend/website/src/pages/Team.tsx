@@ -2,16 +2,24 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { FaCheck, FaCrown, FaSearch } from "react-icons/fa";
 import type { accountT } from "../utils/type/accountType";
 import { FaXmark } from "react-icons/fa6";
-import createFakePendingList from "../utils/testFunction/createFakePendingList";
 import type { pendingT } from "../utils/type/pendingType";
 import { acceptPlayer, createTeam, getTeamsList, joinTeam, kickPlayer, leaveTeam } from "../api/team";
 import type { teamT } from "../utils/type/teamType";
 import { getCurrentUser } from "../api/auth";
 
+type memberT = {
+	id: number,
+	member_id: number,
+	username: string,
+	is_leader: boolean,
+	is_pending: boolean,
+  
+}
+
 export default function Team() {
 
-	const [yourAccount, setYourAccount] = useState<accountT | null>(null);
-  const [teams, setTeams] = useState<teamT[] | null>(null);
+  const [yourAccount, setYourAccount] = useState<accountT | null>(null);
+  const [teams, setTeams] = useState<teamT[] | []>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
@@ -20,10 +28,8 @@ export default function Team() {
   const nameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
   };
-  const fakePending: pendingT[] = createFakePendingList();
 
-
-  const searchedTeams = teams?.filter((team) => {
+  const searchedTeams = teams.filter((team) => {
     if (!name) return true;
     const lower = name.toLocaleLowerCase();
     return team.name.toLocaleLowerCase().includes(lower);
@@ -40,13 +46,13 @@ export default function Team() {
     loadTeams()
   }
 
-  async function handleAcceptMember(member)
+  async function handleAcceptMember(member:memberT)
   {
     await acceptPlayer(member.member_id);
     loadTeams();
   }
 
-  async function handleKickMember(member)
+  async function handleKickMember(member: memberT)
   {
     await kickPlayer(member.member_id);
     loadTeams();
@@ -115,7 +121,7 @@ export default function Team() {
             <div className="w-1/2">
               <h3>Les membres de ton équipe</h3>
               <div className="w-full flex-col justify-center px-24">
-                {yourAccount?.team.members.map((member: { id: number, username: string, is_leader: boolean, is_pending: boolean }) => {
+                {yourAccount?.team.members.map((member: memberT) => {
                   return (
                     <div className="flex items-center justify-between py-1">
                       <div className="w-full flex justify-center">{member.is_leader ? <FaCrown className="text-warning" /> : <div />}</div>
@@ -157,14 +163,14 @@ export default function Team() {
           :
           <div>
             <p className="flex justify-center">Tu n'as pas encore d'équipe.</p>
-            {fakePending.length === 0 ?
+            {teams.length === 0 ?
               <p>Tu ne t'es inscrit.e à aucune équipe.</p>
               :
               <div className="px-4">
                 <p>Voici celles auxquelles tu t'es inscrit.e.</p>
                 <div className="px-4">
                   {
-                    fakePending.map((pending) => {
+                    teams.map((pending: pendingT) => {
                       return (
                         <li>{pending.name}</li>
                       );

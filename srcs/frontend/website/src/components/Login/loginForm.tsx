@@ -23,7 +23,7 @@ export default function LoginForm({
     }
 
     try {
-      const response = await login(
+      await login(
         username,
         password,
       );
