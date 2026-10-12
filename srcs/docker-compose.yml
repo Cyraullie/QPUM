@@ -77,6 +77,8 @@ services:
       dockerfile: docker/nginx/serv_nginx/Dockerfile
       args:
         DOMAIN_NAME: ${DOMAIN_NAME}
+    ports:
+      -80:80
     profiles: [serv]
     container_name: nginx_serv
     depends_on:
