@@ -40,8 +40,12 @@ function App() {
 				{/* connectés, tous rôles */}
 				<Route element={<ProtectedRoute allow={["superuser", "regie", "player"]} />}>
 					<Route path="/quiz" element={<Quiz />} />
-					<Route path="/team" element={<Team />} />
 					<Route path="/profile" element={<Profile />} />
+				</Route>
+
+				{/* connectés */}
+				<Route element={<ProtectedRoute allow={["player"]} />}>
+					<Route path="/team" element={<Team />} />
 				</Route>
 
 				{/* admin et régie */}
