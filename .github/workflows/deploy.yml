@@ -35,8 +35,8 @@ jobs:
             cd /home/ubuntu/QPUM/
             
             git fetch origin
-            git checkout 244-wsdeploy-workflow
-            git reset --hard origin/244-wsdeploy-workflow
+            git checkout main
+            git reset --hard origin/main
 
             make fclean
             make serv-build
@@ -52,7 +52,7 @@ jobs:
             cd /home/ubuntu/QPUM/
 
             git fetch origin
-            git checkout 244-wsdeploy-workflow
-            git reset --hard origin/244-wsdeploy-workflow
+            git checkout main
+            git reset --hard origin/main
 
             make serv-build
