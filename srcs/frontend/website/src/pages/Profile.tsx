@@ -93,8 +93,6 @@ export default function Profile() {
 	}
 
 	if (error || !yourAccount) {
-		console.log(error)
-		console.log(yourAccount)
 		return (
 			<div className="page-content">
 				<p>{"Impossible de charger le profil"}</p>
