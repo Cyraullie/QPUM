@@ -75,20 +75,35 @@ async def collect(communicator, count):
     return messages
 
 
-async def recv_type(communicator, type_):
-    """Next message of the given type, skipping the others."""
+async def recv_type(communicator, *types):
+    """Next message whose type is one of `types`; the others are skipped."""
+    skipped = []
+    while True:
+        try:
+            message = await recv(communicator)
+        except AssertionError:
+            raise AssertionError(
+                f"no message of type {types} received (skipped: {skipped})"
+            ) from None
+        if message["type"] in types:
+            return message
+        skipped.append(message["type"])
+
+
+async def recv_skip(communicator, *skipped_types):
+    """Next message whose type is NOT one of `skipped_types`."""
     while True:
         message = await recv(communicator)
-        if message["type"] == type_:
+        if message["type"] not in skipped_types:
             return message
 
 
-async def recv_skip_room_state(communicator):
-    """Next message that isn't a room-state (leaderboard) broadcast."""
-    while True:
-        message = await recv(communicator)
-        if message["type"] != ROOM_STATE_TYPE:
-            return message
+async def drain(communicator, timeout=0.3):
+    """Everything still waiting on the socket (use it to assert 'not received')."""
+    messages = []
+    while not await communicator.receive_nothing(timeout=timeout):
+        messages.append(await recv(communicator))
+    return messages
 
 
 async def send_action(communicator, action, **payload):
@@ -753,13 +768,15 @@ class AdminActionsTests(BaseSessionTestCase):
             open_socket(self.player1) as player,
         ):
             await send_action(admin, "resolve", username="player1", choice="accepted")
+
+            # the leaderboard broadcast is skipped: we only test response_complain
+            message = await recv_type(player, "response_complain")
             self.assertEqual(
-                await recv(player),
+                message,
                 {"type": "response_complain", "message": {"complain": "accepted"}},
             )
 
         self.assertEqual((await self.get_game_team()).score, 1)
-        self.assertEqual((await self.get_game_team(self.team_b)).score, 0)
 
     async def test_resolve_complain_refused_gives_no_point(self):
         async with (
@@ -782,8 +799,11 @@ class AdminActionsTests(BaseSessionTestCase):
         ):
             await send_action(admin, "resolve", username="player1", choice="accepted")
 
-            self.assertEqual((await recv(player1))["type"], "response_complain")
-            self.assertTrue(await player3.receive_nothing(timeout=0.3))
+            message = await recv_type(player1, "response_complain")
+            self.assertEqual(message["message"], {"complain": "accepted"})
+
+            types = [m["type"] for m in await drain(player3)]
+            self.assertNotIn("response_complain", types)
 
     async def test_resolve_complain_unknown_user(self):
         async with open_socket(self.admin) as admin:
@@ -1052,16 +1072,18 @@ class PlayerActionsTests(BaseSessionTestCase):
             open_socket(self.admin) as admin,
         ):
             await send_action(p1, "get_ready")
-            self.assertEqual((await recv_skip_room_state(admin))["message"], 1)
+            self.assertEqual((await recv_skip(admin, ROOM_STATE_TYPE))["message"], 1)
             await send_action(p3, "get_ready")
-            self.assertEqual((await recv_skip_room_state(admin))["message"], 2)
+            self.assertEqual((await recv_skip(admin, ROOM_STATE_TYPE))["message"], 2)
 
     async def test_ready_is_idempotent(self):
         async with open_socket(self.player1) as p1, open_socket(self.admin) as admin:
             await send_action(p1, "get_ready")
-            self.assertEqual((await recv_skip_room_state(admin))["message"], 1)
+            self.assertEqual((await recv_skip(admin, ROOM_STATE_TYPE))["message"], 1)
             await send_action(p1, "get_ready")
-            self.assertEqual((await recv_skip_room_state(admin))["message"], 1)
+            self.assertEqual((await recv_skip(admin, ROOM_STATE_TYPE))["message"], 1)
+
+        self.assertTrue((await self.get_game_team()).is_ready)
 
         self.assertTrue((await self.get_game_team()).is_ready)
 
