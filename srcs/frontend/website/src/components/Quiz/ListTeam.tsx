@@ -12,8 +12,15 @@ export default function ListTeam({ isInfo, superuser, regie, leaderboard, readyC
       {(superuser || regie) && isInfo ?
         <p className="p-2">Nombre d'équipes prêtes : {counter}/{leaderboard?.leaderboard?.length}</p>
         : null}
+        {!isInfo ? 
+        <div className="flex p-4 justify-between">
+          <div className="flex w-full">rang</div>
+          <div className="flex w-full">nom</div>
+          <div className="flex w-full">score</div>
+          <div className="flex w-full">streak</div>
+        </div>
+        : null}
       <div className="max-flex-1 bordered mb-4 bg-base-100">
-        {regie}
         {sortedTeams?.map((team, index) => {
           return (
             <div className={"flex p-4" +
