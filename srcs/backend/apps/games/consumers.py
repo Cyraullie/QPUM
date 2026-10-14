@@ -16,6 +16,7 @@ from .models import Game, GameTeam, QuestionTimer
 ADMIN_ACTION_HANDLER = {
     "start": "handle_start_game",
     "next": "handle_next_question",
+    "skip": "handle_skip_question",
     "pause": "handle_pause_question",
     "resolve": "handle_resolve_complain",
     "timer": "handle_end_timer",
@@ -216,6 +217,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not await self.link_next_question():
             return await self.error("This is the last question.")
 
+        await self.reset_team_life()
+        await self.send_question_informations()
+        await self.send_question_timer()
+
+    async def handle_skip_question(self, payload):
         await self.reset_team_life()
         await self.send_question_informations()
         await self.send_question_timer()
@@ -464,7 +470,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def total_questions(self):
         game = Game.objects.select_related("question_timer").get(code=self.code)
-        timer = game.question_timer
         ids = list(_game_questions(game).values_list("id", flat=True))
 
         return len(ids)
@@ -568,7 +573,19 @@ class SessionConsumer(AsyncWebsocketConsumer):
     def give_points(self, username=None):
         game_team = _get_game_team(self.code, self.user, username)
         # F() so two teammates answering at the same time don't overwrite each other
-        GameTeam.objects.filter(pk=game_team.pk).update(score=F("score") + 1)
+        GameTeam.objects.filter(pk=game_team.pk).update(
+            score=F("score") + 1,
+            question_answered=F("question_answered") + 1,
+            streak=F("streak") + 1,
+        )
+
+    @database_sync_to_async
+    def remove_point(self):
+        GameTeam.objects.filter(game__code=self.code, answered=True).update(
+            score=F("score") - 1,
+            question_answered=F("question_answered") - 1,
+            streak=F("streak") - 1,
+        )
 
     @database_sync_to_async
     def get_life(self):
@@ -582,14 +599,14 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def reset_team_life(self):
-        GameTeam.objects.filter(game__code=self.code).update(life=4)
+        GameTeam.objects.filter(game__code=self.code).update(life=4, answered=False)
 
     @database_sync_to_async
     def get_leaderboard(self):
         top_teams = (
             GameTeam.objects.filter(game__code=self.code, team__is_valid=True)
             .order_by("-score", "team__name")
-            .values("team__name", "score", "is_ready")[:10]
+            .values("team__name", "score", "is_ready", "streak")[:10]
         )
 
         leaderboard = []
@@ -605,6 +622,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
                     "name": game_team["team__name"],
                     "score": game_team["score"],
                     "is_ready": game_team["is_ready"],
+                    "streak": game_team["streak"],
                 }
             )
             previous_score = game_team["score"]
@@ -634,4 +652,5 @@ class SessionConsumer(AsyncWebsocketConsumer):
             "rank": rank,
             "is_ready": game_team.is_ready,
             "is_qualified": game_team.team.is_qualified,
+            "streak": game_team.streak,
         }

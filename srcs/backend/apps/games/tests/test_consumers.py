@@ -367,8 +367,20 @@ class ConnectionTests(BaseSessionTestCase):
             self.assertEqual(
                 p1.room_state["leaderboard"],
                 [
-                    {"rank": 1, "name": "Team A", "score": 0, "is_ready": False},
-                    {"rank": 1, "name": "Team B", "score": 0, "is_ready": False},
+                    {
+                        "rank": 1,
+                        "name": "Team A",
+                        "score": 0,
+                        "is_ready": False,
+                        "streak": 0,
+                    },
+                    {
+                        "rank": 1,
+                        "name": "Team B",
+                        "score": 0,
+                        "is_ready": False,
+                        "streak": 0,
+                    },
                 ],
             )
             self.assertEqual(
@@ -379,6 +391,7 @@ class ConnectionTests(BaseSessionTestCase):
                     "rank": 1,
                     "is_ready": False,
                     "is_qualified": False,
+                    "streak": 0,
                 },
             )
 
@@ -847,8 +860,20 @@ class PlayerActionsTests(BaseSessionTestCase):
             self.assertEqual(
                 board["leaderboard"],
                 [
-                    {"rank": 1, "name": "Team A", "score": 1, "is_ready": True},
-                    {"rank": 2, "name": "Team B", "score": 0, "is_ready": True},
+                    {
+                        "rank": 1,
+                        "name": "Team A",
+                        "score": 1,
+                        "is_ready": True,
+                        "streak": 1,
+                    },
+                    {
+                        "rank": 2,
+                        "name": "Team B",
+                        "score": 0,
+                        "is_ready": True,
+                        "streak": 0,
+                    },
                 ],
             )
             self.assertEqual(
@@ -859,6 +884,7 @@ class PlayerActionsTests(BaseSessionTestCase):
                     "rank": 1,
                     "is_ready": True,
                     "is_qualified": False,
+                    "streak": 1,
                 },
             )
 
@@ -874,6 +900,7 @@ class PlayerActionsTests(BaseSessionTestCase):
                     "rank": 2,
                     "is_ready": True,
                     "is_qualified": False,
+                    "streak": 0,
                 },
             )
 
@@ -1016,9 +1043,27 @@ class PlayerActionsTests(BaseSessionTestCase):
         self.assertEqual(
             message["leaderboard"],
             [
-                {"rank": 1, "name": "Team A", "score": 5, "is_ready": True},
-                {"rank": 1, "name": "Team B", "score": 5, "is_ready": False},
-                {"rank": 3, "name": "Team C", "score": 3, "is_ready": True},
+                {
+                    "rank": 1,
+                    "name": "Team A",
+                    "score": 5,
+                    "is_ready": True,
+                    "streak": 1,
+                },
+                {
+                    "rank": 1,
+                    "name": "Team B",
+                    "score": 5,
+                    "is_ready": False,
+                    "streak": 0,
+                },
+                {
+                    "rank": 3,
+                    "name": "Team C",
+                    "score": 3,
+                    "is_ready": True,
+                    "streak": 0,
+                },
             ],
         )
         self.assertEqual(
@@ -1029,6 +1074,7 @@ class PlayerActionsTests(BaseSessionTestCase):
                 "rank": 1,
                 "is_ready": True,
                 "is_qualified": False,
+                "streak": 1,
             },
         )
 
