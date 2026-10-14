@@ -134,6 +134,10 @@ export default function QuizElements({
 	sendJson("pause")
   }
 
+  function handleSkip() {
+	sendJson("skip")
+  }
+
   return (
     <div className="grid grid-cols-3 gap-10 py-4">
       <ListTeam isInfo={false} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} readyCount={quizState.readyCount}/>
@@ -239,6 +243,13 @@ export default function QuizElements({
               disabled={!showAnswer}
             >
               Question suivante
+            </button>
+			
+            < button
+              onClick={handleSkip}
+              className={"btn my-6"}
+            >
+              Annulé la question
             </button>
 			
             <button
