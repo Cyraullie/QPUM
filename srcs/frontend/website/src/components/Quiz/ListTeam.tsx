@@ -34,6 +34,7 @@ export default function ListTeam({ isInfo, superuser, regie, leaderboard, readyC
                 :
                 <div className="flex w-full justify-end">{team.score}</div>
               }
+			  <div className="flex w-full justify-end size-6">{team.streak}</div>
             </div>
           );
         })
@@ -54,6 +55,7 @@ export default function ListTeam({ isInfo, superuser, regie, leaderboard, readyC
             :
             <div className="flex w-full justify-end size-6">{yourTeam?.score}</div>
           }
+		  <div className="flex w-full justify-end size-6">{yourTeam?.streak}</div>
         </div>
       )}
     </div>
