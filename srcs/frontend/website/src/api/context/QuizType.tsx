@@ -12,6 +12,7 @@ export type LeaderboardEntry = {
   score: number;
   is_ready: boolean;
   is_qualified: boolean;
+  streak: number;
 };
 
 export type TeamRank = {
@@ -20,6 +21,7 @@ export type TeamRank = {
   score: number;
   is_ready: boolean;
   is_qualified: boolean;
+  streak: number;
 };
 
 export type LeaderboardData = {
