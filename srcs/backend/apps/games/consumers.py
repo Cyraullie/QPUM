@@ -222,6 +222,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send_question_timer()
 
     async def handle_skip_question(self, payload):
+        await self.remove_point()
         await self.reset_team_life()
         await self.send_question_informations()
         await self.send_question_timer()
@@ -297,6 +298,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             life = await self.remove_life()
             await self.send_json("incorrect", "Incorrect response...")
             if life <= 0:
+                await self.reset_streak()
                 await self.send_json("no_life", "Game Over, no more life")
 
     async def handle_complain(self, payload):
@@ -594,6 +596,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
             question_answered=F("question_answered") - 1,
             streak=F("streak") - 1,
         )
+
+    @database_sync_to_async
+    def reset_streak(self):
+        game_team = _get_game_team(self.code, self.user)
+        GameTeam.objects.filter(pk=game_team.pk).update(streak=0)
 
     @database_sync_to_async
     def get_life(self):
