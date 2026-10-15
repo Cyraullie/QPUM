@@ -23,7 +23,11 @@ class DeleteInactiveUsersTests(APITestCase):
             user.email_verified = email_verified
         user.save()
         return user
-    
+    def create_team_with_leader(self, leader, name="Team A"):
+        team = Team.objects.create(name=name)
+        Member.objects.create(team=team, user=leader, is_leader=True, is_accepted=True)
+        return team
+
     def set_login(self, user, last_login, date_joined=None):
         fields = {"last_login": last_login}
         if date_joined is not None:
