@@ -12,7 +12,18 @@ class DeleteInactiveUsersTests(APITestCase):
     def setUp(self):
         self.old = timezone.now() - timedelta(days=800)  # ~26 mois
         self.recent = timezone.now() - timedelta(days=30)
-
+    
+    def create_user(self, username="user", is_superuser=False, is_regie=False, email_verified=True):
+        user = User.objects.create_user(
+            username=username, password="pass1234", email=f"{username}@test.com"
+        )
+        user.is_superuser = is_superuser
+        user.is_regie = is_regie
+        if hasattr(user, "email_verified"):
+            user.email_verified = email_verified
+        user.save()
+        return user
+    
     def set_login(self, user, last_login, date_joined=None):
         fields = {"last_login": last_login}
         if date_joined is not None:
