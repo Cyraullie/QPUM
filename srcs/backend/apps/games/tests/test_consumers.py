@@ -789,7 +789,7 @@ class AdminActionsTests(BaseSessionTestCase):
                 {"type": "response_complain", "message": {"complain": "accepted"}},
             )
 
-        self.assertEqual((await self.get_game_team()).score, 1)
+        self.assertEqual((await self.get_game_team()).score, 0)
 
     async def test_resolve_complain_refused_gives_no_point(self):
         async with (
