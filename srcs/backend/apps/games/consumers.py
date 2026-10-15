@@ -290,6 +290,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if ratio >= 0.9:
             await self.give_points()
+            await self.update_score()
             await self.send_leaderboard()
             await self.send_json("correct", "Correct response !")
         else:
@@ -574,15 +575,22 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game_team = _get_game_team(self.code, self.user, username)
         # F() so two teammates answering at the same time don't overwrite each other
         GameTeam.objects.filter(pk=game_team.pk).update(
-            score=F("score") + 1,
             question_answered=F("question_answered") + 1,
             streak=F("streak") + 1,
         )
 
     @database_sync_to_async
+    def update_score(self, total_questions):
+        streak_value = {0: 1.0, 1: 1.00, 2: 1.05, 3: 1.10, 4: 1.15, 5: 1.2}
+        game_team = _get_game_team(self.code, self.user)
+        GameTeam.objects.filter(pk=game_team.pk).update(
+            score=(F("question_answered") / total_questions)
+            * (streak_value.get(F("streak"), 1.20) * F("question_answered"))
+        )
+
+    @database_sync_to_async
     def remove_point(self):
         GameTeam.objects.filter(game__code=self.code, answered=True).update(
-            score=F("score") - 1,
             question_answered=F("question_answered") - 1,
             streak=F("streak") - 1,
         )
