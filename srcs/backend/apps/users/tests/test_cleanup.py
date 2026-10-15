@@ -1,14 +1,14 @@
 from datetime import timedelta
 from io import StringIO
 
+from rest_framework.test import APITestCase
 from django.core.management import call_command
 from django.utils import timezone
 
 from apps.users.models import Member, Team, User
-from apps.users.tests.base import UsersAppTestsBase
 
 
-class DeleteInactiveUsersTests(UsersAppTestsBase):
+class DeleteInactiveUsersTests(APITestCase):
     def setUp(self):
         self.old = timezone.now() - timedelta(days=800)  # ~26 mois
         self.recent = timezone.now() - timedelta(days=30)
