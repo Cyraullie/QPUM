@@ -100,7 +100,11 @@ export default function RegisterForm({
           Registration successful. Check your email to verify your account.
         </p>
       )}
-      <form className="flex flex-col">
+      <form className="flex flex-col"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            await checkAndSend();
+          }}>
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
         ) : null}
@@ -141,11 +145,8 @@ export default function RegisterForm({
         />
 
         <button
+          type="submit"
           className="btn mt-4 mx-auto mb-4"
-          onClick={async (e) => {
-            e.preventDefault();
-            await checkAndSend();
-          }}
         >
           Inscription
         </button>
