@@ -290,7 +290,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if ratio >= 0.9:
             await self.give_points()
-            await self.update_score()
+            await self.update_score(await self.total_questions())
             await self.send_leaderboard()
             await self.send_json("correct", "Correct response !")
         else:
