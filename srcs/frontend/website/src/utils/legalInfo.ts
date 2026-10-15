@@ -7,7 +7,7 @@ export const legalInfo = {
   domain: "qpum.ch",
   hostingProvider: "Infomaniak Network SA (Suisse)",
   emailProvider: "smtp.gmail.com",
-  minimumAge: 16,
+  minimumAge: 18,
 	jurisdiction: "Lausanne",
 	lastUpdated: "15 octobre 2026",
   // Durées de conservation : à valider avec l'organisateur.
