@@ -64,11 +64,11 @@ export default function LoginForm({
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
         ) : null}
-        <label className="label">Username</label>
+        <label className="label">Pseudo</label>
         <input
           type="text"
           className="input mb-4"
-          placeholder="Username"
+          placeholder="Pseudo"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
