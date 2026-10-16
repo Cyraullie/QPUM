@@ -2,32 +2,47 @@ const API_URL = "http://localhost:8000";
 const WS_URL = "ws://localhost:8000";
 
 export async function apiRequest(
-    endpoint:string,
-    options:RequestInit = {}
-){
-
+    endpoint: string,
+    options: RequestInit = {}
+) {
     const response = await fetch(
         `${API_URL}${endpoint}`,
         {
-            credentials:"include",
-            headers:{
-                "Content-Type":"application/json",
+            credentials: "include",
+            ...options,
+            headers: {
+                "Content-Type": "application/json",
                 ...options.headers,
             },
-            ...options,
         }
     );
 
+    const data = await response.json();
 
-    if(!response.ok){
-        throw new Error(
-            `API error: ${response.status}`
-        );
+    if (!response.ok) {
+        let message = `API error: ${response.status}`;
+
+        if (typeof data.error === "string") {
+            message = data.error;
+        } else if (typeof data.detail === "string") {
+            message = data.detail;
+        } else {
+            const firstError = Object.values(data)[0];
+
+            if (typeof firstError === "string") {
+                message = firstError;
+            } else if (
+                Array.isArray(firstError) &&
+                typeof firstError[0] === "string"
+            ) {
+                message = firstError[0];
+            }
+        }
+
+        throw new Error(message);
     }
 
-
-    return response.json();
-
+    return data;
 }
 //TODO check protocol
 export default {

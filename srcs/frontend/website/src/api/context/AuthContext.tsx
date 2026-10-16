@@ -16,16 +16,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User>(null);
   const [loading, setLoading] = useState(true);
 
-  async function reload() {
-    try {
-      const data = await apiRequest("/users/me/");
-      setUser(Array.isArray(data) ? data[0] : data);
-    } catch {
-      setUser(null);
-    } finally {
-      setLoading(false);
-    }
-  }
+	async function reload() {
+	try {
+		const data = await apiRequest("/users/me/");
+		setUser(Array.isArray(data) ? data[0] : data);
+	} catch {
+		setUser(null);
+	} finally {
+		setLoading(false);
+	}
+	}
 
   useEffect(() => {
     reload();
