@@ -19,10 +19,8 @@ export default function Quiz() {
 
 	  } catch (err) {
 		if (err instanceof Error) {
-			console.log(err)
+			console.error(err)
 		}
-	  } finally {
-		console.log()
 	  }
 	}
 	loadSession();

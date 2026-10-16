@@ -44,7 +44,7 @@ export async function apiRequest(
 
     return data;
 }
-//TODO check protocol
+
 export default {
 	ws: WS_URL
 }

@@ -53,8 +53,6 @@ export default function Navbar() {
 			new Event("authChange")
 		);
 	}
-//TODO admin can see profile and admin (can access to quiz but not see in navbar)
-//TODO player can see profile quiz team
 
   return (
     <div className="navbar bg-base-300 shadow-sm  min-h-16 h-16 fixed top-0 z-100 ">

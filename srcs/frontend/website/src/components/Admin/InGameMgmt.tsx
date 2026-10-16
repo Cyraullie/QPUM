@@ -28,7 +28,6 @@ export default function InGameMgmt() {
   }, []);
 
   async function launchSession(session:sessionT) {
-    console.log("launch session")
 	if (session.status == "C")
 		await changeStatusSession(session.id, "O");
   }

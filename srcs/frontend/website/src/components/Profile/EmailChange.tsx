@@ -20,7 +20,6 @@ export default function EmailChange({ accountEmail, emailModalRef }: { accountEm
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
-        console.log(err.message);
       }
     }
   }

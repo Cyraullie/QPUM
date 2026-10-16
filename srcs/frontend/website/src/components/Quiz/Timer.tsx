@@ -22,7 +22,6 @@ export default function Timer({
 	function handleEnd() {
 		if (superuser)
 			sendJson("timer");
-		console.log("end of timer");
 	}
 
 	useEffect(() => {

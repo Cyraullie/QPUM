@@ -7,9 +7,7 @@ import { delSession } from "../../api/session";
 export function SessionRow({ session, index, loadData }: { session: sessionT; index: number, loadData:() => void }) {
   const deleteModalRef = useRef<HTMLDialogElement>(null);
   async function handleDeleteSession(session_id:number) {
-	//TODO: for the back
 	await delSession(session_id)
-	console.log("delete session : " + session_id);
 	loadData()
   }
 

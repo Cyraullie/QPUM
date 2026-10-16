@@ -26,7 +26,6 @@ export default function UsernameChange({ usernameModalRef }: { usernameModalRef:
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
-        console.log(err.message);
       }
     }
   }
