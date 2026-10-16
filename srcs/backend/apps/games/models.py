@@ -71,6 +71,7 @@ class GameTeam(models.Model):
     answered = models.BooleanField(default=False)
     question_answered = models.IntegerField(default=0)
     streak = models.IntegerField(default=0)
+    points = models.IntegerField(default=0)
 
     class Meta:
         unique_together = ("game", "team")
