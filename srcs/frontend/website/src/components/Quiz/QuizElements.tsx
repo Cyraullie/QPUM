@@ -109,7 +109,7 @@ export default function QuizElements({
   function handleNextQuestion() {
     if (!showAnswer || !question) return;
     
-    if (counterQuestions < question.total_question)
+    if (counterQuestions < question.total_questions)
       setCounterQuestions(counterQuestions + 1);
     sendJson("next")
     setShowAnswer(false)
