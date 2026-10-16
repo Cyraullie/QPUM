@@ -14,7 +14,7 @@ export default function Home() {
       <div className="mx-26">
         <div id="event" className="pt-20">
           <h1>L'événement</h1>
-          <h2 className="py-8">Le grand tournois de culture générale de l'EPFL</h2>
+          <h2 className="py-8">Le grand tournoi de culture générale de l'EPFL</h2>
           <div className="grid grid-cols-2 gap-20">
             <div className="w-full flex flex-col">
               <h3>Réservez la date</h3>
