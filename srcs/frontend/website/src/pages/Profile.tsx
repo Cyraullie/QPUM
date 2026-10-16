@@ -106,7 +106,7 @@ export default function Profile() {
 			<div className="bordered bg-base-100 p-8 px-14 grid grid-cols-3 gap-2">
 			{isVerified === false ? 
 				<>
-				<p>Not verified</p>
+				<p>Pas vérifié</p>
 
 				{errorVerificationCodeRequest && (
 				<p className="text-error text-center mt-2">

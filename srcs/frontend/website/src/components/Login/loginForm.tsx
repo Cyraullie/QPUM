@@ -63,7 +63,7 @@ export default function LoginForm({
         <input
           type="text"
           className="input mb-4"
-          placeholder="Username"
+          placeholder="Pseudo"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
