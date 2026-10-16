@@ -1,5 +1,14 @@
 services:
-
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflare
+    profiles: [serv]
+    restart: unless-stopped
+    depends_on:
+      - nginx_serv
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TOKEN}
+    networks:
+      - qpum_network
   mariadb:
     image: mariadb:11
     profiles: [dev, prod, serv]
