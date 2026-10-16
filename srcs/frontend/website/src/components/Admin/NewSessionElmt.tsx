@@ -76,9 +76,7 @@ export default function NewSessionElmt({ loadData }: { loadData: () => void }) {
     const roomName: string = choice[1].trim();
     const endTime: string = addOneHour(startTime);
     const poolIds: number[] = selectedPools.map((pool) => pool.id);
-    console.log({ startTime, endTime, roomName, selectedPools });
 
-    //TODO: need to change to array of pool to send when it's ready
     await createSession(startTime, endTime, poolIds, roomName);
     loadData()
   }

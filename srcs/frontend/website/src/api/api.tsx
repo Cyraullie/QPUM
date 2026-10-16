@@ -44,9 +44,6 @@ export async function apiRequest(
 
     return data;
 }
-//TODO check protocol
-
-
 
 function wsUrl(path: string) {
 
