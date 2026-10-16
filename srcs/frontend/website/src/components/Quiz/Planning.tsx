@@ -13,7 +13,6 @@ export default function Planning() {
 	const [sessions, setSessions] = useState<sessionT[] | null>(null);
 
 	async function sendSelectedSessions() {
-		console.log("Session selectionnée: " + selectedSess?.code);
 		if (selectedSess == undefined)
 			return;
 		await registerSession(selectedSess?.code);
@@ -33,7 +32,6 @@ export default function Planning() {
 
 			const dataAccount = await getCurrentUser();
 			setYourAccount(dataAccount);
-			console.log(dataAccount)
 		} catch (err) {
 			if (err instanceof Error) {
 			setError(err.message);

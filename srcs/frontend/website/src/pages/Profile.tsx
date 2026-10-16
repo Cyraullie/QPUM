@@ -66,7 +66,6 @@ export default function Profile() {
 		} catch (err) {
 			if (err instanceof Error) {
 				setErrorDeleteAccount(err.message);
-				console.log(err.message);
 			}
 		}
 	}
@@ -78,7 +77,6 @@ export default function Profile() {
 		} catch (err) {
 			if (err instanceof Error) {
 				setErrorVerificationCodeRequest(err.message);
-				console.log(err.message);
 			}
 		}
 	}
