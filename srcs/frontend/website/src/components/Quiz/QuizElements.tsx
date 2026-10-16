@@ -249,7 +249,7 @@ export default function QuizElements({
               onClick={handleSkip}
               className={"btn my-6"}
             >
-              Annulé la question
+              Annuler la question
             </button>
 			
             <button
