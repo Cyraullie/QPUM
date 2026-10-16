@@ -73,9 +73,8 @@ export default function Profile() {
 
 	async function handleVerificationCodeRequest() {
 		try {
-			setErrorVerificationCodeRequest("");
-
 			await sendVerificationCode();
+			setErrorVerificationCodeRequest("email send")
 		} catch (err) {
 			if (err instanceof Error) {
 				setErrorVerificationCodeRequest(err.message);
@@ -107,13 +106,11 @@ export default function Profile() {
 			{isVerified === false ? 
 				<>
 				<p>Pas vérifié</p>
-
-				{errorVerificationCodeRequest && (
-				<p className="text-error text-center mt-2">
-					{error}
+				<div>
+				<p className={"items-center " + (errorVerificationCodeRequest === "email send" ? "text-green-500" : "text-error ")} >
+					{errorVerificationCodeRequest}
 				</p>
-				)}
-				<div></div>
+				</div>
 				<button className="btn" onClick={handleVerificationCodeRequest}>Envoyer un mail de vérification</button>
 				
 				</>

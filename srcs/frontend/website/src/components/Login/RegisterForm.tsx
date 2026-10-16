@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { register, sendVerificationCode } from "../../api/auth";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useAuthUser } from "../../api/context/AuthContext";
 
 export default function RegisterForm({
   setLogin,
@@ -15,38 +16,43 @@ export default function RegisterForm({
   const [errMessage, setErrMessage] = useState<string>("");
   const [success,setSuccess] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation();
+  const { reload } = useAuthUser();
 
   async function register_call() {
+  try {
+    await register(
+      username,
+      email,
+      password,
+      confPassword
+    );
+
+    // Mettre à jour l'utilisateur connecté
+    await reload();
+
+    setFailure(false);
+
     try {
-      await register(
-        username,
-        email,
-        password,
-        confPassword
-      );
-      
-      setFailure(false);
-      
-      window.dispatchEvent(
-        new Event("authChange")
-      );
-      try {
-        await sendVerificationCode();
-      }
-      catch(error){}
-      setSuccess(true);
-
-      return true;
-
+      await sendVerificationCode();
     } catch (error) {
-      setFailure(true);
-      setErrMessage("Registration failed");
-
-      return false;
+      console.error("Erreur de vérification email:", error);
     }
-	
+
+    setSuccess(true);
+    return true;
+
+  } catch (error) {
+    setFailure(true);
+
+    if (error instanceof Error) {
+      setErrMessage(error.message);
+    } else {
+      setErrMessage("Une erreur inconnue est survenue.");
+    }
+
+    return false;
   }
+}
 
 
   async function checkAndSend() {
@@ -83,11 +89,8 @@ export default function RegisterForm({
         setPassword("");
         setUsername("");
         setConfPassword("");
-        if (location.state) {
-          navigate(location.state, { state: location.pathname });
-          return;
-        }
-        navigate("/profile", { state: location.pathname });
+
+        navigate("/profile", { replace: true });
       }
     }
   }
@@ -100,7 +103,11 @@ export default function RegisterForm({
           Registration successful. Check your email to verify your account.
         </p>
       )}
-      <form className="flex flex-col">
+      <form className="flex flex-col"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            await checkAndSend();
+          }}>
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
         ) : null}
@@ -141,11 +148,8 @@ export default function RegisterForm({
         />
 
         <button
+          type="submit"
           className="btn mt-4 mx-auto mb-4"
-          onClick={async (e) => {
-            e.preventDefault();
-            await checkAndSend();
-          }}
         >
           Inscription
         </button>

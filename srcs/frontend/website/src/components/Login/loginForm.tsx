@@ -55,7 +55,12 @@ export default function LoginForm({
   return (
     <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
       <legend className="fieldset-legend">Connexion</legend>
-      <form className="flex flex-col">
+      <form className="flex flex-col"
+          onSubmit={(e) => {
+            e.preventDefault();
+            checkAndSend();
+          }}
+        >
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
         ) : null}
@@ -78,11 +83,8 @@ export default function LoginForm({
         />
 
         <button
+          type="submit"
           className="btn mt-4 mx-auto mb-4"
-          onClick={(e) => {
-            checkAndSend();
-            e.preventDefault();
-          }}
         >
           Connexion
         </button>

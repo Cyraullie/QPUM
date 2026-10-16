@@ -26,9 +26,9 @@ export default function Footer() {
       </nav>
       <nav>
         <h6 className="footer-title">Legale</h6>
-        <a className="link link-hover">Terms of use</a>
-        <a className="link link-hover">Privacy policy</a>
-        <a className="link link-hover">Cookie policy</a>
+        <a className="link link-hover" href="/terms">Terms of use</a>
+        <a className="link link-hover" href="/privacy">Privacy policy</a>
+        <a className="link link-hover" href="/cookies">Cookie policy</a>
       </nav>
     </footer>
   );

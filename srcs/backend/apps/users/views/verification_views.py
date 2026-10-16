@@ -63,19 +63,44 @@ def send_code(request):
 		)
 	token = create_code(user, verification)
 
-	verification_link = f"{settings.FRONTEND_URL}/verify_email?id={verification.search_id}&token={token}"
+	verification_link = (
+		f"{settings.FRONTEND_URL}/verify_email"
+		f"?id={verification.search_id}&token={token}"
+	)
+
+	subject = "QPUM — Vérification de votre adresse e-mail"
+
+	message = f"""Bonjour,
+
+	Merci de vous être inscrit sur QPUM — Questions Pour Un Majorant !
+
+	Pour finaliser la création de votre compte et confirmer que cette adresse e-mail vous appartient, veuillez ouvrir le lien suivant :
+
+	{verification_link}
+
+	Ce lien est valable pendant 10 minutes. S'il expire, vous pourrez demander l'envoi d'un nouveau lien depuis QPUM.
+
+	Une fois votre adresse vérifiée, vous pourrez profiter de votre compte et accéder aux fonctionnalités de la plateforme.
+
+	Si vous n'êtes pas à l'origine de cette inscription, vous pouvez ignorer ce message. Aucun changement supplémentaire n'est nécessaire de votre part.
+
+	À bientôt sur QPUM !
+
+	L'équipe QPUM
+	"""
+
 	try:
 		send_mail(
-			subject="QPUM: Verify your email",
-			message=f"Verify your email by clicking this link:\n\n{verification_link}",
+			subject=subject,
+			message=message,
 			from_email=settings.DEFAULT_FROM_EMAIL,
 			recipient_list=[user.email],
 			fail_silently=False,
 		)
 	except Exception:
 		return Response(
-			{"error": "Unable to send verification email"},
-			status=400
+			{"error": "Impossible d'envoyer l'e-mail de vérification."},
+			status=400,
 		)
 	return Response(
 		{

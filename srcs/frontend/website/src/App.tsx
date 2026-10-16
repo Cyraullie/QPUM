@@ -20,6 +20,10 @@ import AboutUs from "./pages/AboutUs";
 import TeamMgmt from "./components/Admin/TeamMgmt";
 import { AuthProvider } from "./api/context/AuthContext";
 import ProtectedRoute from "./components/global/ProtectedRoute";
+import TermsOfUse from "./pages/TermsOfUse";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import CookiePolicy from "./pages/CookiePolicy";
+
 
 function App() {
   return (
@@ -36,6 +40,9 @@ function App() {
 				<Route path="/devteam" element={<AboutDevTeam />} />
 				<Route path="/aboutus" element={<AboutUs />} />
 				<Route path="/verify_email" element={<VerifyEmail />} />
+				<Route path="/terms" element={<TermsOfUse />} />
+				<Route path="/privacy" element={<PrivacyPolicy />} />
+				<Route path="/cookies" element={<CookiePolicy />} />
 
 				{/* connectés, tous rôles */}
 				<Route element={<ProtectedRoute allow={["superuser", "regie", "player"]} />}>
