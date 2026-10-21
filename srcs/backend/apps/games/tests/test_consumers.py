@@ -863,12 +863,12 @@ class PlayerActionsTests(BaseSessionTestCase):
                     {
                         "rank": 1,
                         "name": "Team A",
-                        "score": 0,
+                        "score": 8,
                         "is_ready": True,
                         "streak": 1,
                     },
                     {
-                        "rank": 1,
+                        "rank": 2,
                         "name": "Team B",
                         "score": 0,
                         "is_ready": True,
@@ -880,7 +880,7 @@ class PlayerActionsTests(BaseSessionTestCase):
                 board["team_rank"],
                 {
                     "name": "Team A",
-                    "score": 0,
+                    "score": 8,
                     "rank": 1,
                     "is_ready": True,
                     "is_qualified": False,
@@ -897,7 +897,7 @@ class PlayerActionsTests(BaseSessionTestCase):
                 {
                     "name": "Team B",
                     "score": 0,
-                    "rank": 1,
+                    "rank": 2,
                     "is_ready": True,
                     "is_qualified": False,
                     "streak": 0,
@@ -905,7 +905,7 @@ class PlayerActionsTests(BaseSessionTestCase):
             )
 
         team = await self.get_game_team()
-        self.assertEqual(team.score, 0)
+        self.assertEqual(team.score, 8)
         self.assertEqual(team.life, 3)
 
     async def test_answer_tolerates_case_spaces_and_small_typos(self):
@@ -1045,24 +1045,24 @@ class PlayerActionsTests(BaseSessionTestCase):
             [
                 {
                     "rank": 1,
+                    "name": "Team A",
+                    "score": 8,
+                    "is_ready": True,
+                    "streak": 1,
+                },
+                {
+                    "rank": 2,
                     "name": "Team B",
                     "score": 5,
                     "is_ready": False,
                     "streak": 0,
                 },
                 {
-                    "rank": 2,
+                    "rank": 3,
                     "name": "Team C",
                     "score": 3,
                     "is_ready": True,
                     "streak": 0,
-                },
-                {
-                    "rank": 3,
-                    "name": "Team A",
-                    "score": 0,
-                    "is_ready": True,
-                    "streak": 1,
                 },
             ],
         )
@@ -1070,8 +1070,8 @@ class PlayerActionsTests(BaseSessionTestCase):
             message["team_rank"],
             {
                 "name": "Team A",
-                "score": 0,
-                "rank": 3,
+                "score": 8,
+                "rank": 1,
                 "is_ready": True,
                 "is_qualified": False,
                 "streak": 1,
