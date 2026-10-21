@@ -29,6 +29,9 @@ PLAYER_ACTION_HANDLER = {
 }
 
 
+QUESTION_POINT_VALUE = 20
+
+
 # --------------------------------------------------------------------------
 # Plain synchronous helpers. They are only ever called from inside a
 # @database_sync_to_async method (never call a decorated method from here).
@@ -579,6 +582,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         GameTeam.objects.filter(pk=game_team.pk).update(
             question_answered=F("question_answered") + 1,
             streak=F("streak") + 1,
+            points=F("points") + QUESTION_POINT_VALUE,
         )
 
     @database_sync_to_async
@@ -587,7 +591,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game_team = _get_game_team(self.code, self.user)
         GameTeam.objects.filter(pk=game_team.pk).update(
             score=(F("question_answered") / total_questions)
-            * (streak_value.get(F("streak"), 1.20) * F("question_answered"))
+            * (streak_value.get(F("streak"), 1.20) * F("points"))
         )
 
     @database_sync_to_async
