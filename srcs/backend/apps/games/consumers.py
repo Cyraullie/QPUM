@@ -577,21 +577,21 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def give_points(self, username=None):
+        streak_value = {0: 1.0, 1: 1.00, 2: 1.05, 3: 1.10, 4: 1.15, 5: 1.2}
         game_team = _get_game_team(self.code, self.user, username)
         # F() so two teammates answering at the same time don't overwrite each other
         GameTeam.objects.filter(pk=game_team.pk).update(
             question_answered=F("question_answered") + 1,
             streak=F("streak") + 1,
-            points=F("points") + QUESTION_POINT_VALUE,
+            points=F("points")
+            + (QUESTION_POINT_VALUE * streak_value.get(F("streak") + 1, 1.20)),
         )
 
     @database_sync_to_async
     def update_score(self, total_questions):
-        streak_value = {0: 1.0, 1: 1.00, 2: 1.05, 3: 1.10, 4: 1.15, 5: 1.2}
         game_team = _get_game_team(self.code, self.user)
         GameTeam.objects.filter(pk=game_team.pk).update(
-            score=(F("question_answered") / total_questions)
-            * (streak_value.get(F("streak"), 1.20) * F("points"))
+            score=(F("question_answered") / total_questions) * F("points")
         )
 
     @database_sync_to_async
