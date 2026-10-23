@@ -99,7 +99,7 @@ export default function NewSessionElmt({ loadData }: { loadData: () => void }) {
       </div>
       <div className="grid grid-cols-3 gap-2 pt-12">
         <div>
-          <p>La liste des pools sélectionnée</p>
+          <p>La liste des pools sélectionnées</p>
           {selectedPools.length === 0 ?
             <p>Vous n'en avez pas encore sélectionnées.</p>
             :
