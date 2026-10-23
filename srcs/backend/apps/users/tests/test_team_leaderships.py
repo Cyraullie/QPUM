@@ -1,9 +1,7 @@
 from apps.users.models import Member, Team, User
 from apps.users.services import delete_user_account, remove_member_from_team
-from apps.users.tests.base import UsersAppTestsBase
-
-
-class TeamLeadershipTests(UsersAppTestsBase):
+from rest_framework.test import APITestCase
+class TeamLeadershipTests(APITestCase):
     def setUp(self):
         self.leader = self.create_user("leader")
         self.team = self.create_team_with_leader(self.leader)
