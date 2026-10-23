@@ -10,7 +10,7 @@ from apps.games.models import Game
 from apps.users.serializers import TeamSerializer, MemberSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 from apps.users.views.verification_views import IsEmailVerified
-
+from apps.users.services import remove_member_from_team
 #TODO block modification of the team if it's in a game
 #TODO disqualified teams
 
@@ -173,23 +173,8 @@ def leave_team(request):
 	member = Member.objects.filter(user=request.user).first()
 	if not member:
 		return Response({"success": False, "error": "Not in a team"}, status=403)
-	team = member.team
 
-	if member.is_leader:
-		members = Member.objects.filter(team=team)
-		
-		for m in members:
-			if m != member:
-				m.is_leader = True
-				m.save()
-				break
-	
-	member.delete()
-	
-	members = Member.objects.filter(team=team)
-	if members.count() == 0:
-		team.delete()
-
+	remove_member_from_team(member)
 	return Response({"success": True}, status=200)
 
 @api_view(["POST"])
@@ -198,12 +183,12 @@ def kick_player(request, member_id):
 	member = Member.objects.filter(id=member_id).first()
 	if not member:
 		return Response({"success": False, "error": "Not in a team"}, status=403)
-	
+
 	if not request.user.is_superuser:
 		m = Member.objects.filter(user_id=request.user.id).first()
 		if not m:
 			return Response({"success": False, "error": "Not in a team"}, status=403)
-	
+
 		if not m.is_leader:
 			return Response({"success": False, "error": "Not team's leader"}, status=403)
 		if m.team_id != member.team_id:
@@ -211,23 +196,7 @@ def kick_player(request, member_id):
 		if member.is_leader:
 			return Response({"success": False, "error": "You can't kick yourself"}, status=403)
 
-	team = member.team
-
-	if member.is_leader:
-		members = Member.objects.filter(team=team)
-		
-		for m in members:
-			if m != member:
-				m.is_leader = True
-				m.save()
-				break
-	
-	member.delete()
-	
-	members = Member.objects.filter(team=team)
-	if members.count() == 0:
-		team.delete()
-
+	remove_member_from_team(member)
 	return Response({"success": True}, status=200)
 
 

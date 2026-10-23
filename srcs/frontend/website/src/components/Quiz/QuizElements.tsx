@@ -174,7 +174,7 @@ export default function QuizElements({
           </div>
         )}
         {//TODO change message like front
-        superuser || regie ? "" : userStay ? "" : (<p>Tu as quitté la page tu est bloqué pour cette question</p>
+        superuser || regie ? "" : userStay ? "" : (<p>Tu as quitté la page tu es bloqué pour cette question</p>
 		)}
 		<dialog id="deleteModalSession" ref={endModalRef} className="modal">
 			<div className="modal-box p-8 px-10">

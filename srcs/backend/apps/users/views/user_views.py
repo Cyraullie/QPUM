@@ -15,6 +15,7 @@ from apps.users.serializers import UserSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 from apps.users.views.verification_views import IsEmailVerified
 
+from apps.users.services import delete_user_account
 
 @api_view(["GET"])
 @permission_classes([IsSuperUser, IsEmailVerified])
@@ -91,8 +92,10 @@ def delete_user(request, user_id):
     if user.is_superuser:
         if not check_num_admin():
             return Response({"success": False}, status=403)
-    user.delete()
+    delete_user_account(user)
     return Response({"success": True}, status=200)
+
+
 
 
 @api_view(["DELETE"])
@@ -104,7 +107,7 @@ def delete_me(request):
     if user.is_superuser:
         if not check_num_admin():
             return Response({"success": False}, status=403)
-    user.delete()
+    delete_user_account(user)
     return Response({"success": True}, status=200)
 
 

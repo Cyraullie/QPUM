@@ -100,6 +100,22 @@ export default function Profile() {
 	return (
 		<div className="page-content">
 			<h1>Ton profil</h1>
+			{isVerified === false ?  
+			<div role="alert" className="alert alert-warning alert-vertical sm:alert-horizontal mb-6">
+				<div className="text-left">
+				<h3 className="font-bold">Dernière étape : vérifie ton adresse email</h3>
+				<p>
+					Tant que ton email n'est pas vérifié, tu ne peux ni créer ou rejoindre
+					une équipe, ni participer au quiz. Le code a été envoyé à{" "}
+					<strong>{yourAccount.email}</strong>.
+				</p>
+				<p className="text-sm mt-2">
+					📬 Rien reçu ? Regarde dans tes spams.<br />
+					⏱️ Le code expire au bout de quelques minutes : utilise-le vite, ou demandes-en un nouveau.
+				</p>
+				</div>
+			</div>
+			: null }
 			<div className="bordered bg-base-100 p-8 px-14 grid grid-cols-3 gap-2">
 			{isVerified === false ? 
 				<>
