@@ -2,6 +2,24 @@ from apps.users.models import Member, Team, User
 from apps.users.services import delete_user_account, remove_member_from_team
 from rest_framework.test import APITestCase
 class TeamLeadershipTests(APITestCase):
+
+    def create_user(self, username="user", is_superuser=False, is_regie=False, email_verified=True):
+        user = User.objects.create_user(
+            username=username, password="pass1234", email=f"{username}@test.com"
+        )
+        user.is_superuser = is_superuser
+        user.is_regie = is_regie
+        if hasattr(user, "email_verified"):
+            user.email_verified = email_verified
+        user.save()
+        return user
+
+    def create_team_with_leader(self, leader, name="Team A"):
+        team = Team.objects.create(name=name)
+        Member.objects.create(team=team, user=leader, is_leader=True, is_accepted=True)
+        return team
+
+
     def setUp(self):
         self.leader = self.create_user("leader")
         self.team = self.create_team_with_leader(self.leader)
