@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import {login} from "../../api/auth";
 import { useLocation, useNavigate } from "react-router-dom";
+import { useAuthUser } from "../../api/context/AuthContext";
 
 export default function LoginForm({
   setLogin,
@@ -14,7 +15,7 @@ export default function LoginForm({
 
   const navigate = useNavigate();
   const location = useLocation();
-
+  const { reload } = useAuthUser();
   async function checkAndSend() {
     if (username.trim() === "" || password.trim() === "") {
       setFailure(true);
@@ -27,7 +28,7 @@ export default function LoginForm({
         username,
         password,
       );
-
+      await reload()
       setFailure(false);
 
       window.dispatchEvent(
