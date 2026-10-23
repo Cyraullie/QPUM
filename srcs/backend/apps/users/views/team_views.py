@@ -10,7 +10,7 @@ from apps.games.models import Game
 from apps.users.serializers import TeamSerializer, MemberSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 from apps.users.views.verification_views import IsEmailVerified
-
+from apps.users.services import remove_member_from_team
 #TODO block modification of the team if it's in a game
 #TODO disqualified teams
 
@@ -188,7 +188,7 @@ def leave_team(request):
 	
 	members = Member.objects.filter(team=team)
 	if members.count() == 0:
-		team.delete()
+		remove_member_from_team(member)
 
 	return Response({"success": True}, status=200)
 
@@ -226,7 +226,7 @@ def kick_player(request, member_id):
 	
 	members = Member.objects.filter(team=team)
 	if members.count() == 0:
-		team.delete()
+		remove_member_from_team(member)
 
 	return Response({"success": True}, status=200)
 
