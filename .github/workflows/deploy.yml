@@ -3,7 +3,7 @@ name: Deploy to VM
 on:
   push:
     branches:
-      - main
+      - dev
 
 jobs:
   deploy:
@@ -35,8 +35,8 @@ jobs:
             cd /home/ubuntu/QPUM/
             
             git fetch origin
-            git checkout main
-            git reset --hard origin/main
+            git checkout dev
+            git reset --hard origin/dev
 
             make fclean
             make serv-build
@@ -52,7 +52,7 @@ jobs:
             cd /home/ubuntu/QPUM/
 
             git fetch origin
-            git checkout main
-            git reset --hard origin/main
+            git checkout dev
+            git reset --hard origin/dev
 
             make serv-build
