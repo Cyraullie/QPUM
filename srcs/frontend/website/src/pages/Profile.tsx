@@ -111,7 +111,7 @@ export default function Profile() {
 				</p>
 				<p className="text-sm mt-2">
 					📬 Rien reçu ? Regarde dans tes spams.<br />
-					⏱️ Le code expire au bout de quelques minutes : utilise-le vite, ou demande-en un nouveau.
+					⏱️ Le code expire au bout de quelques minutes : utilise-le vite, ou demandes-en un nouveau.
 				</p>
 				</div>
 			</div>
