@@ -1,9 +1,29 @@
 const API_URL = import.meta.env.VITE_API_URL;
 const WS_URL =  import.meta.env.VITE_WS_URL;
 
+const NO_REFRESH = ["/login/", "/register/", "/api/token/verify"];
+
+let refreshPromise: Promise<boolean> | null = null;
+
+export function refreshSession(): Promise<boolean> {
+  if (!refreshPromise) {
+    refreshPromise = fetch(`${API_URL}/api/token/verify/`, {
+      method: "POST",
+      credentials: "include",
+    })
+      .then((response) => response.ok)
+      .catch(() => false)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
+  return refreshPromise;
+}
+
 export async function apiRequest(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestInit = {},
+  	retry = true
 ) {
     const response = await fetch(
         `${API_URL}${endpoint}`,
@@ -18,7 +38,11 @@ export async function apiRequest(
     );
 
     const data = await response.json();
-
+	if (response.status === 401 && retry && !NO_REFRESH.includes(endpoint)) {
+		if (await refreshSession()) {
+		return apiRequest(endpoint, options, false);
+		}
+	}
     if (!response.ok) {
         let message = `API error: ${response.status}`;
 
