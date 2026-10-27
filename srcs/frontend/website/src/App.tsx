@@ -23,57 +23,59 @@ import ProtectedRoute from "./components/global/ProtectedRoute";
 import TermsOfUse from "./pages/TermsOfUse";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import CookiePolicy from "./pages/CookiePolicy";
+import ScrollToTop from "./components/global/ScrollToTop";
 
 
 function App() {
   return (
     <main className=" bg-(--bg-color) text-(--font-color) ContentFooterContainer flex flex-col justify-between min-h-dvh ">
-		<BrowserRouter>
-			<AuthProvider>
-				<Navbar />
-				<Routes>
-				{/* publiques */}
-				<Route path="/" element={<Home />} />
-				<Route path="/info" element={<Info />} />
-				<Route path="/partners" element={<Partners />} />
-				<Route path="/login" element={<Login />} />
-				<Route path="/devteam" element={<AboutDevTeam />} />
-				<Route path="/aboutus" element={<AboutUs />} />
-				<Route path="/verify_email" element={<VerifyEmail />} />
-				<Route path="/terms" element={<TermsOfUse />} />
-				<Route path="/privacy" element={<PrivacyPolicy />} />
-				<Route path="/cookies" element={<CookiePolicy />} />
+      <BrowserRouter>
+        <AuthProvider>
+          <Navbar />
+          <ScrollToTop />
+          <Routes>
+            {/* publiques */}
+            <Route path="/" element={<Home />} />
+            <Route path="/info" element={<Info />} />
+            <Route path="/partners" element={<Partners />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/devteam" element={<AboutDevTeam />} />
+            <Route path="/aboutus" element={<AboutUs />} />
+            <Route path="/verify_email" element={<VerifyEmail />} />
+            <Route path="/terms" element={<TermsOfUse />} />
+            <Route path="/privacy" element={<PrivacyPolicy />} />
+            <Route path="/cookies" element={<CookiePolicy />} />
 
-				{/* connectés, tous rôles */}
-				<Route element={<ProtectedRoute allow={["superuser", "regie", "player"]} />}>
-					<Route path="/quiz" element={<Quiz />} />
-					<Route path="/profile" element={<Profile />} />
-				</Route>
+            {/* connectés, tous rôles */}
+            <Route element={<ProtectedRoute allow={["superuser", "regie", "player"]} />}>
+              <Route path="/quiz" element={<Quiz />} />
+              <Route path="/profile" element={<Profile />} />
+            </Route>
 
-				{/* connectés */}
-				<Route element={<ProtectedRoute allow={["player"]} />}>
-					<Route path="/team" element={<Team />} />
-				</Route>
+            {/* connectés */}
+            <Route element={<ProtectedRoute allow={["player"]} />}>
+              <Route path="/team" element={<Team />} />
+            </Route>
 
-				{/* admin et régie */}
-				<Route element={<ProtectedRoute allow={["superuser", "regie"]} />}>
-					<Route path="/admin" element={<Admin />} />
-					<Route path="/ingame-mgmt" element={<InGameMgmt />} />
-				</Route>
+            {/* admin et régie */}
+            <Route element={<ProtectedRoute allow={["superuser", "regie"]} />}>
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/ingame-mgmt" element={<InGameMgmt />} />
+            </Route>
 
-				{/* admin uniquement */}
-				<Route element={<ProtectedRoute allow={["superuser"]} />}>
-					<Route path="/database" element={<QuestionsDatabase />} />
-					<Route path="/account-mgmt" element={<AccountMgmt />} />
-					<Route path="/session-mgmt" element={<SessionMgmt />} />
-					<Route path="/team-mgmt" element={<TeamMgmt />} />
-				</Route>
+            {/* admin uniquement */}
+            <Route element={<ProtectedRoute allow={["superuser"]} />}>
+              <Route path="/database" element={<QuestionsDatabase />} />
+              <Route path="/account-mgmt" element={<AccountMgmt />} />
+              <Route path="/session-mgmt" element={<SessionMgmt />} />
+              <Route path="/team-mgmt" element={<TeamMgmt />} />
+            </Route>
 
-				<Route path="/*" element={<NotFound />} />
-				</Routes>
-				<Footer />
-			</AuthProvider>
-		</BrowserRouter>
+            <Route path="/*" element={<NotFound />} />
+          </Routes>
+          <Footer />
+        </AuthProvider>
+      </BrowserRouter>
     </main >
   );
 }

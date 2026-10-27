@@ -20,10 +20,10 @@ export default function Edition2024() {
   }
 
   return (
-    <div className="flex px-2 h-100 carousel w-full items-center justify-between gap-4">
+    <div className="flex px-2 h-100 max-sm:h-30 sm:max-lg:h-60 carousel w-full items-center justify-between gap-4">
       <button className="btn" onClick={handleLeftBtn}><FaArrowLeft /></button>
-      <div className="h-100">
-        <img className="h-100" src={"/pastEditions/2024/" + slides[counter] + ".webp"} />
+      <div className="h-100 max-sm:h-30 sm:max-lg:h-60">
+        <img className="h-100 max-sm:h-30 sm:max-lg:h-60" src={"/pastEditions/2024/" + slides[counter] + ".webp"} />
       </div>
       <button className="btn" onClick={handleRightBtn}><FaArrowRight /></button>
     </div>

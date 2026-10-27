@@ -67,26 +67,26 @@
 
 	h1 {
 		font-family: "DM Serif Display";
-		@apply text-5xl text-center my-6 tracking-wider;
+		@apply text-5xl text-center my-6 tracking-wider max-md:text-3xl;
 	}
 
 	h2 {
 		font-family: "Kimberley";
-		@apply text-3xl text-center my-4;
+		@apply text-3xl text-center my-4 max-md:text-2xl;
 	}
 
 	h3 {
 		font-family: "Kimberley";
-		@apply text-2xl text-center my-4;
+		@apply text-2xl text-center my-4 max-md:text-xl;
 	}
 
 	h4 {
 		font-family: "Kimberley";
-		@apply text-xl text-center;
+		@apply text-xl text-center max-md:text-lg;
 	}
 
 	.page-content {
-		@apply mx-26 mt-20;
+		@apply mx-26 mt-20 max-md:mx-12;
 	}
 
 	.card {
