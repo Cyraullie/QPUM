@@ -1,0 +1,21 @@
+# Secrets et variables locales : jamais dans une image
+secrets/
+**/.env
+**/.env.local
+**/.env.*.local
+**/.env.development
+
+# Dépendances et builds locaux
+**/node_modules
+**/dist
+**/.venv
+**/__pycache__
+**/*.pyc
+
+# Git, éditeur, divers
+.git
+.gitignore
+**/.vscode
+**/.idea
+**/*.log
+**/.DS_Store
