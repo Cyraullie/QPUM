@@ -13,7 +13,7 @@ export function useGameSocket(gameCode: string | null) {
 		default: typeof useWebSocketModule;
 		};
   const { sendJsonMessage, readyState, lastJsonMessage } = useWebSocket(
-    gameCode ? `${host.ws}ws/session/${gameCode}/` : null,
+    gameCode ? `${host.ws}session/${gameCode}/` : null,
     {
       shouldReconnect: (event) => {
         if (event.code === 4003) {
