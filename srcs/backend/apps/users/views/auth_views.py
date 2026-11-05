@@ -121,14 +121,15 @@ def login(request):
         )
 
     # Check if the identifier is an email or a username
-    if "@" in identifier:
+    try:
+        user_obj = User.objects.get(username=identifier)
+    except User.DoesNotExist:
         try:
             user_obj = User.objects.get(email__iexact=identifier)
-            username = user_obj.username
         except User.DoesNotExist:
-            username = None
-    else:
-        username = identifier
+            user_obj = None
+
+    username = user_obj.username if user_obj else None
 
     user = authenticate(username=username, password=password) if username else None
 
