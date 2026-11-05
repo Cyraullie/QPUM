@@ -1,3 +1,4 @@
+
 from django.test import override_settings
 from rest_framework.test import APITestCase
 from django.contrib.auth import get_user_model
@@ -47,7 +48,7 @@ class RegisterTests(AuthTestsBase):
         self.assertTrue(response.cookies["access_token"]["httponly"])
 
     def test_register_updates_last_login(self):
-        response = self.client.post("/register/", self.valid_payload())
+        self.client.post("/register/", self.valid_payload())
         user = User.objects.get(username="newuser")
         self.assertIsNotNone(user.last_login)
 
@@ -90,9 +91,25 @@ class LoginTests(AuthTestsBase):
     def setUp(self):
         self.user = self.create_user(username="user1", password="pass1234")
 
-    def test_login_success(self):
+    def test_login_success_with_username(self):
         response = self.client.post(
             "/login/", {"username": "user1", "password": "pass1234"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["success"])
+        self.assertEqual(response.data["id"], self.user.id)
+
+    def test_login_success_with_email(self):
+        response = self.client.post(
+            "/login/", {"username": "user1@test.com", "password": "pass1234"}
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.data["success"])
+        self.assertEqual(response.data["id"], self.user.id)
+
+    def test_login_success_with_email_case_insensitive(self):
+        response = self.client.post(
+            "/login/", {"username": "USER1@TEST.COM", "password": "pass1234"}
         )
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data["success"])
@@ -104,10 +121,16 @@ class LoginTests(AuthTestsBase):
         )
         self.assertIn("access_token", response.cookies)
         self.assertIn("refresh_token", response.cookies)
+        self.assertTrue(response.cookies["access_token"]["httponly"])
+        self.assertTrue(response.cookies["refresh_token"]["httponly"])
 
     def test_login_updates_last_login(self):
         self.assertIsNone(self.user.last_login)
-        self.client.post("/login/", {"username": "user1", "password": "pass1234"})
+
+        self.client.post(
+            "/login/", {"username": "user1", "password": "pass1234"}
+        )
+
         self.user.refresh_from_db()
         self.assertIsNotNone(self.user.last_login)
 
@@ -121,7 +144,7 @@ class LoginTests(AuthTestsBase):
         response = self.client.post(
             "/login/", {"username": "user1", "password": ""}
         )
-        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response.status_code, 400)
 
     def test_login_nonexistent_user(self):
         response = self.client.post(
@@ -129,7 +152,26 @@ class LoginTests(AuthTestsBase):
         )
         self.assertEqual(response.status_code, 401)
 
-    def test_login_missing_username(self):
-        response = self.client.post("/login/", {"password": "pass1234"})
+    def test_login_nonexistent_email(self):
+        response = self.client.post(
+            "/login/", {"username": "ghost@test.com", "password": "whatever"}
+        )
         self.assertEqual(response.status_code, 401)
 
+    def test_login_missing_username(self):
+        response = self.client.post(
+            "/login/", {"password": "pass1234"}
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_login_missing_password(self):
+        response = self.client.post(
+            "/login/", {"username": "user1"}
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_login_empty_identifier(self):
+        response = self.client.post(
+            "/login/", {"username": "", "password": "pass1234"}
+        )
+        self.assertEqual(response.status_code, 400)

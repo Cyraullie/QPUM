@@ -3,7 +3,7 @@ import { FaCheck, FaCrown, FaSearch } from "react-icons/fa";
 import type { accountT } from "../utils/type/accountType";
 import { FaXmark } from "react-icons/fa6";
 import type { pendingT } from "../utils/type/pendingType";
-import { acceptPlayer, createTeam, getTeamsList, joinTeam, kickPlayer, leaveTeam } from "../api/team";
+import { acceptPlayer, createTeam, getPendingTeams, getTeamsList, joinTeam, kickPlayer, leaveTeam } from "../api/team";
 import type { teamT } from "../utils/type/teamType";
 import { getCurrentUser } from "../api/auth";
 
@@ -20,6 +20,7 @@ export default function Team() {
 
   const [yourAccount, setYourAccount] = useState<accountT | null>(null);
   const [teams, setTeams] = useState<teamT[] | []>([]);
+  const [teamsPending, setTeamsPending] = useState<teamT[] | []>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
@@ -75,6 +76,8 @@ export default function Team() {
       setError("");
       const data = await getTeamsList();
       setTeams(data);
+      const dataPending = await getPendingTeams();
+      setTeamsPending(dataPending);
 
       const dataAccount = await getCurrentUser();
       setYourAccount(dataAccount);
@@ -163,14 +166,14 @@ export default function Team() {
           :
           <div>
             <p className="flex justify-center">Tu n'as pas encore d'équipe.</p>
-            {teams.length === 0 ?
+            {teamsPending.length === 0 ?
               <p>Tu ne t'es inscrit.e à aucune équipe.</p>
               :
               <div className="px-4">
                 <p>Voici celles auxquelles tu t'es inscrit.e.</p>
                 <div className="px-4">
                   {
-                    teams.map((pending: pendingT) => {
+                    teamsPending.map((pending: pendingT) => {
                       return (
                         <li>{pending.name}</li>
                       );
