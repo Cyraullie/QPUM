@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom"
+import RulesContent from "../components/Info/RuleContent";
 
 export default function Info() {
   return (
@@ -27,16 +28,16 @@ export default function Info() {
         Si vous souhaitez uniquement regarder l'événement, cliquez sur le bouton "S'inscrire comme spectateur".
         <br />
         <br />
-        Si vous souhaitez vous inscrire comment participer, cliquez sur le bouton "S'inscrire comme participant".
+        Si vous souhaitez vous inscrire comme participant, cliquez sur le bouton "S'inscrire comme participant".
         <br />
         Une fois que vous avez cliqué sur ce bouton, il vous faut créer un compte si vous n'en avez pas déjà un.
         <br />
         Lorsque vous êtes connecté au site, vous pouvez créer ou rejoindre une équipe. Les équipes doivent contenir exactement 4 personnes.
         <br />
-        Une fois une équipe rejointe ou créée, si vous êtes le leader de votre équipe, vous pouvez vous inscrire à autant de session que vous voulez. Les sessions sont les phases de qualifications qui permettent d'accéder à la finale du soir.
+        Une fois une équipe rejointe ou créée, si vous êtes le leader de votre équipe, vous pouvez vous inscrire à autant de sessions que vous voulez. Les sessions sont les phases de qualifications qui permettent d'accéder à la finale du soir.
       </p>
       <h2 className="mt-8">Règles de Questions pour un MAjorant</h2>
-      <p className="py-4">idk</p>
+		<RulesContent></RulesContent>
     </div >
   );
 }
