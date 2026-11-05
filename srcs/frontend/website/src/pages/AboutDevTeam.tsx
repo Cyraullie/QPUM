@@ -4,7 +4,7 @@ export default function AboutDevTeam() {
   return (
     <div className="page-content">
       <h1 className="mb-10">L'équipe derrière le site</h1>
-      <div className="cards-container flex gap-5 flex-wrap justify-center">
+      <div className="cards-container flex gap-8 flex-wrap justify-center">
         <div className="card">
           <img
             src="https://avatars.githubusercontent.com/u/164206454?v=4"
