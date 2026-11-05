@@ -25,10 +25,10 @@ export default function Footer() {
         </div>
       </nav>
       <nav>
-        <h6 className="footer-title">Legal</h6>
-        <a className="link link-hover" href="/terms">Terms of use</a>
-        <a className="link link-hover" href="/privacy">Privacy policy</a>
-        <a className="link link-hover" href="/cookies">Cookie policy</a>
+		<h6 className="footer-title">Mentions légales</h6>
+		<a className="link link-hover" href="/terms">Conditions d'utilisation</a>
+		<a className="link link-hover" href="/privacy">Politique de confidentialité</a>
+		<a className="link link-hover" href="/cookies">Politique relative aux cookies</a>
       </nav>
     </footer>
   );
