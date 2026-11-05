@@ -69,6 +69,16 @@ export function leaderList()
 	)
 }
 
+export function getPendingTeams()
+{
+	return apiRequest(
+		"/users/teams/",
+		{
+			method: "GET"
+		}
+	)
+}
+
 export function modifyTeamName(team_id:number, name:string)
 {
 	return apiRequest(
