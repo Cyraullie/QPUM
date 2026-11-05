@@ -111,12 +111,26 @@ def register(request):
 @authentication_classes([OptionalJWTAuthentication])
 @permission_classes([AllowAny])
 def login(request):
-    username = request.data.get("username")
+    identifier = request.data.get("username")
     password = request.data.get("password")
 
-    if password == "":
-        return Response({"error": "Password empty"}, status=401)
-    user = authenticate(username=username, password=password)
+    if not identifier or not password:
+        return Response(
+            {"error": "Username/email and password are required"},
+            status=400
+        )
+
+    # Check if the identifier is an email or a username
+    if "@" in identifier:
+        try:
+            user_obj = User.objects.get(email__iexact=identifier)
+            username = user_obj.username
+        except User.DoesNotExist:
+            username = None
+    else:
+        username = identifier
+
+    user = authenticate(username=username, password=password) if username else None
 
     if user is not None:
         user.last_login = timezone.now()
@@ -124,33 +138,27 @@ def login(request):
 
         refresh = RefreshToken.for_user(user)
         access_token = refresh.access_token
-        refresh_token = refresh
 
-        res = Response()
-        res.data = {"success": True, "id": user.id}
+        res = Response({"success": True, "id": user.id})
+
         res.set_cookie(
             key="access_token",
             value=access_token,
-            httponly=True,  # Prevents javascript from accessing cookie
-            secure=True,  # Only sends when request is https compliant ***Except on localhost
-            # Cookie cannot be sent with crosssite requests (maybe in prod we should switch to secure or lax)
+            httponly=True,
+            secure=True,
             samesite="None",
-            path="/",  # Only sends to host that sent them and not any other host
-            # sets expiry for token, required otherwise token is just kept for session
-            max_age=settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"],
+            path="/",
+            max_age=settings.SIMPLE_JWT["ACCESS_TOKEN_LIFETIME"].total_seconds(),
         )
 
         res.set_cookie(
             key="refresh_token",
-            value=refresh_token,
-            httponly=True,  # Prevents javascript from accessing cookie
-            secure=True,  # Only sends when request is https compliant ***Except on localhost
-            # Cookie cannot be sent with crosssite requests (maybe in prod we should switch to secure or lax)
+            value=str(refresh),
+            httponly=True,
+            secure=True,
             samesite="None",
-            # Only sends to host that sent them and not any other host *** maybe should be changed to just refresh path but in production tbc ...
             path="/",
-            # sets expiry for token, required otherwise token is just kept for session
-            max_age=settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"],
+            max_age=settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds(),
         )
 
         return res
