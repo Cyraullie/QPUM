@@ -18,7 +18,7 @@ export default function Info() {
         <h3>Métro</h3>
         <h3>Voiture</h3>
         <p className="text-center">Les lignes de bus MBC 701 et 705, les lignes de bus TL 1 et 31</p>
-        <p className="text-center">La ligne métro m1</p>
+        <p className="text-center">La ligne métro m1, arrêt unil sorge / epfl</p>
         <p className="text-center">Des parkings ?</p>
       </div>
       <h2 className="mt-8">Comment s'inscrire à l'événement Questions pour un MAjorant ?</h2>
