@@ -28,7 +28,7 @@ export default function QuizInformations({ superuser, regie, code, sendJson, qui
         <GameRules />
         <div className="flex justify-center items-center flex-1  flex-col">
           <p className="text-center p-4">{superuser ? ("Prêt à lancer la partie ? Cliquez ci-dessous !") : regie ? ("Entrez ce code pour rejoindre la session") : ("Êtes-vous prêts ? Cliquez ci-dessous !")}</p>
-          {regie ? (
+          {regie || superuser ? (
             <p className="font-black">{code}</p>
           ) : (
             superuser ? (
