@@ -30,13 +30,13 @@ export default function QuizInformations({ superuser, regie, code, sendJson, qui
           <p className="text-center p-4">{superuser ? ("Prêt à lancer la partie ? Cliquez ci-dessous !") : regie ? ("Entrez ce code pour rejoindre la session") : ("Êtes-vous prêts ? Cliquez ci-dessous !")}</p>
           {regie || superuser ? (
             <p className="font-black">{code}</p>
-          ) : (
-            superuser ? (
+          ): ""}
+           { superuser ? (
               <button className={"btn " + (hasClickedStart ? " btn-disabled" : "")} onClick={() => confirmModalStartRef.current?.showModal()}>Lancer la partie !</button>
             ) : (
               <button className={"btn " + (hasClicked ? " btn-disabled" : "")} onClick={() => confirmModalRef.current?.showModal()}>Cliquez ici !</button>
             )
-          )}
+          }
           {superuser && !regie ? (
             <dialog ref={confirmModalStartRef} id="my_modal_1" className="modal">
               <div className="modal-box">
