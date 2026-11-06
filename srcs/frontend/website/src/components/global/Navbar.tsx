@@ -57,8 +57,11 @@ export default function Navbar() {
   return (
     <div className="navbar bg-base-300 shadow-sm  min-h-16 h-16 fixed top-0 z-100 ">
       <div className="navbar-start">
-        <NavLink to="/" className="btn-nav text-xl text-center">
-          Question pour un majorant
+        <NavLink to="/" className="btn-nav text-xl text-center flex">
+          <img src="/icon/qpum2.webp" className="h-10 max-md:h-5 ml-2"></img>
+          <p style={{ fontFamily: "DM Serif Display" }} className="pl-6 pt-1">
+            Question pour un MAjorant
+          </p>
         </NavLink>
       </div>
       <div className="navbar-center lg:flex">
@@ -209,6 +212,6 @@ export default function Navbar() {
           </ul>
         </div>
       </div>
-    </div>
+    </div >
   );
 }

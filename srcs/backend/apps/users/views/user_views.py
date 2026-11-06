@@ -180,13 +180,14 @@ def verification_status(request):
 def profile(request):
     data = {}
     user = User.objects.filter(id=request.user.id).first()
-    member_me = Member.objects.filter(user=user).first()
+    member_me = Member.objects.filter(user=user, is_accepted=True).first()
 
     data_m = []
     if not user.is_superuser:
         if member_me is not None:
             if member_me.team_id is not None:
-                team = Member.objects.filter(user=user).first().team
+                
+                team = Member.objects.filter(user=user, is_accepted=True).first().team
                 members = Member.objects.filter(team=team)
                 for member in members:
                     data_m.append(

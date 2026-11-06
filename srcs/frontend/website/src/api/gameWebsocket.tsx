@@ -3,8 +3,7 @@ import useWebSocketModule, { ReadyState } from "react-use-websocket";
 import { useNavigate } from "react-router-dom";
 import { quizReducer } from "./context/QuizReducer";
 import { initialQuizState, type IncomingMessage } from "./context/QuizType";
-
-const WS_BASE = "ws://localhost:8000";
+import host from "./api";
 
 export function useGameSocket(gameCode: string | null) {
   const navigate = useNavigate();
@@ -14,7 +13,7 @@ export function useGameSocket(gameCode: string | null) {
 		default: typeof useWebSocketModule;
 		};
   const { sendJsonMessage, readyState, lastJsonMessage } = useWebSocket(
-    gameCode ? `${WS_BASE}/ws/session/${gameCode}/` : null,
+    gameCode ? `${host.ws}session/${gameCode}/` : null,
     {
       shouldReconnect: (event) => {
         if (event.code === 4003) {
