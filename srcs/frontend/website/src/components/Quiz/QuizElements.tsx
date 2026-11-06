@@ -88,10 +88,6 @@ export default function QuizElements({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizState.eventID]);
 
-  if (!question) {
-    return <div className="p-6 text-center">En attente de la prochaine question...</div>;
-  }
-
   const inputsDisabled = gameOver || showAnswer || !userStay || quizState.timer?.status === "paused" || quizState.answerStatus === "correct";
 
   const answerChange = (e: React.ChangeEvent<HTMLInputElement>) => setAnswer(e.target.value);
@@ -130,12 +126,16 @@ export default function QuizElements({
   }
 
   function handlePauseResume() {
-	setPauseTimer(!pauseTimer)
-	sendJson("pause")
+    setPauseTimer(!pauseTimer)
+    sendJson("pause")
   }
 
   function handleSkip() {
-	sendJson("skip")
+	  sendJson("skip")
+  }
+
+  if (!question) {
+    return <div className="p-6 text-center">En attente de la prochaine question...</div>;
   }
 
   return (

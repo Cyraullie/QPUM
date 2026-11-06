@@ -10,14 +10,13 @@ export default function QuizInformations({ superuser, regie, code, sendJson, qui
   const confirmModalStartRef = useRef<HTMLDialogElement>(null);
 
   function handleReady() {
-	sendJson("get_ready")
+	  sendJson("get_ready")
     setHasClicked(true);
-
   }
 
   function handleStart() {
-	sendJson("start")
-	setInfoStage(false);
+    sendJson("start")
+    setInfoStage(false);
     setHasClickedStart(true);
   }
 
