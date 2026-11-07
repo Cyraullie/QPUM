@@ -102,7 +102,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
             text_data=json.dumps({"type": "connected", "message": "connection enabled"})
         )
         await self.send_leaderboard()
-
+        await self.send_ready_team()
+        
         if await self.get_game_status() == "S":
             await self.send_question_informations_to_me()
             await self.send_question_timer_to_me()
