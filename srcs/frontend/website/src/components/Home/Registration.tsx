@@ -20,22 +20,26 @@ export default function Registration() {
     checkLogin();
   }, []);
   return (
-    <div className="flex flex-col justify-center">
-      <h3>Inscription</h3>
-      <div className="flex justify-between py-4">
-        <div>
-          <h4 className="py-2">Êtes-vous un spectateur ?</h4>
-          <button className="btn"><a href="https://sysmic.ch/">S'inscrire comme spectateur</a></button>
-        </div>
-        {yourAccount ? (
-          <></>
-        ) : (
-        <div>
-          <h4 className="py-2">Êtes-vous un participant?</h4>
-          <button className="btn"><NavLink to={"/login"}>S'inscrire comme participant</NavLink></button>
-        </div>
-        )}
+    <div className="md:grid md:grid-cols-2 max-md:pt-8">
+      <div className="col-span-2">
+        <h3>Inscription</h3>
       </div>
+      <div>
+        <h4 className="py-2">Êtes-vous un spectateur ?</h4>
+        <div className="w-full flex justify-center">
+          <button className="btn md:max-xl:max-w-30 h-auto p-2 whitespace-normal"><a href="https://sysmic.ch/"><p>S'inscrire comme spectateur</p></a></button>
+        </div>
+      </div>
+      {yourAccount ? (
+        <></>
+      ) : (
+        <div className="max-md:pt-4">
+          <h4 className="py-2">Êtes-vous un participant?</h4>
+          <div className="w-full flex justify-center">
+            <button className="btn md:max-xl:max-w-30 h-auto p-2 whitespace-normal"><NavLink to={"/login"}>S'inscrire comme participant</NavLink></button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

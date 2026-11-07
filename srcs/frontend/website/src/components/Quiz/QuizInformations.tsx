@@ -21,6 +21,8 @@ export default function QuizInformations({ superuser, regie, code, sendJson, qui
   }
 
   return (
+  <>
+    <div className="max-lg:hidden">
     <div className="grid grid-cols-3 gap-10 py-4" >
       <ListTeam isInfo={true} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} readyCount={quizState.readyCount} />
       <div className="col-span-2 flex flex-col">
@@ -75,5 +77,12 @@ export default function QuizInformations({ superuser, regie, code, sendJson, qui
         </div>
       </div>
     </div>
+	</div>
+    <div className=" text-center lg:hidden flex mt-20 justify-center flex-col gap-6 mx-10">
+        <p className="text-error font-bold">
+          Cet écran est trop petit !
+        </p>
+      </div>
+  </>
   );
 }
