@@ -4,6 +4,8 @@ import { NavLink } from "react-router";
 export default function Admin() {
 
   return (
+  <>
+    <div className="max-lg:hidden">
     <div className=" page-content">
       <div className="grid grid-cols-2 gap-8 py-4">
         <div className="bordered p-4 bg-base-100 pb-8">
@@ -48,5 +50,12 @@ export default function Admin() {
         </div>
       </div>
     </div>
+    </div>
+    <div className=" text-center lg:hidden flex mt-20 justify-center flex-col gap-6 mx-10">
+        <p className="text-error font-bold">
+          Cet écran est trop petit !
+        </p>
+      </div>
+  </>
   );
 }

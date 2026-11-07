@@ -117,7 +117,7 @@ export default function QuizElements({
   }
 
   useEffect(() => {
-	  endModalRef.current?.showModal()
+    endModalRef.current?.showModal()
   }, [quizState.qualify])
 
   function handleAnswer() {
@@ -130,158 +130,167 @@ export default function QuizElements({
   }
 
   function handlePauseResume() {
-	setPauseTimer(!pauseTimer)
-	sendJson("pause")
+  setPauseTimer(!pauseTimer)
+  sendJson("pause")
   }
 
   function handleSkip() {
-	sendJson("skip")
+  sendJson("skip")
   }
 
   return (
-    <div className="grid grid-cols-3 gap-10 py-4">
+  <>
+    <div className="max-lg:hidden">
+      <div className="grid grid-cols-3 gap-10 py-4">
       <ListTeam isInfo={false} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} readyCount={quizState.readyCount}/>
       <div className="col-span-2 flex flex-col">
         <div className="flex bordered w-full p-6 bg-base-100">
-          <p className="text-center font-black w-full">{question.question}</p>
+        <p className="text-center font-black w-full">{question.question}</p>
         </div>
         {showAnswer ? (
-          <div className="bordered bg-success text-center font-black p-4">
-            <p>{revealedAnswer}</p>
-          </div>
+        <div className="bordered bg-success text-center font-black p-4">
+          <p>{revealedAnswer}</p>
+        </div>
         ) : null}
         {superuser || regie ? null : (
-          <div className="w-full flex justify-end">
-            <div className="dropdown dropdown-center">
-              <div tabIndex={0} role="button" className="btn m-1" title="Signaler">
-                <FaHandPaper />
-              </div>
-              <ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
-                <li className="whitespace-nowrap">
-                  <a onMouseDown={() => handleReclamation("question_false")}>
-                    <FaXmark className="inline text-error" scale={1.5} />
-                    La question semble fausse.
-                  </a>
-                </li>
-                <li className="whitespace-nowrap">
-                  <a onMouseDown={() => handleReclamation("answer_right")}>
-                    <FaCheck className="inline text-success" />
-                    Ma réponse semble correcte.
-                  </a>
-                </li>
-              </ul>
-            </div>
+        <div className="w-full flex justify-end">
+          <div className="dropdown dropdown-center">
+          <div tabIndex={0} role="button" className="btn m-1" title="Signaler">
+            <FaHandPaper />
           </div>
+          <ul className="dropdown-content menu bg-base-100 rounded-box z-1 p-2 shadow-sm">
+            <li className="whitespace-nowrap">
+            <a onMouseDown={() => handleReclamation("question_false")}>
+              <FaXmark className="inline text-error" scale={1.5} />
+              La question semble fausse.
+            </a>
+            </li>
+            <li className="whitespace-nowrap">
+            <a onMouseDown={() => handleReclamation("answer_right")}>
+              <FaCheck className="inline text-success" />
+              Ma réponse semble correcte.
+            </a>
+            </li>
+          </ul>
+          </div>
+        </div>
         )}
         {//TODO change message like front
         superuser || regie ? "" : userStay ? "" : (<p>Tu as quitté la page tu es bloqué pour cette question</p>
-		)}
-		<dialog id="deleteModalSession" ref={endModalRef} className="modal">
-			<div className="modal-box p-8 px-10">
-			<h2>Bravo aux qualifés</h2>
-			{quizState.qualify.map((qualif, index) => (
-				<p className="text-center p-2" key={index}>{qualif.name}</p>
-			))}
-			<div className="modal-action">
-				<button className="btn" onClick={() => endModalRef.current?.close()}> ok</button>
-			</div>
-			</div>
-			<form method="dialog" className="modal-backdrop">
-			<button>close</button>
-			</form>
-		</dialog>
+        )}
+        <dialog id="deleteModalSession" ref={endModalRef} className="modal">
+          <div className="modal-box p-8 px-10">
+          <h2>Bravo aux qualifés</h2>
+          {quizState.qualify.map((qualif, index) => (
+            <p className="text-center p-2" key={index}>{qualif.name}</p>
+          ))}
+          <div className="modal-action">
+            <button className="btn" onClick={() => endModalRef.current?.close()}> ok</button>
+          </div>
+          </div>
+          <form method="dialog" className="modal-backdrop">
+          <button>close</button>
+          </form>
+        </dialog>
         {superuser || regie ? null : <div className="flex-1"></div>}
         <div className="flex w-full justify-end py-2 gap-6 items-end">
-          {superuser || regie ? null : (
-            <div className="flex flex-col gap-1 bordered bg-base-100 p-4 px-8">
-              <div className="flex items-center gap-1">
-                Essais restants :
-                {hearts.map((heart, index) =>
-                  heart ? (
-                    <FaHeart key={index} className="text-primary" />
-                  ) : (
-                    <FaHeartBroken key={index} className="text-base-300" />
-                  )
-                )}
-              </div>
-              {wrongAnswers.length > 0 ? (
-                <>
-                  <a><FaXmark className="inline text-error" scale={1.5} /> Tes essais :</a>
-                  {wrongAnswers.map((wrongAnswer, index) => (
-                    <div className="flex justify-center" key={index}>{wrongAnswer}</div>
-                  ))}
-                </>
-              ) : null}
-            </div>
-          )}
-          <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} pauseTimer={quizState.timer?.status === "paused"} superuser={superuser}/>
+        {superuser || regie ? null : (
+          <div className="flex flex-col gap-1 bordered bg-base-100 p-4 px-8">
+          <div className="flex items-center gap-1">
+            Essais restants :
+            {hearts.map((heart, index) =>
+            heart ? (
+              <FaHeart key={index} className="text-primary" />
+            ) : (
+              <FaHeartBroken key={index} className="text-base-300" />
+            )
+            )}
+          </div>
+          {wrongAnswers.length > 0 ? (
+            <>
+            <a><FaXmark className="inline text-error" scale={1.5} /> Tes essais :</a>
+            {wrongAnswers.map((wrongAnswer, index) => (
+              <div className="flex justify-center" key={index}>{wrongAnswer}</div>
+            ))}
+            </>
+          ) : null}
+          </div>
+        )}
+        <Timer setShowAnswer={setShowAnswer} timer={quizState.timer} sendJson={sendJson} pauseTimer={quizState.timer?.status === "paused"} superuser={superuser}/>
         </div>
         {superuser || regie ?
         (
-          <>
-            {quizState.complains.length === 0 ? null
-              :
-              <div className="bordered bg-base-100 p-4 overflow-scroll scrollbar-track-accent h-60">
-                {quizState.complains.map((c) => (
-                  <div
-                    className="flex justify-between py-1 items-center gap-4"
-                    key={`${c.username}-${c.complain}`}
-                  >
-                    <p>{c.game_team.team_name} ({c.username})</p>
-                    {c.complain === "question_false" ? <p><FaXmark className="inline text-error" scale={1.5} /> question fausse</p> : <p><FaCheck className="inline text-success" /> réponse correcte</p>}
-                    <div className="flex gap-1">
-                      <button className="btn" onClick={() => resolveComplain(c.username, c.complain, "accepted")}>Accepter</button>
-                      <button className="btn" onClick={() => resolveComplain(c.username, c.complain, "refused")}>Refuser</button>
-                    </div>
-                  </div>
-                ))}
+        <>
+          {quizState.complains.length === 0 ? null
+          :
+          <div className="bordered bg-base-100 p-4 overflow-scroll scrollbar-track-accent h-60">
+            {quizState.complains.map((c) => (
+            <div
+              className="flex justify-between py-1 items-center gap-4"
+              key={`${c.username}-${c.complain}`}
+            >
+              <p>{c.game_team.team_name} ({c.username})</p>
+              {c.complain === "question_false" ? <p><FaXmark className="inline text-error" scale={1.5} /> question fausse</p> : <p><FaCheck className="inline text-success" /> réponse correcte</p>}
+              <div className="flex gap-1">
+              <button className="btn" onClick={() => resolveComplain(c.username, c.complain, "accepted")}>Accepter</button>
+              <button className="btn" onClick={() => resolveComplain(c.username, c.complain, "refused")}>Refuser</button>
               </div>
-            }
-            < button
-              onClick={handleNextQuestion}
-              className={"btn my-6" + (!showAnswer ? " btn-disabled" : "")}
-              disabled={!showAnswer}
-            >
-              Question suivante
-            </button>
-			
-            < button
-              onClick={handleSkip}
-              className={"btn my-6"}
-            >
-              Annuler la question
-            </button>
-			
-            <button
-              onClick={handlePauseResume}
-              className={"btn"}
-            >
-              {pauseTimer ? "Resume" : "Pause"}
-            </button>
-          </>
-        ) : (
-          <div className="flex justify-center join w-full py-2">
-            <label className="input join-item w-full">
-              <input
-                type="text"
-                placeholder="Votre réponse"
-                value={answer}
-                onChange={answerChange}
-                onKeyDown={handleKeyDown}
-                disabled={inputsDisabled}
-                required
-              />
-            </label>
-            <button
-              ref={buttonRef}
-              className={"btn join-item" + (inputsDisabled ? " btn-disabled" : "")}
-              onClick={handleAnswer}
-            >
-              Entrer
-            </button>
+            </div>
+            ))}
           </div>
+          }
+          < button
+          onClick={handleNextQuestion}
+          className={"btn my-6" + (!showAnswer ? " btn-disabled" : "")}
+          disabled={!showAnswer}
+          >
+          Question suivante
+          </button>
+          
+          < button
+          onClick={handleSkip}
+          className={"btn my-6"}
+          >
+          Annuler la question
+          </button>
+          
+          <button
+          onClick={handlePauseResume}
+          className={"btn"}
+          >
+          {pauseTimer ? "Resume" : "Pause"}
+          </button>
+        </>
+        ) : (
+        <div className="flex justify-center join w-full py-2">
+          <label className="input join-item w-full">
+          <input
+            type="text"
+            placeholder="Votre réponse"
+            value={answer}
+            onChange={answerChange}
+            onKeyDown={handleKeyDown}
+            disabled={inputsDisabled}
+            required
+          />
+          </label>
+          <button
+          ref={buttonRef}
+          className={"btn join-item" + (inputsDisabled ? " btn-disabled" : "")}
+          onClick={handleAnswer}
+          >
+          Entrer
+          </button>
+        </div>
         )}
       </div>
+      </div>
     </div>
+    <div className=" text-center lg:hidden flex mt-20 justify-center flex-col gap-6 mx-10">
+        <p className="text-error font-bold">
+          Cet écran est trop petit !
+        </p>
+      </div>
+  </>
   );
 }
