@@ -15,6 +15,7 @@ from apps.users.serializers import UserSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
 from apps.users.views.verification_views import IsEmailVerified
 
+from apps.users.services import delete_user_account
 
 @api_view(["GET"])
 @permission_classes([IsSuperUser, IsEmailVerified])
@@ -54,7 +55,7 @@ def list_users(request):
                 "team": (
                     None
                     if user.is_superuser or member_me is None
-                    else {"name": team.name, "members": data_m}
+                    else {"name": team.name, "members": data_m, "is_qualified": team.is_qualified, "id": team.id}
                 ),
             }
         )
@@ -91,8 +92,10 @@ def delete_user(request, user_id):
     if user.is_superuser:
         if not check_num_admin():
             return Response({"success": False}, status=403)
-    user.delete()
+    delete_user_account(user)
     return Response({"success": True}, status=200)
+
+
 
 
 @api_view(["DELETE"])
@@ -104,7 +107,7 @@ def delete_me(request):
     if user.is_superuser:
         if not check_num_admin():
             return Response({"success": False}, status=403)
-    user.delete()
+    delete_user_account(user)
     return Response({"success": True}, status=200)
 
 
@@ -173,18 +176,18 @@ def verification_status(request):
 
 
 @api_view(["GET"])
-@permission_classes([IsAuthenticated, IsEmailVerified])
+@permission_classes([IsAuthenticated])
 def profile(request):
     data = {}
     user = User.objects.filter(id=request.user.id).first()
-    member_me = Member.objects.filter(user=user).first()
+    member_me = Member.objects.filter(user=user, is_accepted=True).first()
 
     data_m = []
     if not user.is_superuser:
-        m = Member.objects.filter(user=user).first()
-        if m is not None:
-            if m.team_id is not None:
-                team = Member.objects.filter(user=user).first().team
+        if member_me is not None:
+            if member_me.team_id is not None:
+                
+                team = Member.objects.filter(user=user, is_accepted=True).first().team
                 members = Member.objects.filter(team=team)
                 for member in members:
                     data_m.append(
@@ -206,10 +209,11 @@ def profile(request):
         "is_leader": False if not member_me else member_me.is_leader,
         "team": (
             None
-            if user.is_superuser or team is None
-            else {"name": team.name, "members": data_m}
+            if user.is_superuser or member_me is None
+            else {"name": team.name, "members": data_m, "is_qualified": team.is_qualified, "id": team.id}
         ),
     }
+    
 
     return Response(data, status=200)
 
@@ -222,4 +226,42 @@ def list_team_pending(request):
 
     for member in members:
         data.append({"id": member.team.id, "name": member.team.name})
+    return Response(data, status=200)
+
+@api_view(["GET"])
+@permission_classes([IsSuperUser, IsEmailVerified])
+def list_leader(request):
+    leaders = (
+        Member.objects.filter(is_leader=True, is_accepted=True)
+        .select_related("user", "team")
+    )
+
+    data = []
+    for leader in leaders:
+        members = Member.objects.filter(team=leader.team).select_related("user")
+        data.append(
+            {
+                "id": leader.user.id,
+                "username": leader.user.username,
+                "email": leader.user.email,
+                "is_superuser": leader.user.is_superuser,
+                "is_regie": leader.user.is_regie,
+                "is_leader": True,
+                "team": {
+                    "id": leader.team.id,
+                    "name": leader.team.name,
+                    "is_qualified": leader.team.is_qualified,
+                    "members": [
+                        {
+                            "id": m.user.id,
+                            "member_id": m.id,
+                            "username": m.user.username,
+                            "is_leader": m.is_leader,
+                            "is_pending": not m.is_accepted,
+                        }
+                        for m in members
+                    ],
+                },
+            }
+        )
     return Response(data, status=200)

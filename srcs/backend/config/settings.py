@@ -39,9 +39,6 @@ DEBUG = os.getenv("DEBUG") == "True"
 
 ALLOWED_HOSTS = []
 
-REDIS_HOST = os.environ.get("REDIS_HOST", "redis")
-REDIS_PORT = int(os.environ.get("REDIS_PORT", 6379))
-
 ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost").split(",")
 CSRF_TRUSTED_ORIGINS = os.environ.get(
     "DJANGO_TRUSTED_ORIGINS", "http://localhost:5173"
@@ -50,11 +47,21 @@ CSRF_TRUSTED_ORIGINS = os.environ.get(
 ASGI_APPLICATION = "config.asgi.application"
 FRONTEND_URL = CSRF_TRUSTED_ORIGINS[0]
 
+REDIS_HOST = os.environ.get("REDIS_HOST", "redis")
+REDIS_PORT = int(os.environ.get("REDIS_PORT", 6379))
+
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [(REDIS_HOST, REDIS_PORT)],
+            "hosts": [
+                {
+                    "host": "redis",
+                    "port": 6379,
+                    "socket_connect_timeout": 5,
+                    "socket_timeout": 30,
+                }
+            ],
         },
     },
 }

@@ -81,9 +81,10 @@ class GameSerializer(serializers.ModelSerializer):
 
 
 class GameTeamSerializer(serializers.ModelSerializer):
+    team_name = serializers.CharField(source="team.name", read_only=True)
     class Meta:
         model = GameTeam
-        fields = ["id", "game_id", "team_id", "is_ready", "life", "score"]
+        fields = ["id", "game_id", "team_id", "team_name", "is_ready", "life", "score"]
 
         extra_kwargs = {
             "id": {"read_only": True},

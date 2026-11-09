@@ -1,0 +1,79 @@
+export type TimerData = {
+  status: string;
+  duration_seconds: number;
+  started_at: string | null;
+  accumulated_pause: number;
+  paused_at: string | null;
+};
+
+export type LeaderboardEntry = {
+  rank: number;
+  name: string;
+  score: number;
+  is_ready: boolean;
+  is_qualified: boolean;
+  streak: number;
+};
+
+export type TeamRank = {
+  rank: number;
+  name: string;
+  score: number;
+  is_ready: boolean;
+  is_qualified: boolean;
+  streak: number;
+};
+
+export type LeaderboardData = {
+  leaderboard: LeaderboardEntry[];
+  team_rank: TeamRank | null;
+};
+
+export type QualifyData = {
+  team_id: number;
+  name: string;
+  score: number;
+}
+
+export type ComplainData = {
+  complain: "question_false" | "answer_right";
+  username: string;
+  game_team: {
+    id: number;
+    game_id: number;
+    team_id: number;
+	team_name: string;
+    is_ready: boolean;
+    life: number;
+    score: number;
+  };
+};
+
+export type QuizState = {
+  question: { type: string; question: string, total_questions: number, actual_question: number } | null;
+  timer: TimerData | null;
+  leaderboard: LeaderboardData;
+  qualify: QualifyData[];
+  complains: ComplainData[];
+  answer: string | null; // la vraie réponse, révélée par l'admin
+  answerStatus: "correct" | "incorrect" | "no_life" | null;
+  readyCount: number | null;
+  error: string | null;
+  eventID: number; // incrémenté à chaque message, utile pour déclencher des useEffect
+};
+
+export const initialQuizState: QuizState = {
+  question: null,
+  timer: null,
+  leaderboard: { leaderboard: [], team_rank: null },
+  qualify: [],
+  complains: [],
+  answer: null,
+  answerStatus: null,
+  readyCount: null,
+  error: null,
+  eventID: 0,
+};
+
+export type IncomingMessage = { type: string; message: unknown };
+export type QuizAction = { type: "MESSAGE"; payload: IncomingMessage };

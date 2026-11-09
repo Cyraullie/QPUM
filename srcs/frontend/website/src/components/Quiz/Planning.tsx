@@ -13,7 +13,6 @@ export default function Planning() {
 	const [sessions, setSessions] = useState<sessionT[] | null>(null);
 
 	async function sendSelectedSessions() {
-		console.log("Session selectionnée: " + selectedSess?.code);
 		if (selectedSess == undefined)
 			return;
 		await registerSession(selectedSess?.code);
@@ -33,7 +32,6 @@ export default function Planning() {
 
 			const dataAccount = await getCurrentUser();
 			setYourAccount(dataAccount);
-			console.log(dataAccount)
 		} catch (err) {
 			if (err instanceof Error) {
 			setError(err.message);
@@ -68,7 +66,7 @@ export default function Planning() {
 		<div>
 		<h2>Choisis un slot disponible</h2>
 		<p>
-			Si tu es le chef de ton équipe tu peux cliquer sur un slot encore libre
+			Si tu es le/la chef.fe de ton équipe tu peux cliquer sur un slot encore libre
 			pour rejoindre une phase de pool
 		</p>
 		<div className="flex flex-col my-10 gap-4 bg-base-100 p-4 rounded-2xl">

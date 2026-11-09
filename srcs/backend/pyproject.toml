@@ -19,6 +19,7 @@ dependencies = [
     "pytest-django>=4.12.0",
     "python-dotenv",
     "python-levenshtein>=0.27.5",
+    "redis>=4.6.0",
     "tool>=0.8.0",
 ]
 

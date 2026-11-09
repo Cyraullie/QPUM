@@ -1,41 +1,43 @@
 import { useRef, useState } from "react";
 import GameRules from "./GameRules";
 import ListTeam from "./ListTeam";
+import type { QuizState } from "../../api/context/QuizType";
 
-export default function QuizInformations({ superuser, regie, code }: { superuser: boolean, regie: boolean, code: string }) {
+export default function QuizInformations({ superuser, regie, code, sendJson, quizState, setInfoStage }: { superuser: boolean, regie: boolean, code: string | null, sendJson:(action: string, message?: object) => void, quizState: QuizState, setInfoStage:(test:boolean) => void}) {
   const [hasClicked, setHasClicked] = useState<boolean>(false);
   const [hasClickedStart, setHasClickedStart] = useState<boolean>(false);
   const confirmModalRef = useRef<HTMLDialogElement>(null);
   const confirmModalStartRef = useRef<HTMLDialogElement>(null);
-  console.log(regie)
-
 
   function handleReady() {
-    //TODO: for the back -> make this function to update ready status of the team
+	  sendJson("get_ready")
     setHasClicked(true);
   }
 
   function handleStart() {
-    //TODO: for the back -> make this function to update ready status of the team
+    sendJson("start")
+    setInfoStage(false);
     setHasClickedStart(true);
   }
 
   return (
+  <>
+    <div className="max-lg:hidden">
     <div className="grid grid-cols-3 gap-10 py-4" >
-      <ListTeam isInfo={true} superuser={superuser} regie={regie} />
+      <ListTeam isInfo={true} superuser={superuser} regie={regie} leaderboard={quizState.leaderboard} readyCount={quizState.readyCount} />
       <div className="col-span-2 flex flex-col">
         <GameRules />
         <div className="flex justify-center items-center flex-1  flex-col">
           <p className="text-center p-4">{superuser ? ("Prêt à lancer la partie ? Cliquez ci-dessous !") : regie ? ("Entrez ce code pour rejoindre la session") : ("Êtes-vous prêts ? Cliquez ci-dessous !")}</p>
-          {regie ? (
+          {regie || superuser ? (
             <p className="font-black">{code}</p>
-          ) : (
-            superuser ? (
+          ): ""}
+           { superuser ? (
               <button className={"btn " + (hasClickedStart ? " btn-disabled" : "")} onClick={() => confirmModalStartRef.current?.showModal()}>Lancer la partie !</button>
             ) : (
               <button className={"btn " + (hasClicked ? " btn-disabled" : "")} onClick={() => confirmModalRef.current?.showModal()}>Cliquez ici !</button>
             )
-          )}
+          }
           {superuser && !regie ? (
             <dialog ref={confirmModalStartRef} id="my_modal_1" className="modal">
               <div className="modal-box">
@@ -75,5 +77,12 @@ export default function QuizInformations({ superuser, regie, code }: { superuser
         </div>
       </div>
     </div>
+	</div>
+    <div className=" text-center lg:hidden flex mt-20 justify-center flex-col gap-6 mx-10">
+        <p className="text-error font-bold">
+          Cet écran est trop petit !
+        </p>
+      </div>
+  </>
   );
 }

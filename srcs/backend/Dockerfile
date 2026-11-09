@@ -17,7 +17,7 @@ ENV PYTHONDONTWRITEBYTECODE=1
 # Prevent Python from buffering stdout/stderr
 ENV PYTHONUNBUFFERED=1
 
-# Copy dependency files first (better Docker cache)
+# Copy dependency files first (better docker cache)
 COPY pyproject.toml uv.lock ./
 
 # Install dependencies

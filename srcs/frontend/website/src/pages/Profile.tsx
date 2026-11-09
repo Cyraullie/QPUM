@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, type KeyboardEvent } from "react";
+import { useRef, useState, useEffect } from "react";
 import type { accountT } from "../utils/type/accountType";
 import UsernameChange from "../components/Profile/UsernameChange";
 import EmailChange from "../components/Profile/EmailChange";
@@ -27,10 +27,9 @@ export default function Profile() {
 
 				if (!verification.email_verified) {
 					setIsVerified(false);
-					return;
 				}
-
-				setIsVerified(true);
+				else
+					setIsVerified(true);
 
 				const data = await getCurrentUser();
 
@@ -67,20 +66,17 @@ export default function Profile() {
 		} catch (err) {
 			if (err instanceof Error) {
 				setErrorDeleteAccount(err.message);
-				console.log(err.message);
 			}
 		}
 	}
 
 	async function handleVerificationCodeRequest() {
 		try {
-			setErrorVerificationCodeRequest("");
-
 			await sendVerificationCode();
+			setErrorVerificationCodeRequest("email envoyé")
 		} catch (err) {
 			if (err instanceof Error) {
 				setErrorVerificationCodeRequest(err.message);
-				console.log(err.message);
 			}
 		}
 	}
@@ -89,23 +85,6 @@ export default function Profile() {
 		return (
 			<div className="page-content">
 				<p>Chargement...</p>
-			</div>
-		);
-	}
-
-	if (isVerified === false) {
-		return (
-			<div className="page-content">
-				<h1>Ton profil</h1>
-				<p>Not verified</p>
-
-				{errorVerificationCodeRequest && (
-				<p className="text-error text-center mt-2">
-					{error}
-				</p>
-				)}
-
-				<button className="btn" onClick={handleVerificationCodeRequest}>Envoyer un mail de vérification</button>
 			</div>
 		);
 	}
@@ -121,7 +100,35 @@ export default function Profile() {
 	return (
 		<div className="page-content">
 			<h1>Ton profil</h1>
+			{isVerified === false ?  
+			<div role="alert" className="alert alert-warning alert-vertical sm:alert-horizontal mb-6">
+				<div className="text-left">
+				<h3 className="font-bold">Dernière étape : vérifie ton adresse email</h3>
+				<p>
+					Tant que ton email n'est pas vérifié, tu ne peux ni créer ou rejoindre
+					une équipe, ni participer au quiz. Le code a été envoyé à{" "}
+					<strong>{yourAccount.email}</strong>.
+				</p>
+				<p className="text-sm mt-2">
+					📬 Rien reçu ? Regarde dans tes spams.<br />
+					⏱️ Le code expire au bout de quelques minutes : utilise-le vite, ou demandes-en un nouveau.
+				</p>
+				</div>
+			</div>
+			: null }
 			<div className="bordered bg-base-100 p-8 px-14 grid grid-cols-3 gap-2">
+			{isVerified === false ? 
+				<>
+				<p>Pas vérifié</p>
+				<div>
+				<p className={"items-center " + (errorVerificationCodeRequest === "email envoyé" ? "text-green-500" : "text-error ")} >
+					{errorVerificationCodeRequest}
+				</p>
+				</div>
+				<button className="btn" onClick={handleVerificationCodeRequest}>Envoyer un mail de vérification</button>
+				
+				</>
+			 : null}
 				<p className="font-black flex items-center">Ton pseudo</p>
 				<p className="flex items-center">{yourAccount.username}</p>
 				<button className="btn" onClick={() => usernameModalRef.current?.showModal()}>Modifier</button>

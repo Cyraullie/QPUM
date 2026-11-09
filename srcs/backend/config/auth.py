@@ -18,7 +18,6 @@ def VerifyCookie(request):
             {
                 "status": "success",
                 "id": request.user.id,
-                "has_pass": request.user.has_password,
             }
         )
     return RefreshCookie(request)

@@ -1,70 +1,36 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { FaCheck, FaCrown, FaSearch } from "react-icons/fa";
-import { createFakeTeam } from "../utils/testFunction/createFakeTeam";
 import type { accountT } from "../utils/type/accountType";
 import { FaXmark } from "react-icons/fa6";
-import createFakePendingList from "../utils/testFunction/createFakePendingList";
 import type { pendingT } from "../utils/type/pendingType";
+import { acceptPlayer, createTeam, getPendingTeams, getTeamsList, joinTeam, kickPlayer, leaveTeam } from "../api/team";
+import type { teamT } from "../utils/type/teamType";
+import { getCurrentUser } from "../api/auth";
+
+type memberT = {
+	id: number,
+	member_id: number,
+	username: string,
+	is_leader: boolean,
+	is_pending: boolean,
+  
+}
 
 export default function Team() {
+
+  const [yourAccount, setYourAccount] = useState<accountT | null>(null);
+  const [teams, setTeams] = useState<teamT[] | []>([]);
+  const [teamsPending, setTeamsPending] = useState<teamT[] | []>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const confirmButtonRef = useRef<HTMLButtonElement>(null);
-  const fakeTeam = createFakeTeam();
   const [name, setName] = useState<string>("");
+  const [createName, setCreateName] = useState<string>("");
   const nameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setName(e.target.value);
   };
-  const fakePending: pendingT[] = createFakePendingList();
-  const yourUser: accountT = {
-    id: 0,
-    username: "hey",
-    email: "hi@hi.com",
-    is_superuser: false,
-    is_regie: false,
-    team: null,
-    // team: {
-    //   name: "carotte",
-    //   members: [
-    //     {
-    //       id: 1,
-    //       member_id: 0,
-    //       username: "cyraulliee",
-    //       is_leader: true,
-    //       is_pending: true
-    //     },
-    //     {
-    //       id: 0,
-    //       member_id: 1,
-    //       username: "cyraullieeee",
-    //       is_leader: false,
-    //       is_pending: true
-    //     },
-    //     {
-    //       id: 2,
-    //       member_id: 2,
-    //       username: "cyraullieeee",
-    //       is_leader: false,
-    //       is_pending: false
-    //     },
-    //     {
-    //       id: 3,
-    //       member_id: 3,
-    //       username: "cyraullieeee",
-    //       is_leader: false,
-    //       is_pending: false
-    //     },
-    //     {
-    //       id: 5,
-    //       member_id: 4,
-    //       username: "cyraullieeee",
-    //       is_leader: false,
-    //       is_pending: true
-    //     },
-    //   ]
-    // },
-    is_leader: true,
-  }
 
-  const searchedTeams = fakeTeam.filter((team) => {
+  const searchedTeams = teams.filter((team) => {
     if (!name) return true;
     const lower = name.toLocaleLowerCase();
     return team.name.toLocaleLowerCase().includes(lower);
@@ -76,36 +42,120 @@ export default function Team() {
     }
   };
 
-  function handleTeamCreation() {
-    //TODO: for the back
-    console.log("create team");
+  async function handleTeamCreation() {
+    await createTeam(createName);
+    loadTeams()
   }
+
+  async function handleAcceptMember(member:memberT)
+  {
+    await acceptPlayer(member.member_id);
+    loadTeams();
+  }
+
+  async function handleKickMember(member: memberT)
+  {
+    await kickPlayer(member.member_id);
+    loadTeams();
+  }
+
+  async function handleLeaveMember()
+  {
+    await leaveTeam();
+    loadTeams();
+  }
+
+  async function handleJoinTeam(team_id: number)
+  {
+    await joinTeam(team_id);
+    loadTeams();
+  }
+
+  async function loadTeams() {
+    try {
+      setError("");
+      const data = await getTeamsList();
+      setTeams(data);
+      const dataPending = await getPendingTeams();
+      setTeamsPending(dataPending);
+
+      const dataAccount = await getCurrentUser();
+      setYourAccount(dataAccount);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
+  
+  useEffect(() => {
+    loadTeams();
+  }, []);
+  
+  if (loading) {
+    return (
+    <div className="page-content">
+    <p>Chargement...</p>
+    </div>
+    );
+  }
+  
+  if (error || !teams) {
+    return (
+    <div className="page-content">
+    <p>Impossible de charger la liste des teams</p>
+    </div>
+    );
+  }
+
 
   return (
     <div className="page-content">
       <div className="bordered bg-base-100 p-4 pb-8 mt-4">
         <h2>Ton équipe</h2>
-        {yourUser.team ? (
+        {yourAccount?.team ? (
           <div className="flex">
             <div className="w-1/2">
               <h3>Le nom de ton équipe</h3>
-              <p className="text-center">{yourUser.team.name}</p>
+              <p className="text-center">{yourAccount?.team.name}</p>
             </div>
             <div className="w-1/2">
               <h3>Les membres de ton équipe</h3>
               <div className="w-full flex-col justify-center px-24">
-                {yourUser.team.members.map((member: { id: number, username: string, is_leader: boolean }) => {
+                {yourAccount?.team.members.map((member: memberT) => {
                   return (
                     <div className="flex items-center justify-between py-1">
                       <div className="w-full flex justify-center">{member.is_leader ? <FaCrown className="text-warning" /> : <div />}</div>
                       <p className="w-full text-center">{member.username}</p>
-                      {yourUser.is_leader ?
+                      {yourAccount?.is_leader ?
                         <div className="w-full justify-center flex gap-2">
-                          {member.is_leader ? null : (member.is_pending ? <button className="btn"><FaCheck /></button> : null)}
-                          <button className="btn"><FaXmark /></button>
+                          {
+                            member.is_leader ? 
+                              <button className="btn" onClick={handleLeaveMember}><FaXmark /> leave</button> 
+                            : 
+                            (member.is_pending ?
+                              <>
+                              <button className="btn"onClick={() => handleAcceptMember(member)}><FaCheck /></button>
+                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark /></button>
+                              </>
+                              : 
+                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark /></button>
+                            )
+                          }
+                          
                         </div>
                         :
-                        <div className="w-full py-1 flex justify-center">{yourUser.id === member.id ? <button className="btn"><FaXmark /></button> : <div className="py-4" />}</div>}
+                        <div className="w-full py-1 flex justify-center">
+                          {
+                          yourAccount?.id === member.id ?
+                            <button className="btn" onClick={handleLeaveMember}><FaXmark /> leave</button> 
+                          :
+                            <div className="py-4" />
+                          }
+                        </div>
+                      }
                     </div>
                   );
                 })}
@@ -116,14 +166,14 @@ export default function Team() {
           :
           <div>
             <p className="flex justify-center">Tu n'as pas encore d'équipe.</p>
-            {fakePending.length === 0 ?
+            {teamsPending.length === 0 ?
               <p>Tu ne t'es inscrit.e à aucune équipe.</p>
               :
               <div className="px-4">
                 <p>Voici celles auxquelles tu t'es inscrit.e.</p>
                 <div className="px-4">
                   {
-                    fakePending.map((pending) => {
+                    teamsPending.map((pending: pendingT) => {
                       return (
                         <li>{pending.name}</li>
                       );
@@ -145,6 +195,9 @@ export default function Team() {
                 type="text"
                 placeholder="Ton nom d'équipe"
                 onKeyDown={handleKeyDown}
+                onChange={(e) => setCreateName(e.target.value)}
+                value={createName}
+
               />
             </label>
             <button className="btn" ref={confirmButtonRef} onClick={handleTeamCreation}>Confirmer</button>
@@ -168,12 +221,12 @@ export default function Team() {
           <div className="p-4 flex justify-center">
             <div className="w-80 bg-base-100 bordered">
               {searchedTeams.length > 0 ?
-                (searchedTeams.slice(0, 5).map((team) => {
+                (searchedTeams?.slice(0, 5).map((team) => {
                   return (
                     <div className="flex justify-center">
                       <div className={"flex justify-between size-fit p-2 w-80" + (searchedTeams.indexOf(team) === 0 ? "" : " border-t-2 border-base-200")}>
                         <p className="flex items-center p-2">{team.name}</p>
-                        <button className="btn">Joindre</button>
+                        <button className="btn" onClick={() => handleJoinTeam(team.id)}>Joindre</button>
                       </div>
                     </div>
                   );

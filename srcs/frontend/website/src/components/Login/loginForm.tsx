@@ -1,5 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import {login} from "../../api/auth";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuthUser } from "../../api/context/AuthContext";
 
 export default function LoginForm({
   setLogin,
@@ -11,6 +13,9 @@ export default function LoginForm({
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
 
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { reload } = useAuthUser();
   async function checkAndSend() {
     if (username.trim() === "" || password.trim() === "") {
       setFailure(true);
@@ -19,11 +24,11 @@ export default function LoginForm({
     }
 
     try {
-      const response = await login(
+      await login(
         username,
         password,
       );
-
+      await reload()
       setFailure(false);
 
       window.dispatchEvent(
@@ -31,6 +36,12 @@ export default function LoginForm({
       );
 
       setLogin(true);
+
+      if (location.state) {
+        navigate(location.state, { state: location.pathname });
+        return;
+      }
+      navigate("/profile", { state: location.pathname });
 
       setUsername("");
       setPassword("");
@@ -45,15 +56,20 @@ export default function LoginForm({
   return (
     <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
       <legend className="fieldset-legend">Connexion</legend>
-      <form className="flex flex-col">
+      <form className="flex flex-col"
+          onSubmit={(e) => {
+            e.preventDefault();
+            checkAndSend();
+          }}
+        >
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
         ) : null}
-        <label className="label">Username</label>
+        <label className="label">Pseudo/Email</label>
         <input
           type="text"
           className="input mb-4"
-          placeholder="Username"
+          placeholder="Pseudo/Email"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
@@ -68,11 +84,8 @@ export default function LoginForm({
         />
 
         <button
+          type="submit"
           className="btn mt-4 mx-auto mb-4"
-          onClick={(e) => {
-            checkAndSend();
-            e.preventDefault();
-          }}
         >
           Connexion
         </button>

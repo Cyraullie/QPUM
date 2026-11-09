@@ -1,5 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { register, sendVerificationCode } from "../../api/auth";
+import { useNavigate } from "react-router-dom";
+import { useAuthUser } from "../../api/context/AuthContext";
 
 export default function RegisterForm({
   setLogin,
@@ -13,30 +15,44 @@ export default function RegisterForm({
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
   const [success,setSuccess] = useState(false);
+  const navigate = useNavigate();
+  const { reload } = useAuthUser();
 
   async function register_call() {
+  try {
+    await register(
+      username,
+      email,
+      password,
+      confPassword
+    );
+
+    // Mettre à jour l'utilisateur connecté
+    await reload();
+
+    setFailure(false);
+
     try {
-      await register(
-        username,
-        email,
-        password,
-        confPassword
-      );
-
       await sendVerificationCode();
-
-      setFailure(false);
-      setSuccess(true);
-
-      return true;
-
     } catch (error) {
-      setFailure(true);
-      setErrMessage("Registration failed");
-
-      return false;
+      console.error("Erreur de vérification email:", error);
     }
+
+    setSuccess(true);
+    return true;
+
+  } catch (error) {
+    setFailure(true);
+
+    if (error instanceof Error) {
+      setErrMessage(error.message);
+    } else {
+      setErrMessage("Une erreur inconnue est survenue.");
+    }
+
+    return false;
   }
+}
 
 
   async function checkAndSend() {
@@ -73,19 +89,25 @@ export default function RegisterForm({
         setPassword("");
         setUsername("");
         setConfPassword("");
+
+        navigate("/profile", { replace: true });
       }
     }
   }
 
   return (
-    <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
+    <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto my-2">
       <legend className="fieldset-legend">Inscription</legend>
       {success && (
-          <p className="text-success text-center">
-              Registration successful. Check your email to verify your account.
-          </p>
+        <p className="text-success text-center">
+          Registration successful. Check your email to verify your account.
+        </p>
       )}
-      <form className="flex flex-col">
+      <form className="flex flex-col"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            await checkAndSend();
+          }}>
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
         ) : null}
@@ -126,11 +148,8 @@ export default function RegisterForm({
         />
 
         <button
+          type="submit"
           className="btn mt-4 mx-auto mb-4"
-          onClick={async (e) => {
-            e.preventDefault();
-            await checkAndSend();
-          }}
         >
           Inscription
         </button>

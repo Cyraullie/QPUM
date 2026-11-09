@@ -22,7 +22,6 @@ export default function PasswordChange({ passwordModalRef }: { passwordModalRef:
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
-        console.log(err.message);
       }
     }
   }

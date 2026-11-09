@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
-import { FaArrowRight, FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import { NavLink } from "react-router";
 import type { sessionT } from "../../utils/type/sessionType";
-import {getSessionList} from "../../api/session";
+import {changeStatusSession, getSessionList} from "../../api/session";
 
 export default function InGameMgmt() {
   const [loading, setLoading] = useState(true);
@@ -27,9 +27,9 @@ export default function InGameMgmt() {
     loadSession();
   }, []);
 
-  function launchSession() {
-    //TODO: for the back (set session status to O if on status C)
-    console.log("launch session")
+  async function launchSession(session:sessionT) {
+	if (session.status == "C")
+		await changeStatusSession(session.id, "O");
   }
 
   if (loading) {
@@ -64,7 +64,7 @@ export default function InGameMgmt() {
               <div className="flex items-center justify-between">
                 <p>Horaire : {session.start} - {session.end}</p>
                 <p>Salle : {session.room}</p>
-                <NavLink to={"/quiz"} state={{ joined: true, code: session.code, superuser: false, regie: true, state: session.status }} onClick={launchSession} className="btn">
+                <NavLink to={"/quiz"} state={{ joined: true, code: session.code, state: session.status }} onClick={() => launchSession(session)} className="btn">
                   Lancer la session
                 </NavLink>
               </div>

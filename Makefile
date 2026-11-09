@@ -9,8 +9,8 @@ REQUIRED_FILES_PROD := \
 	#./srcs/secrets/git_secret.txt \
 	#./srcs/secrets/42_secret.txt \
 	#./srcs/secrets/django_secret.txt \
-	#./srcs/Docker/nginx/prod_nginx/ssl.crt \
-	#./srcs/Docker/nginx/prod_nginx/ssl.key
+	#./srcs/docker/nginx/prod_nginx/ssl.crt \
+	#./srcs/docker/nginx/prod_nginx/ssl.key
 
 REQUIRED_FILES_DEV := \
 	./srcs/secrets/.env \
