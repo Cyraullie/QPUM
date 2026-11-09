@@ -4,7 +4,6 @@ from apps.users.models import Team
 from django.utils import timezone
 # Create your models here.
 
-
 class QuestionTimer(models.Model):
     class Status(models.TextChoices):
         IDLE = "idle"
@@ -12,25 +11,85 @@ class QuestionTimer(models.Model):
         PAUSED = "paused"
         STOPPED = "stopped"
 
-    question = models.OneToOneField(Question, on_delete=models.CASCADE)
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE,
+        related_name="timers"
+    )
     duration_seconds = models.PositiveIntegerField(default=30)
     started_at = models.DateTimeField(null=True, blank=True)
-    accumulated_pause = models.FloatField(default=0)  # secondes déjà passées en pause
+    accumulated_pause = models.FloatField(default=0)
     paused_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(
-        max_length=10, choices=Status.choices, default=Status.IDLE
+        max_length=10,
+        choices=Status.choices,
+        default=Status.IDLE
     )
+
+    answered_teams = models.ManyToManyField(
+        "GameTeam",
+        through="QuestionTimerAnswer",
+        related_name="answered_question_timers",
+        blank=True
+    )
+
+    def record_answer(self, game_team):
+        if game_team.game.question_timer_id != self.id:
+            raise ValueError("This team does not belong to this timer's game.")
+
+        answer, created = QuestionTimerAnswer.objects.get_or_create(
+            question_timer=self,
+            game_team=game_team
+        )
+
+        game_team.answered = True
+        game_team.save(update_fields=["answered"])
+
+        return answer, created
+
+    def finalize(self, game, points_by_rank=(3, 2, 1)):
+        answers = self.answers.select_related("game_team").order_by(
+            "answered_at", "id"
+        )
+
+        answered_ids = set(
+            answers.values_list("game_team_id", flat=True)
+        )
+
+        # Donner des points aux 3 premières équipes
+        for rank, answer in enumerate(answers[:3]):
+            answer.game_team.points += points_by_rank[rank]
+            answer.game_team.save(update_fields=["points"])
+
+        # Réinitialiser la streak des équipes qui n'ont pas répondu
+        unanswered_teams = game.game_teams.exclude(
+            id__in=answered_ids
+        )
+
+        unanswered_teams.update(streak=0)
+
+        # Réinitialiser le statut de réponse pour la prochaine question
+        game.game_teams.update(answered=False)
+        
+        QuestionTimerAnswer.objects.filter(
+            question_timer=game.question_timer
+        ).delete()
 
     def remaining_seconds(self, now=None):
         now = now or timezone.now()
+
         if self.status == self.Status.IDLE:
             return self.duration_seconds
+
         if self.status == self.Status.PAUSED:
             elapsed = (
                 self.paused_at - self.started_at
             ).total_seconds() - self.accumulated_pause
         else:
-            elapsed = (now - self.started_at).total_seconds() - self.accumulated_pause
+            elapsed = (
+                now - self.started_at
+            ).total_seconds() - self.accumulated_pause
+
         return max(0, self.duration_seconds - elapsed)
 
     def is_expired(self, now=None):
@@ -57,7 +116,7 @@ class Game(models.Model):
         QuestionTimer,
         blank=True,
         null=True,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         related_name="question_timer",
     )
 
@@ -75,3 +134,27 @@ class GameTeam(models.Model):
 
     class Meta:
         unique_together = ("game", "team")
+
+class QuestionTimerAnswer(models.Model):
+    question_timer = models.ForeignKey(
+        QuestionTimer,
+        on_delete=models.CASCADE,
+        related_name="answers"
+    )
+
+    game_team = models.ForeignKey(
+        GameTeam,
+        on_delete=models.CASCADE,
+        related_name="timer_answers"
+    )
+
+    answered_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["answered_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["question_timer", "game_team"],
+                name="unique_question_timer_answer"
+            )
+        ]

@@ -77,6 +77,7 @@ class TeamSerializer(serializers.ModelSerializer):
     
     def create(self, validated_data):
         team = Team(**validated_data)
+        team.is_valid = True
         team.save()
         return team
 

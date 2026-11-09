@@ -24,7 +24,7 @@ jobs:
             echo "changed=false" >> $GITHUB_OUTPUT
           fi
 
-      - name: Deploy with reset
+      - name: Deploy with migrations
         if: steps.migrations.outputs.changed == 'true'
         uses: appleboy/ssh-action@v1.2.0
         with:
@@ -33,13 +33,19 @@ jobs:
           key: ${{ secrets.VM_SSH_KEY }}
           script: |
             cd /home/ubuntu/QPUM/
-            
+
             git fetch origin
             git checkout dev
             git reset --hard origin/dev
 
-            make fclean
-            make serv-build
+            if docker compose exec -T backend python manage.py migrate; then
+              echo "Migrations applied successfully"
+              make serv-build
+            else
+              echo "Migration failed, performing full reset"
+              make fclean
+              make serv-build
+            fi
 
       - name: Normal deploy
         if: steps.migrations.outputs.changed == 'false'

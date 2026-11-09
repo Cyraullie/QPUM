@@ -102,7 +102,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
             text_data=json.dumps({"type": "connected", "message": "connection enabled"})
         )
         await self.send_leaderboard()
-
+        await self.send_ready_team()
+        
         if await self.get_game_status() == "S":
             await self.send_question_informations_to_me()
             await self.send_question_timer_to_me()
@@ -251,6 +252,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if choice == "accepted":
             await self.give_points(username=username)
+            gameteam = await GameTeam.objects.aget(
+                game__code=self.code,
+                team__members__username=username,
+            )
+            await self.update_score_for_gameteam(await self.total_questions(), gameteam)
             await self.send_leaderboard()
 
         await self.group_broadcast(
@@ -295,7 +301,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if ratio >= 0.9:
             await self.give_points()
             await self.update_score(await self.total_questions())
-            await self.send_leaderboard()
+            #await self.send_leaderboard()
             await self.send_json("correct", "Correct response !")
         else:
             life = await self.remove_life()
@@ -358,8 +364,18 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     async def send_answer(self):
+        game = await Game.objects.select_related("question_timer").aget(code=self.code)
+        timer = game.question_timer
+        if timer:
+            await self.finalize_timer(timer, game)
         question = await self.actual_question()
+        
+        await self.send_leaderboard()
         await self.group_broadcast(self.group_name, "answer", question.answer)
+
+    @database_sync_to_async
+    def finalize_timer(self, timer, game):
+        timer.finalize(game)
 
     async def send_ready_team(self):
         ready = await self.get_team_ready()
@@ -577,19 +593,41 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def give_points(self, username=None):
-        streak_value = {0: 1.0, 1: 1.00, 2: 1.05, 3: 1.10, 4: 1.15, 5: 1.2}
+        streak_value = {
+            0: 1.0,
+            1: 1.00,
+            2: 1.05,
+            3: 1.10,
+            4: 1.15,
+        }
+
         game_team = _get_game_team(self.code, self.user, username)
-        # F() so two teammates answering at the same time don't overwrite each other
+
+        game = Game.objects.select_related("question_timer").get(
+            code=self.code
+        )
+
+        timer = game.question_timer
+        timer.record_answer(game_team)
+
+        multiplier = streak_value.get(game_team.streak + 1, 1.15)
+        points = QUESTION_POINT_VALUE * multiplier
+
         GameTeam.objects.filter(pk=game_team.pk).update(
             question_answered=F("question_answered") + 1,
             streak=F("streak") + 1,
-            points=F("points")
-            + (QUESTION_POINT_VALUE * streak_value.get(F("streak") + 1, 1.20)),
+            points=F("points") + points,
         )
 
     @database_sync_to_async
     def update_score(self, total_questions):
         game_team = _get_game_team(self.code, self.user)
+        GameTeam.objects.filter(pk=game_team.pk).update(
+            score=(F("question_answered") / total_questions) * F("points")
+        )
+
+    @database_sync_to_async
+    def update_score_for_gameteam(self, total_questions, game_team):
         GameTeam.objects.filter(pk=game_team.pk).update(
             score=(F("question_answered") / total_questions) * F("points")
         )
