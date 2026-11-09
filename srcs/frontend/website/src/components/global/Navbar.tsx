@@ -59,8 +59,8 @@ export default function Navbar() {
       <div className="navbar-start">
         <NavLink to="/" className="btn-nav text-xl text-center flex">
           <img src="/icon/qpum2.webp" className="h-10 max-md:h-5 ml-2"></img>
-          <p style={{ fontFamily: "DM Serif Display" }} className="pl-6 pt-1">
-            Question pour un MAjorant
+          <p style={{ fontFamily: "DM Serif Display" }} className="pl-6 pt-1 whitespace-nowrap">
+            Questions pour un MAjorant
           </p>
         </NavLink>
       </div>

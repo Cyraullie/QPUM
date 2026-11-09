@@ -1,4 +1,4 @@
-import { FaInstagram, FaQuestion } from "react-icons/fa"
+import { FaInstagram } from "react-icons/fa"
 import { NavLink } from "react-router-dom";
 
 export default function Footer() {
