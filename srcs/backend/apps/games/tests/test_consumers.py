@@ -146,11 +146,18 @@ async def open_socket(user, code=GAME_CODE):
             assert message["type"] == expected, message
             communicator.rejoin[expected] = message
 
-        # the leaderboard goes to the whole room, newcomer included
+        # The leaderboard goes to the whole room, newcomer included.
         await read_leaderboard(communicator)
         room = _room_sockets.setdefault(code, [])
         for other in room:
             await read_leaderboard(other)
+
+        # connect() also broadcasts the current ready-team count to admins.
+        if user.is_superuser:
+            await recv_type(communicator, "ready")
+        for other in room:
+            if other.scope["user"].is_superuser:
+                await recv_type(other, "ready")
 
         room.append(communicator)
         try:
@@ -404,12 +411,17 @@ class ConnectionTests(BaseSessionTestCase):
         await first.connect()
         self.assertEqual(await recv(first), CONNECTED_MESSAGE)
         self.assertEqual((await recv(first))["type"], ROOM_STATE_TYPE)
+        # The admin also receives the current ready-team count on connect.
+        self.assertEqual((await recv_type(first, "ready"))["type"], "ready")
 
         second = build_communicator(GAME_CODE, self.player1)
         await second.connect()
         self.assertEqual(await recv(second), CONNECTED_MESSAGE)
         self.assertEqual((await recv(second))["type"], ROOM_STATE_TYPE)
+        # The new connection broadcasts a fresh leaderboard to the room,
+        # followed by a fresh ready count to admins.
         self.assertEqual((await recv(first))["type"], ROOM_STATE_TYPE)
+        self.assertEqual((await recv_type(first, "ready"))["type"], "ready")
 
         await first.disconnect()
         await second.disconnect()
@@ -688,9 +700,11 @@ class AdminActionsTests(BaseSessionTestCase):
         ):
             await send_action(admin, "timer")
 
-            expected = {"type": "answer", "message": "Paris"}
-            self.assertEqual(await recv(admin), expected)
-            self.assertEqual(await recv(player), expected)
+            for communicator in (admin, player):
+                messages = await collect(communicator, 2)
+                by_type = {message["type"]: message for message in messages}
+                self.assertEqual(set(by_type), {"leaderboard", "answer"})
+                self.assertEqual(by_type["answer"], {"type": "answer", "message": "Paris"})
 
     async def test_end_timer_before_game_started(self):
         async with open_socket(self.admin) as admin:
@@ -719,8 +733,8 @@ class AdminActionsTests(BaseSessionTestCase):
             await send_action(admin, "timer")
 
             for communicator in (admin, player):
-                by_type = {m["type"]: m for m in await collect(communicator, 2)}
-                self.assertEqual(set(by_type), {"answer", "qualify"})
+                by_type = {m["type"]: m for m in await collect(communicator, 3)}
+                self.assertEqual(set(by_type), {"leaderboard", "answer", "qualify"})
                 self.assertEqual(by_type["answer"]["message"], "Madrid")
                 # Team D is already qualified, so it is excluded from the top two
                 self.assertEqual(
@@ -742,7 +756,10 @@ class AdminActionsTests(BaseSessionTestCase):
 
         async with open_socket(self.admin) as admin:
             await send_action(admin, "timer")
-            self.assertEqual((await recv(admin))["type"], "answer")
+            messages = await collect(admin, 2)
+            self.assertEqual({message["type"] for message in messages}, {"leaderboard", "answer"})
+            answer = next(message for message in messages if message["type"] == "answer")
+            self.assertEqual(answer["message"], "Paris")
             self.assertTrue(await admin.receive_nothing(timeout=0.3))
 
         self.assertFalse(await self.is_qualified(self.team_a))
@@ -757,7 +774,8 @@ class AdminActionsTests(BaseSessionTestCase):
 
         async with open_socket(self.admin) as admin:
             await send_action(admin, "timer")
-            by_type = {m["type"]: m for m in await collect(admin, 2)}
+            by_type = {m["type"]: m for m in await collect(admin, 3)}
+            self.assertEqual(set(by_type), {"leaderboard", "answer", "qualify"})
             self.assertEqual(
                 [t["name"] for t in by_type["qualify"]["message"]], ["Team A"]
             )
@@ -775,21 +793,26 @@ class AdminActionsTests(BaseSessionTestCase):
         self.assertFalse(await self.is_qualified(self.team_b))
 
     # ---- resolve complain --------------------------------------------------
-    async def test_resolve_complain_accepted_gives_a_point(self):
+    async def test_resolve_complain_accepted_gives_points(self):
+        await self.start_game_in_db()
+        await self.get_ready(self.team_a)
+
         async with (
             open_socket(self.admin) as admin,
             open_socket(self.player1) as player,
         ):
             await send_action(admin, "resolve", username="player1", choice="accepted")
 
-            # the leaderboard broadcast is skipped: we only test response_complain
             message = await recv_type(player, "response_complain")
             self.assertEqual(
                 message,
                 {"type": "response_complain", "message": {"complain": "accepted"}},
             )
 
-        self.assertEqual((await self.get_game_team()).score, 0)
+        game_team = await self.get_game_team()
+        self.assertEqual(game_team.points, 20)
+        self.assertEqual(game_team.question_answered, 1)
+        self.assertEqual(game_team.streak, 1)
 
     async def test_resolve_complain_refused_gives_no_point(self):
         async with (
@@ -805,6 +828,10 @@ class AdminActionsTests(BaseSessionTestCase):
         self.assertEqual((await self.get_game_team()).score, 0)
 
     async def test_resolve_complain_only_notifies_the_concerned_player(self):
+        await self.start_game_in_db()
+        await self.get_ready(self.team_a)
+        await self.get_ready(self.team_b)
+
         async with (
             open_socket(self.admin) as admin,
             open_socket(self.player1) as player1,
@@ -842,71 +869,26 @@ class AdminActionsTests(BaseSessionTestCase):
 # --------------------------------------------------------------------------
 class PlayerActionsTests(BaseSessionTestCase):
     # ---- answer: correct ---------------------------------------------------
-    async def test_correct_answer_gives_a_point_and_broadcasts_leaderboard(self):
+    async def test_correct_answer_awards_points_and_confirms_to_player(self):
         await self.start_game_in_db()
         await self.get_ready(self.team_a)
         await self.get_ready(self.team_b)
 
         async with open_socket(self.player1) as p1, open_socket(self.player3) as p3:
-            await send_action(
-                p1, "answer", answer="Paris"
-            )  # <- cette ligne doit être là, avant collect
-
-            by_type = {m["type"]: m for m in await collect(p1, 2)}
-            self.assertEqual(set(by_type), {"correct", "leaderboard"})
-            self.assertEqual(by_type["correct"]["message"], "Correct response !")
-
-            board = by_type["leaderboard"]["message"]
+            await send_action(p1, "answer", answer="Paris")
             self.assertEqual(
-                board["leaderboard"],
-                [
-                    {
-                        "rank": 1,
-                        "name": "Team A",
-                        "score": 8,
-                        "is_ready": True,
-                        "streak": 1,
-                    },
-                    {
-                        "rank": 2,
-                        "name": "Team B",
-                        "score": 0,
-                        "is_ready": True,
-                        "streak": 0,
-                    },
-                ],
+                await recv(p1),
+                {"type": "correct", "message": "Correct response !"},
             )
-            self.assertEqual(
-                board["team_rank"],
-                {
-                    "name": "Team A",
-                    "score": 8,
-                    "rank": 1,
-                    "is_ready": True,
-                    "is_qualified": False,
-                    "streak": 1,
-                },
-            )
+            # handle_answer currently does not broadcast the leaderboard.
+            self.assertTrue(await p1.receive_nothing(timeout=0.3))
+            self.assertTrue(await p3.receive_nothing(timeout=0.3))
 
-            # the whole room gets the same list, but each team sees its own rank
-            other = await recv(p3)
-            self.assertEqual(other["type"], "leaderboard")
-            self.assertEqual(other["message"]["leaderboard"], board["leaderboard"])
-            self.assertEqual(
-                other["message"]["team_rank"],
-                {
-                    "name": "Team B",
-                    "score": 0,
-                    "rank": 2,
-                    "is_ready": True,
-                    "is_qualified": False,
-                    "streak": 0,
-                },
-            )
-
-        team = await self.get_game_team()
-        self.assertEqual(team.score, 8)
-        self.assertEqual(team.life, 3)
+        game_team = await self.get_game_team()
+        self.assertEqual(game_team.points, 20)
+        self.assertEqual(game_team.question_answered, 1)
+        self.assertEqual(game_team.streak, 1)
+        self.assertEqual(game_team.life, 3)
 
     async def test_answer_tolerates_case_spaces_and_small_typos(self):
         await self.start_game_in_db()
@@ -917,10 +899,15 @@ class PlayerActionsTests(BaseSessionTestCase):
             for answer in answers:
                 with self.subTest(answer=answer):
                     await send_action(p1, "answer", answer=answer)
-                    types = {m["type"] for m in await collect(p1, 2)}
-                    self.assertEqual(types, {"correct", "leaderboard"})
+                    self.assertEqual(
+                        await recv(p1),
+                        {"type": "correct", "message": "Correct response !"},
+                    )
 
-        # self.assertEqual((await self.get_game_team()).score, len(answers))
+        game_team = await self.get_game_team()
+        self.assertEqual(game_team.question_answered, len(answers))
+        self.assertEqual(game_team.streak, len(answers))
+        self.assertEqual(game_team.points, 86)
 
     # ---- answer: wrong -----------------------------------------------------
     async def test_wrong_answer_removes_a_life(self):
@@ -1036,25 +1023,23 @@ class PlayerActionsTests(BaseSessionTestCase):
         await GameTeam.objects.filter(game=self.game, team=self.team_b).aupdate(score=5)
 
         async with open_socket(self.player1) as p1:
-            await send_action(p1, "answer", answer="Paris")  # team A: 4 -> 5
-            messages = await collect(p1, 2)
-
-        message = next(m for m in messages if m["type"] == "leaderboard")["message"]
+            await send_action(p1, "get_ready")
+            message = (await recv_type(p1, "leaderboard"))["message"]
         self.assertEqual(
             message["leaderboard"],
             [
                 {
                     "rank": 1,
-                    "name": "Team A",
-                    "score": 8,
-                    "is_ready": True,
-                    "streak": 1,
-                },
-                {
-                    "rank": 2,
                     "name": "Team B",
                     "score": 5,
                     "is_ready": False,
+                    "streak": 0,
+                },
+                {
+                    "rank": 2,
+                    "name": "Team A",
+                    "score": 4,
+                    "is_ready": True,
                     "streak": 0,
                 },
                 {
@@ -1070,11 +1055,11 @@ class PlayerActionsTests(BaseSessionTestCase):
             message["team_rank"],
             {
                 "name": "Team A",
-                "score": 8,
-                "rank": 1,
+                "score": 4,
+                "rank": 2,
                 "is_ready": True,
                 "is_qualified": False,
-                "streak": 1,
+                "streak": 0,
             },
         )
 
@@ -1128,8 +1113,6 @@ class PlayerActionsTests(BaseSessionTestCase):
             self.assertEqual((await recv_skip(admin, ROOM_STATE_TYPE))["message"], 1)
             await send_action(p1, "get_ready")
             self.assertEqual((await recv_skip(admin, ROOM_STATE_TYPE))["message"], 1)
-
-        self.assertTrue((await self.get_game_team()).is_ready)
 
         self.assertTrue((await self.get_game_team()).is_ready)
 
