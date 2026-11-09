@@ -12,7 +12,7 @@ class QuestionTimer(models.Model):
         PAUSED = "paused"
         STOPPED = "stopped"
 
-    question = models.OneToOneField(Question, on_delete=models.CASCADE)
+    question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name="timers")
     duration_seconds = models.PositiveIntegerField(default=30)
     started_at = models.DateTimeField(null=True, blank=True)
     accumulated_pause = models.FloatField(default=0)  # secondes déjà passées en pause
@@ -57,7 +57,7 @@ class Game(models.Model):
         QuestionTimer,
         blank=True,
         null=True,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
         related_name="question_timer",
     )
 
