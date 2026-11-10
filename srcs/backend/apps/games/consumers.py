@@ -368,6 +368,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         timer = game.question_timer
         if timer:
             await self.finalize_timer(timer, game)
+        await self.update_all_scores(await self.total_questions())
         question = await self.actual_question()
         
         await self.send_leaderboard()
@@ -494,7 +495,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game = Game.objects.select_related("question_timer").get(code=self.code)
         ids = list(_game_questions(game).values_list("id", flat=True))
 
-        return len(ids)
+        timer = game.question_timer
+        if timer is None:
+            return 1
+        return ids.index(timer.question_id) + 1
 
     @database_sync_to_async
     def idx_question(self):
@@ -629,6 +633,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def update_score_for_gameteam(self, total_questions, game_team):
         GameTeam.objects.filter(pk=game_team.pk).update(
+            score=(F("question_answered") / total_questions) * F("points")
+        )
+
+    @database_sync_to_async
+    def update_all_scores(self, total_questions):
+        GameTeam.objects.filter(game__code=self.code).update(
             score=(F("question_answered") / total_questions) * F("points")
         )
 
