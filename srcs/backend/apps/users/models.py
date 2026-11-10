@@ -6,12 +6,13 @@ import uuid
 
 class User(AbstractUser):
     email = models.EmailField(unique=True)
+    username = models.CharField(max_length=30, unique=True)
     email_verified = models.BooleanField(default=False)
     is_regie = models.BooleanField(default=False)
 
 
 class Team(models.Model):
-    name = models.CharField(max_length=128, unique=True)
+    name = models.CharField(max_length=30, unique=True)
     members = models.ManyToManyField(
         User,
         through="Member",

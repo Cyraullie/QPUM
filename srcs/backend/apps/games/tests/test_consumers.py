@@ -123,15 +123,40 @@ async def rejoin_types(code):
     return []
 
 
-async def read_leaderboard(communicator):
-    message = await recv(communicator)
-    assert message["type"] == ROOM_STATE_TYPE, message
-    communicator.room_state = message["message"]
+async def read_connection_messages(communicator, user, code, is_new=False):
+    """Consume all messages triggered by a connection for this socket."""
+    expected = ["status", "leaderboard"]
+
+    if user.is_superuser:
+        expected.append("ready")
+
+    rejoin = await rejoin_types(code) if is_new else []
+    expected.extend(rejoin)
+
+    messages = await collect(communicator, len(expected))
+    by_type = {}
+    for message in messages:
+        by_type.setdefault(message["type"], []).append(message)
+
+    received = {message["type"] for message in messages}
+    assert received == set(expected), (
+        f"unexpected connection messages: {messages}; expected {expected}"
+    )
+
+    if "leaderboard" in by_type:
+        communicator.room_state = by_type["leaderboard"][0]["message"]
+
+    communicator.connection_messages = messages
+    communicator.rejoin = {
+        message_type: by_type[message_type][0]
+        for message_type in rejoin
+    }
+    return messages
 
 
 @asynccontextmanager
 async def open_socket(user, code=GAME_CODE):
-    """Connect, consume everything the join triggers, always disconnect."""
+    """Connect, consume all connection broadcasts, and always disconnect."""
     communicator = build_communicator(code, user)
     connected, _ = await communicator.connect()
     assert connected, "the connection was refused"
@@ -139,25 +164,11 @@ async def open_socket(user, code=GAME_CODE):
         greeting = await recv(communicator)
         assert greeting == CONNECTED_MESSAGE, f"unexpected greeting: {greeting}"
 
-        # running game: question + timer, sent to the newcomer only
-        communicator.rejoin = {}
-        for expected in await rejoin_types(code):
-            message = await recv(communicator)
-            assert message["type"] == expected, message
-            communicator.rejoin[expected] = message
+        await read_connection_messages(communicator, user, code, is_new=True)
 
-        # The leaderboard goes to the whole room, newcomer included.
-        await read_leaderboard(communicator)
         room = _room_sockets.setdefault(code, [])
         for other in room:
-            await read_leaderboard(other)
-
-        # connect() also broadcasts the current ready-team count to admins.
-        if user.is_superuser:
-            await recv_type(communicator, "ready")
-        for other in room:
-            if other.scope["user"].is_superuser:
-                await recv_type(other, "ready")
+            await read_connection_messages(other, other.scope["user"], code)
 
         room.append(communicator)
         try:
@@ -402,29 +413,29 @@ class ConnectionTests(BaseSessionTestCase):
                 },
             )
 
+    async def test_status_is_sent_on_connect(self):
+        async with open_socket(self.player1) as player:
+            status = next(
+                message for message in player.connection_messages
+                if message["type"] == "status"
+            )
+            self.assertEqual(status["message"], OPEN_STATUS)
+
     async def test_admin_has_no_team_rank(self):
         async with open_socket(self.admin) as admin:
             self.assertIsNone(admin.room_state["team_rank"])
 
     async def test_leaderboard_is_broadcast_to_the_room_when_someone_joins(self):
-        first = build_communicator(GAME_CODE, self.admin)
-        await first.connect()
-        self.assertEqual(await recv(first), CONNECTED_MESSAGE)
-        self.assertEqual((await recv(first))["type"], ROOM_STATE_TYPE)
-        # The admin also receives the current ready-team count on connect.
-        self.assertEqual((await recv_type(first, "ready"))["type"], "ready")
+        async with open_socket(self.admin) as admin:
+            self.assertIn("leaderboard", admin.room_state)
 
-        second = build_communicator(GAME_CODE, self.player1)
-        await second.connect()
-        self.assertEqual(await recv(second), CONNECTED_MESSAGE)
-        self.assertEqual((await recv(second))["type"], ROOM_STATE_TYPE)
-        # The new connection broadcasts a fresh leaderboard to the room,
-        # followed by a fresh ready count to admins.
-        self.assertEqual((await recv(first))["type"], ROOM_STATE_TYPE)
-        self.assertEqual((await recv_type(first, "ready"))["type"], "ready")
+            async with open_socket(self.player1) as player:
+                self.assertIn("leaderboard", player.room_state)
+                self.assertIn("leaderboard", admin.room_state)
+                self.assertTrue(
+                    any(m["type"] == "status" for m in player.connection_messages)
+                )
 
-        await first.disconnect()
-        await second.disconnect()
 
 
 # --------------------------------------------------------------------------
@@ -701,10 +712,11 @@ class AdminActionsTests(BaseSessionTestCase):
             await send_action(admin, "timer")
 
             for communicator in (admin, player):
-                messages = await collect(communicator, 2)
+                messages = await collect(communicator, 3)
                 by_type = {message["type"]: message for message in messages}
-                self.assertEqual(set(by_type), {"leaderboard", "answer"})
+                self.assertEqual(set(by_type), {"leaderboard", "answer", "status"})
                 self.assertEqual(by_type["answer"], {"type": "answer", "message": "Paris"})
+                self.assertEqual(by_type["status"]["message"], START_STATUS)
 
     async def test_end_timer_before_game_started(self):
         async with open_socket(self.admin) as admin:
@@ -733,12 +745,19 @@ class AdminActionsTests(BaseSessionTestCase):
             await send_action(admin, "timer")
 
             for communicator in (admin, player):
-                by_type = {m["type"]: m for m in await collect(communicator, 3)}
-                self.assertEqual(set(by_type), {"leaderboard", "answer", "qualify"})
-                self.assertEqual(by_type["answer"]["message"], "Madrid")
+                messages = await collect(communicator, 5)
+                by_type = {}
+                for message in messages:
+                    by_type.setdefault(message["type"], []).append(message)
+                self.assertEqual(
+                    set(by_type), {"leaderboard", "answer", "qualify", "status"}
+                )
+                self.assertEqual(len(by_type["leaderboard"]), 2)
+                self.assertEqual(by_type["answer"][0]["message"], "Madrid")
+                self.assertEqual(by_type["status"][0]["message"], END_STATUS)
                 # Team D is already qualified, so it is excluded from the top two
                 self.assertEqual(
-                    [t["name"] for t in by_type["qualify"]["message"]],
+                    [t["name"] for t in by_type["qualify"][0]["message"]],
                     ["Team A", "Team B"],
                 )
 
@@ -756,11 +775,11 @@ class AdminActionsTests(BaseSessionTestCase):
 
         async with open_socket(self.admin) as admin:
             await send_action(admin, "timer")
-            messages = await collect(admin, 2)
-            self.assertEqual({message["type"] for message in messages}, {"leaderboard", "answer"})
-            answer = next(message for message in messages if message["type"] == "answer")
-            self.assertEqual(answer["message"], "Paris")
-            self.assertTrue(await admin.receive_nothing(timeout=0.3))
+            messages = await collect(admin, 3)
+            by_type = {message["type"]: message for message in messages}
+            self.assertEqual(set(by_type), {"leaderboard", "answer", "status"})
+            self.assertEqual(by_type["answer"]["message"], "Paris")
+            self.assertEqual(by_type["status"]["message"], START_STATUS)
 
         self.assertFalse(await self.is_qualified(self.team_a))
         self.assertFalse(await self.is_qualified(self.team_b))
@@ -774,11 +793,18 @@ class AdminActionsTests(BaseSessionTestCase):
 
         async with open_socket(self.admin) as admin:
             await send_action(admin, "timer")
-            by_type = {m["type"]: m for m in await collect(admin, 3)}
-            self.assertEqual(set(by_type), {"leaderboard", "answer", "qualify"})
+            messages = await collect(admin, 5)
+            by_type = {}
+            for message in messages:
+                by_type.setdefault(message["type"], []).append(message)
             self.assertEqual(
-                [t["name"] for t in by_type["qualify"]["message"]], ["Team A"]
+                set(by_type), {"leaderboard", "answer", "qualify", "status"}
             )
+            self.assertEqual(len(by_type["leaderboard"]), 2)
+            self.assertEqual(
+                [t["name"] for t in by_type["qualify"][0]["message"]], ["Team A"]
+            )
+            self.assertEqual(by_type["status"][0]["message"], END_STATUS)
 
         self.assertTrue(await self.is_qualified(self.team_a))
 

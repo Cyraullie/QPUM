@@ -101,6 +101,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send(
             text_data=json.dumps({"type": "connected", "message": "connection enabled"})
         )
+        await self.send_status()
         await self.send_leaderboard()
         await self.send_ready_team()
         
@@ -274,7 +275,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 self.group_name, "qualify", await self.get_top_unqualified_teams()
             )
             await self.qualify_top_two()
+            await self.send_leaderboard_all()
             await self.set_game_status("E")
+        await self.send_status()
 
     # ------------------------------------------------------------------
     # Player actions
@@ -362,12 +365,29 @@ class SessionConsumer(AsyncWebsocketConsumer):
             "leaderboard",
             {"leaderboard": leaderboard, "team_rank": None},
         )
+        
+    async def send_leaderboard_all(self):
+        leaderboard = await self.get_leaderboard_all()  # liste seule
+        await self.group_broadcast(
+            self.group_name,
+            "leaderboard",
+            {"leaderboard": leaderboard, "team_rank": None},
+        )
+
+    async def send_status(self):
+        status = await self.get_game_status()
+        await self.group_broadcast(
+            self.group_name,
+            "status",
+            status
+        )
 
     async def send_answer(self):
         game = await Game.objects.select_related("question_timer").aget(code=self.code)
         timer = game.question_timer
         if timer:
             await self.finalize_timer(timer, game)
+        await self.update_all_scores(await self.total_questions())
         question = await self.actual_question()
         
         await self.send_leaderboard()
@@ -494,7 +514,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game = Game.objects.select_related("question_timer").get(code=self.code)
         ids = list(_game_questions(game).values_list("id", flat=True))
 
-        return len(ids)
+        timer = game.question_timer
+        if timer is None:
+            return 1
+        return ids.index(timer.question_id) + 1
 
     @database_sync_to_async
     def idx_question(self):
@@ -633,6 +656,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     @database_sync_to_async
+    def update_all_scores(self, total_questions):
+        GameTeam.objects.filter(game__code=self.code).update(
+            score=(F("question_answered") / total_questions) * F("points")
+        )
+
+    @database_sync_to_async
     def remove_point(self):
         GameTeam.objects.filter(game__code=self.code, answered=True).update(
             question_answered=F("question_answered") - 1,
@@ -664,6 +693,34 @@ class SessionConsumer(AsyncWebsocketConsumer):
             GameTeam.objects.filter(game__code=self.code, team__is_valid=True)
             .order_by("-score", "team__name")
             .values("team__name", "score", "is_ready", "streak")[:10]
+        )
+
+        leaderboard = []
+        current_rank = 0
+        previous_score = None
+
+        for index, game_team in enumerate(top_teams, start=1):
+            if game_team["score"] != previous_score:
+                current_rank = index
+            leaderboard.append(
+                {
+                    "rank": current_rank,
+                    "name": game_team["team__name"],
+                    "score": game_team["score"],
+                    "is_ready": game_team["is_ready"],
+                    "streak": game_team["streak"],
+                }
+            )
+            previous_score = game_team["score"]
+
+        return leaderboard
+    
+    @database_sync_to_async
+    def get_leaderboard_all(self):
+        top_teams = (
+            GameTeam.objects.filter(game__code=self.code, team__is_valid=True)
+            .order_by("-score", "team__name")
+            .values("team__name", "score", "is_ready", "streak")
         )
 
         leaderboard = []

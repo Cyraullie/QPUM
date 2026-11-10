@@ -38,7 +38,7 @@ jobs:
             git checkout dev
             git reset --hard origin/dev
 
-            if docker compose exec -T backend python manage.py migrate; then
+            if docker compose -f ./srcs/docker-compose.yml --env-file "./srcs/secrets/.env"  exec -T backend uv run manage.py migrate; then
               echo "Migrations applied successfully"
               make serv-build
             else
