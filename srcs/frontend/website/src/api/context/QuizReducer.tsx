@@ -1,8 +1,15 @@
-import { type QuizState, type ComplainData, type IncomingMessage } from "./QuizType";
+import {
+  type QuizState,
+  type ComplainData,
+  type IncomingMessage,
+} from "./QuizType";
 
 export type QuizAction =
   | { type: "MESSAGE"; payload: IncomingMessage }
-  | { type: "REMOVE_COMPLAIN"; payload: { username: string; complain: string } };
+  | {
+      type: "REMOVE_COMPLAIN";
+      payload: { username: string; complain: string };
+    };
 
 export function quizReducer(state: QuizState, action: QuizAction): QuizState {
   if (action.type === "REMOVE_COMPLAIN") {
@@ -10,7 +17,10 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
       ...state,
       complains: state.complains.filter(
         (c) =>
-          !(c.username === action.payload.username && c.complain === action.payload.complain)
+          !(
+            c.username === action.payload.username &&
+            c.complain === action.payload.complain
+          ),
       ),
     };
   }
@@ -44,13 +54,16 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
       return { ...base, answerStatus: "no_life" };
     case "ready":
       return { ...base, readyCount: message as number };
+    case "status":
+      return { ...base, gameStatus: message as QuizState["gameStatus"] };
     case "error":
       return { ...base, error: message as string };
     case "complain": {
       const complain = message as ComplainData;
       // évite les doublons si un joueur clique deux fois sur la même réclamation
       const alreadyThere = state.complains.some(
-        (c) => c.username === complain.username && c.complain === complain.complain
+        (c) =>
+          c.username === complain.username && c.complain === complain.complain,
       );
       if (alreadyThere) return base;
       return { ...base, complains: [...state.complains, complain] };

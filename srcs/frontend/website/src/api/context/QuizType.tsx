@@ -33,7 +33,7 @@ export type QualifyData = {
   team_id: number;
   name: string;
   score: number;
-}
+};
 
 export type ComplainData = {
   complain: "question_false" | "answer_right";
@@ -42,7 +42,7 @@ export type ComplainData = {
     id: number;
     game_id: number;
     team_id: number;
-	team_name: string;
+    team_name: string;
     is_ready: boolean;
     life: number;
     score: number;
@@ -50,7 +50,12 @@ export type ComplainData = {
 };
 
 export type QuizState = {
-  question: { type: string; question: string, total_questions: number, actual_question: number } | null;
+  question: {
+    type: string;
+    question: string;
+    total_questions: number;
+    actual_question: number;
+  } | null;
   timer: TimerData | null;
   leaderboard: LeaderboardData;
   qualify: QualifyData[];
@@ -60,6 +65,7 @@ export type QuizState = {
   readyCount: number | null;
   error: string | null;
   eventID: number; // incrémenté à chaque message, utile pour déclencher des useEffect
+  gameStatus: string;
 };
 
 export const initialQuizState: QuizState = {
@@ -73,6 +79,7 @@ export const initialQuizState: QuizState = {
   readyCount: null,
   error: null,
   eventID: 0,
+  gameStatus: "O",
 };
 
 export type IncomingMessage = { type: string; message: unknown };

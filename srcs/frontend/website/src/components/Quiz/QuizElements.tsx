@@ -120,8 +120,10 @@ export default function QuizElements({
   }
 
   useEffect(() => {
-    endModalRef.current?.showModal();
-  }, [quizState.qualify]);
+    if (quizState.gameStatus === "E") {
+      endModalRef.current?.showModal();
+    }
+  }, [quizState.gameStatus]);
 
   function handleAnswer() {
     if (answer.trim().length === 0 || inputsDisabled) return;
@@ -211,28 +213,63 @@ export default function QuizElements({
                 <p>Tu as quitté la page tu es bloqué pour cette question</p>
               )
             }
-            <dialog id="deleteModalSession" ref={endModalRef} className="modal">
-              <div className="modal-box p-8 px-10">
-                <h2>Bravo aux qualifés</h2>
-                {quizState.qualify.map((qualif, index) => (
-                  <p className="text-center p-2" key={index}>
-                    {qualif.name}
-                  </p>
-                ))}
-                <div className="modal-action">
+
+            <dialog ref={endModalRef} className="modal">
+              <div className="modal-box max-w-2xl p-8">
+                <h2 className="text-2xl font-black text-center mb-6">
+                  Fin de la partie !
+                </h2>
+
+                <h3 className="text-lg font-bold mb-4">Classement final</h3>
+
+                <div className="overflow-x-auto">
+                  <table className="table table-zebra w-full">
+                    <thead className="table w-full table-fixed">
+                      <tr>
+                        <th className="w-20">Rang</th>
+                        <th>Équipe</th>
+                        <th className="w-28 text-right">Score</th>
+                      </tr>
+                    </thead>
+
+                    <tbody className="block max-h-80 overflow-y-auto">
+                      {quizState.leaderboard.leaderboard.map((team) => (
+                        <tr
+                          className="table w-full table-fixed"
+                          key={team.name}
+                        >
+                          <td className="w-20 font-bold">
+                            {team.rank === 1
+                              ? "🥇"
+                              : team.rank === 2
+                                ? "🥈"
+                                : team.rank === 3
+                                  ? "🥉"
+                                  : team.rank}
+                          </td>
+                          <td className="font-semibold">{team.name}</td>
+                          <td className="w-28 text-right">
+                            {Number(team.score).toFixed(0)} pts
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="modal-action justify-center mt-8">
                   <button
-                    className="btn"
-                    onClick={() => endModalRef.current?.close()}
+                    className="btn btn-primary"
+                    onClick={() => {
+                      window.location.assign("/");
+                    }}
                   >
-                    {" "}
-                    ok
+                    Retour à l'accueil
                   </button>
                 </div>
               </div>
-              <form method="dialog" className="modal-backdrop">
-                <button>close</button>
-              </form>
             </dialog>
+
             {superuser || regie ? null : <div className="flex-1"></div>}
             <div className="flex w-full justify-end py-2 gap-6 items-end">
               {superuser || regie ? null : (

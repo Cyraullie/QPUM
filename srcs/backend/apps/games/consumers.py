@@ -101,6 +101,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send(
             text_data=json.dumps({"type": "connected", "message": "connection enabled"})
         )
+        await self.send_status()
         await self.send_leaderboard()
         await self.send_ready_team()
         
@@ -274,7 +275,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 self.group_name, "qualify", await self.get_top_unqualified_teams()
             )
             await self.qualify_top_two()
+            await self.send_leaderboard_all()
             await self.set_game_status("E")
+        await self.send_status()
 
     # ------------------------------------------------------------------
     # Player actions
@@ -361,6 +364,22 @@ class SessionConsumer(AsyncWebsocketConsumer):
             self.group_name,
             "leaderboard",
             {"leaderboard": leaderboard, "team_rank": None},
+        )
+        
+    async def send_leaderboard_all(self):
+        leaderboard = await self.get_leaderboard_all()  # liste seule
+        await self.group_broadcast(
+            self.group_name,
+            "leaderboard",
+            {"leaderboard": leaderboard, "team_rank": None},
+        )
+
+    async def send_status(self):
+        status = await self.get_game_status()
+        await self.group_broadcast(
+            self.group_name,
+            "status",
+            status
         )
 
     async def send_answer(self):
@@ -674,6 +693,34 @@ class SessionConsumer(AsyncWebsocketConsumer):
             GameTeam.objects.filter(game__code=self.code, team__is_valid=True)
             .order_by("-score", "team__name")
             .values("team__name", "score", "is_ready", "streak")[:10]
+        )
+
+        leaderboard = []
+        current_rank = 0
+        previous_score = None
+
+        for index, game_team in enumerate(top_teams, start=1):
+            if game_team["score"] != previous_score:
+                current_rank = index
+            leaderboard.append(
+                {
+                    "rank": current_rank,
+                    "name": game_team["team__name"],
+                    "score": game_team["score"],
+                    "is_ready": game_team["is_ready"],
+                    "streak": game_team["streak"],
+                }
+            )
+            previous_score = game_team["score"]
+
+        return leaderboard
+    
+    @database_sync_to_async
+    def get_leaderboard_all(self):
+        top_teams = (
+            GameTeam.objects.filter(game__code=self.code, team__is_valid=True)
+            .order_by("-score", "team__name")
+            .values("team__name", "score", "is_ready", "streak")
         )
 
         leaderboard = []
