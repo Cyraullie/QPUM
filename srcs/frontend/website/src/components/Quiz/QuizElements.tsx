@@ -163,6 +163,10 @@ export default function QuizElements({
             readyCount={quizState.readyCount}
           />
           <div className="col-span-2 flex flex-col">
+            <div className="text-right p-4">
+              {counterQuestions}/{question.total_questions}
+
+            </div>
             <div className="flex bordered w-full p-6 bg-base-100">
               <p className="text-center font-black w-full">
                 {question.question}
