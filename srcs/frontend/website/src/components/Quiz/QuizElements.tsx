@@ -285,17 +285,20 @@ export default function QuizElements({
                     )}
                   </div>
                   {wrongAnswers.length > 0 ? (
-                    <>
+                    <div className="max-w-xs w-full">
                       <a>
-                        <FaXmark className="inline text-error" scale={1.5} />{" "}
-                        Tes essais :
+                        <FaXmark className="inline text-error" scale={1.5} /> Tes essais :
                       </a>
+
                       {wrongAnswers.map((wrongAnswer, index) => (
-                        <div className="flex justify-center" key={index}>
+                        <div
+                          className="max-h-24 overflow-y-auto break-words text-center"
+                          key={index}
+                        >
                           {wrongAnswer}
                         </div>
                       ))}
-                    </>
+                    </div>
                   ) : null}
                 </div>
               )}
