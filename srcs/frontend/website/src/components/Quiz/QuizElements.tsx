@@ -32,13 +32,21 @@ export default function QuizElements({
   const [pauseTimer, setPauseTimer] = useState<boolean>(false);
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
+  const inputRef = useRef<HTMLInputElement>(null);
 
+  const [userStay, setUserStay] = useState<boolean>(true);
   const [showAnswer, setShowAnswer] = useState<boolean>(
     revealedAnswer !== null,
   );
 
+    const inputsDisabled =
+    gameOver ||
+    showAnswer ||
+    !userStay ||
+    quizState.timer?.status === "paused" ||
+    quizState.answerStatus === "correct";
+
   //const showAnswer = revealedAnswer !== null;
-  const [userStay, setUserStay] = useState<boolean>(true);
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -59,7 +67,7 @@ export default function QuizElements({
     };
   }, []);
 
-  // Nouvelle question → reset de l'état local propre à cette question
+  // Nouvelle question → reset de l'état local
   useEffect(() => {
     setWrongAnswers([]);
     setHearts([true, true, true, true]);
@@ -67,6 +75,13 @@ export default function QuizElements({
     setAnswer("");
     setUserStay(true);
   }, [question?.question]);
+
+  // Focus lorsque l'input devient disponible
+  useEffect(() => {
+    if (!inputsDisabled) {
+      inputRef.current?.focus();
+    }
+  }, [question?.question, inputsDisabled]);
 
   // Réagit au verdict envoyé par le serveur après un handleAnswer
   useEffect(() => {
@@ -89,13 +104,6 @@ export default function QuizElements({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizState.eventID]);
-
-  const inputsDisabled =
-    gameOver ||
-    showAnswer ||
-    !userStay ||
-    quizState.timer?.status === "paused" ||
-    quizState.answerStatus === "correct";
 
   const answerChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setAnswer(e.target.value);
@@ -389,6 +397,7 @@ export default function QuizElements({
                 <div className="flex justify-center join w-full py-2">
                   <label className="input join-item w-full">
                     <input
+                      ref={inputRef}
                       type="text"
                       placeholder="Votre réponse"
                       value={answer}
