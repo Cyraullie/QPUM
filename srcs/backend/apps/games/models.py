@@ -153,12 +153,12 @@ class GameTeam(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="game_teams")
     team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="game_teams")
     life = models.IntegerField(default=4)
-    score = models.OneToOneField(Points, on_delete=models.CASCADE)
+    score = models.IntegerField(default=0)
     is_ready = models.BooleanField(default=False)
     answered = models.BooleanField(default=False)
     question_answered = models.IntegerField(default=0)
     streak = models.IntegerField(default=0)
-    points = models.IntegerField(default=0)
+    points = models.OneToOneField(Points, on_delete=models.CASCADE)
 
     class Meta:
         unique_together = ("game", "team")
