@@ -120,21 +120,6 @@ class Game(models.Model):
         related_name="question_timer",
     )
 
-
-class GameTeam(models.Model):
-    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="game_teams")
-    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="game_teams")
-    life = models.IntegerField(default=4)
-    score = models.IntegerField(default=0)
-    is_ready = models.BooleanField(default=False)
-    answered = models.BooleanField(default=False)
-    question_answered = models.IntegerField(default=0)
-    streak = models.IntegerField(default=0)
-    points = models.IntegerField(default=0)
-
-    class Meta:
-        unique_together = ("game", "team")
-
 class Points(models.Model):
     POINTS_TYPE = [
         ("A", "Average"),
@@ -162,6 +147,21 @@ class Points(models.Model):
             return self.max_points()
         else:
             return self.average_points()
+
+
+class GameTeam(models.Model):
+    game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="game_teams")
+    team = models.ForeignKey(Team, on_delete=models.CASCADE, related_name="game_teams")
+    life = models.IntegerField(default=4)
+    score = models.OneToOneField(Points, on_delete=models.CASCADE)
+    is_ready = models.BooleanField(default=False)
+    answered = models.BooleanField(default=False)
+    question_answered = models.IntegerField(default=0)
+    streak = models.IntegerField(default=0)
+    points = models.IntegerField(default=0)
+
+    class Meta:
+        unique_together = ("game", "team")
 
 class QuestionTimerAnswer(models.Model):
     question_timer = models.ForeignKey(
