@@ -187,7 +187,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not isinstance(action, str):
             await self.error("action isn't a string")
             return None
-
         if self.user.is_superuser:
             admin_action = ADMIN_ACTION_HANDLER.get(action)
             if not admin_action:
@@ -635,30 +634,30 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         multiplier = streak_value.get(game_team.streak + 1, 1.15)
         points = QUESTION_POINT_VALUE * multiplier
+        game_team.points.inc_pool1_score(points)
 
         GameTeam.objects.filter(pk=game_team.pk).update(
             question_answered=F("question_answered") + 1,
             streak=F("streak") + 1,
-            points=F("points") + points,
         )
 
     @database_sync_to_async
     def update_score(self, total_questions):
         game_team = _get_game_team(self.code, self.user)
-        GameTeam.objects.filter(pk=game_team.pk).update(
-            score=(F("question_answered") / total_questions) * F("points")
+        GameTeam.objects.filter(pk=game_team.pk).annotate(points=game_team.points.get_points).update(
+            score=(F("question_answered") / total_questions) * points
         )
 
     @database_sync_to_async
     def update_score_for_gameteam(self, total_questions, game_team):
-        GameTeam.objects.filter(pk=game_team.pk).update(
-            score=(F("question_answered") / total_questions) * F("points")
+        GameTeam.objects.filter(pk=game_team.pk).annotate(points=game_team.points.get_points).update(
+            score=(F("question_answered") / total_questions) * points
         )
 
     @database_sync_to_async
     def update_all_scores(self, total_questions):
-        GameTeam.objects.filter(game__code=self.code).update(
-            score=(F("question_answered") / total_questions) * F("points")
+        GameTeam.objects.filter(game__code=self.code).annotate(points=game_team.points.get_points).update(
+            score=(F("question_answered") / total_questions) * points
         )
 
     @database_sync_to_async
