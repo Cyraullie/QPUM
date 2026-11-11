@@ -120,6 +120,11 @@ class Game(models.Model):
         related_name="question_timer",
     )
 
+    def get_total_questions(self) -> int:
+        return sum(
+            pool.get_total_questions()
+            for pool in self.pools.all()
+        )
 
 class GameTeam(models.Model):
     game = models.ForeignKey(Game, on_delete=models.CASCADE, related_name="game_teams")

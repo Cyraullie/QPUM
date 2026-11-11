@@ -263,7 +263,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 game__code=self.code,
                 team__members__username=username,
             )
-            await self.update_score_for_gameteam(await self.total_questions(), gameteam)
+            await self.update_score_for_gameteam(await self.counter_questions(), gameteam)
             await self.send_leaderboard()
 
         await self.group_broadcast(
@@ -309,7 +309,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if ratio >= 0.9:
             await self.give_points()
-            await self.update_score(await self.total_questions())
+            await self.update_score(await self.counter_questions())
             #await self.send_leaderboard()
             await self.send_json("correct", "Correct response !")
         else:
@@ -357,7 +357,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.group_broadcast(
             self.group_name,
             "question",
-            {"type": question.type, "question": question.question},
+            {
+                "type": question.type,
+                "question": question.question,
+                "counter_question": await self.counter_questions(),
+                "total_questions": await self.total_questions(),
+                "actual_question": await self.idx_question(),
+            },
         )
 
     async def send_question_timer(self):
@@ -393,7 +399,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         timer = game.question_timer
         if timer:
             await self.finalize_timer(timer, game)
-        await self.update_all_scores(await self.total_questions())
+        await self.update_all_scores(await self.counter_questions())
         question = await self.actual_question()
         
         await self.send_leaderboard()
@@ -421,6 +427,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             {
                 "type": question.type,
                 "question": question.question,
+                "counter_question": await self.counter_questions(),
                 "total_questions": await self.total_questions(),
                 "actual_question": await self.idx_question(),
             },
@@ -516,7 +523,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         return timer.question if timer else None
 
     @database_sync_to_async
-    def total_questions(self):
+    def counter_questions(self):
         game = Game.objects.select_related("question_timer").get(code=self.code)
         ids = list(_game_questions(game).values_list("id", flat=True))
 
@@ -524,6 +531,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if timer is None:
             return 1
         return ids.index(timer.question_id) + 1
+
+    @database_sync_to_async
+    def total_questions(self):
+        game = Game.objects.get(code=self.code)
+        return game.get_total_questions()
+
+
 
     @database_sync_to_async
     def idx_question(self):
@@ -649,22 +663,22 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     @database_sync_to_async
-    def update_score(self, total_questions):
+    def update_score(self, counter_questions):
         game_team = _get_game_team(self.code, self.user)
         GameTeam.objects.filter(pk=game_team.pk).update(
-            score=(F("question_answered") / total_questions) * F("points")
+            score=(F("question_answered") / counter_questions) * F("points")
         )
 
     @database_sync_to_async
-    def update_score_for_gameteam(self, total_questions, game_team):
+    def update_score_for_gameteam(self, counter_questions, game_team):
         GameTeam.objects.filter(pk=game_team.pk).update(
-            score=(F("question_answered") / total_questions) * F("points")
+            score=(F("question_answered") / counter_questions) * F("points")
         )
 
     @database_sync_to_async
-    def update_all_scores(self, total_questions):
+    def update_all_scores(self, counter_questions):
         GameTeam.objects.filter(game__code=self.code).update(
-            score=(F("question_answered") / total_questions) * F("points")
+            score=(F("question_answered") / counter_questions) * F("points")
         )
 
     @database_sync_to_async
