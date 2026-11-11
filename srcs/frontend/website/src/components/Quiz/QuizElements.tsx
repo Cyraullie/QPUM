@@ -287,7 +287,8 @@ export default function QuizElements({
                   {wrongAnswers.length > 0 ? (
                     <div className="max-w-xs w-full">
                       <a>
-                        <FaXmark className="inline text-error" scale={1.5} /> Tes essais :
+                        <FaXmark className="inline text-error" scale={1.5} />{" "}
+                        Tes essais :
                       </a>
 
                       {wrongAnswers.map((wrongAnswer, index) => (
@@ -394,6 +395,7 @@ export default function QuizElements({
                     <input
                       type="text"
                       placeholder="Votre réponse"
+                      maxLength={50}
                       value={answer}
                       onChange={answerChange}
                       onKeyDown={handleKeyDown}
