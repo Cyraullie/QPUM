@@ -145,17 +145,14 @@ class Points(models.Model):
     pool2_score = models.IntegerField(default=0)
     calcul = models.CharField(max_length=9, choices=POINTS_TYPE, default="M")
 
-    def inc_pool1_score():
-        self.pool1_score += 1
+    def inc_pool1_score(inc: int):
+        self.pool1_score += inc
 
-    def inc_pool2_score():
-        self.pool2_score += 1
+    def inc_pool2_score(inc: int):
+        self.pool2_score += inc
 
     def max_points():
-        if (self.pool1_score > self.pool2_score):
-            return self.pool1_score
-        else:
-            return self.pool2_score
+        return self.pool1_score + self.pool2_score
 
     def average_points():
         return (self.pool1_score + self.pool2_score) / 2
