@@ -285,7 +285,7 @@ export default function QuizElements({
                     )}
                   </div>
                   {wrongAnswers.length > 0 ? (
-                    <div className="max-w-s w-full">
+                    <div className="max-w-xl w-full">
                       <a>
                         <FaXmark className="inline text-error" scale={1.5} />{" "}
                         Tes essais :
