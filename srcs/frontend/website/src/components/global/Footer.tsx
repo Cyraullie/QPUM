@@ -8,7 +8,7 @@ export default function Footer() {
         <div className="max-md:w-full max-md:flex max-md:flex-col max-md:items-center">
           <img src="/icon/qpum2.webp" className="h-20 max-md:h-20"></img>
           <p>
-            Question pour un MAjorant
+            Questions pour un MAjorant
           </p>
         </div>
       </aside>

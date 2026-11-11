@@ -68,7 +68,7 @@ export default function AboutDevTeam() {
             <GrGithub />
           </a>
         </div>
-        <div className="card">
+        <div className="card mb-4">
           <img src="https://avatars.githubusercontent.com/u/143078173?v=4" className="rounded-2xl max-h-20 max-w-20" />
           <p className="card-title">Alex (aka Alex l'original)</p>
           <p>Frontend</p>

@@ -228,10 +228,16 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     async def handle_skip_question(self, payload):
         await self.remove_point()
+        if not await self.ensure_started():
+            return
+
+        if not await self.link_next_question():
+            return await self.error("This is the last question.")
+
         await self.reset_team_life()
         await self.send_question_informations()
         await self.send_question_timer()
-
+        
     async def handle_pause_question(self, payload):
         if not await self.ensure_started():
             return
