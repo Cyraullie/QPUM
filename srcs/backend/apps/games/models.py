@@ -135,6 +135,37 @@ class GameTeam(models.Model):
     class Meta:
         unique_together = ("game", "team")
 
+class Points(models.Model):
+    POINTS_TYPE = [
+        ("A", "Average"),
+        ("M", "Maximum")
+    ]
+
+    pool1_score = models.IntegerField(default=0)
+    pool2_score = models.IntegerField(default=0)
+    calcul = models.CharField(max_length=9, choices=POINTS_TYPE, default="M")
+
+    def inc_pool1_score():
+        self.pool1_score += 1
+
+    def inc_pool2_score():
+        self.pool2_score += 1
+
+    def max_points():
+        if (self.pool1_score > self.pool2_score):
+            return self.pool1_score
+        else:
+            return self.pool2_score
+
+    def average_points():
+        return (self.pool1_score + self.pool2_score) / 2
+
+    def get_points():
+        if (self.calcul == "M"):
+            return self.max_points()
+        else:
+            return self.average_points()
+
 class QuestionTimerAnswer(models.Model):
     question_timer = models.ForeignKey(
         QuestionTimer,
