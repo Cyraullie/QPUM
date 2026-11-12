@@ -2,6 +2,9 @@ name: Django Tests
 
 on:
   pull_request:
+    paths:
+      - 'srcs/backend/**'
+      - '.github/workflows/django-tests.yml'
 
 jobs:
   test:

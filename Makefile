@@ -153,4 +153,21 @@ prod-re: fclean prod-up
 
 dev-re: fclean dev-up 
 
-.PHONY: all serv-up prod-up dev-up down clean fclean serv-re prod-re dev-re header serv-build prod-build dev-build
+test:
+	@set -eu; \
+	ROOT=$$(pwd); \
+	TEMP_ENV=$$(mktemp); \
+	trap 'rm -f "$$TEMP_ENV"' EXIT; \
+	cp "$$ROOT/srcs/secrets/.env" "$$TEMP_ENV"; \
+	sed -i \
+		-e 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' \
+		-e 's/^REDIS_HOST=.*/REDIS_HOST=127.0.0.1/' \
+		"$$TEMP_ENV"; \
+	echo "$(YELLOW)Running backend tests...$(RESET)"; \
+	cd "$$ROOT/srcs/backend"; \
+	set -a; \
+	. "$$TEMP_ENV"; \
+	set +a; \
+	uv run python manage.py test
+
+.PHONY: all serv-up prod-up dev-up down clean fclean serv-re prod-re dev-re header serv-build prod-build dev-build test

@@ -1,8 +1,12 @@
 from django.db import models
 
 class Pool(models.Model):
-	def __str__(self):
-		return self.id
+    def __str__(self):
+        return self.id
+
+
+    def get_total_questions(self) -> int:
+        return self.questions.count()
 class Question(models.Model):
     TYPES_CHOICES = [
         ("open", "Open"),

@@ -53,6 +53,7 @@ export type QuizState = {
   question: {
     type: string;
     question: string;
+    counter_question: number;
     total_questions: number;
     actual_question: number;
   } | null;
