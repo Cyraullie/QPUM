@@ -1177,6 +1177,10 @@ class PlayerActionsTests(BaseSessionTestCase):
                     self.assertEqual(message["message"]["username"], "player1")
                     self.assertIn("game_team", message["message"])
 
+        game_team = await self.get_game_team()
+        self.assertFalse(game_team.complain_question)
+        self.assertFalse(game_team.complain_answer)
+
     async def test_complain_is_not_sent_to_other_players(self):
         async with (
             open_socket(self.admin) as admin,
@@ -1184,17 +1188,96 @@ class PlayerActionsTests(BaseSessionTestCase):
             open_socket(self.player3) as p3,
         ):
             await send_action(p1, "complain", complain="question_false")
+
             self.assertEqual((await recv(admin))["type"], "complain")
             self.assertTrue(await p3.receive_nothing(timeout=0.3))
+
+    async def test_complain_question_can_only_be_sent_once(self):
+        async with open_socket(self.admin) as admin, open_socket(self.player1) as p1:
+            # Première réclamation : acceptée
+            await send_action(p1, "complain", complain="question_false")
+
+            message = await recv(admin)
+            self.assertEqual(message["type"], "complain")
+            self.assertEqual(message["message"]["complain"], "question_false")
+
+            # Deuxième réclamation : message informatif au joueur
+            await send_action(p1, "complain", complain="question_false")
+
+            message = await recv(p1)
+            self.assertEqual(
+                message,
+                {
+                    "type": "message",
+                    "message": "You have already complained about the question.",
+                },
+            )
+
+            # Aucune deuxième réclamation n'est envoyée à l'admin
+            self.assertTrue(await admin.receive_nothing(timeout=0.3))
+
+        game_team = await self.get_game_team()
+        self.assertFalse(game_team.complain_question)
+
+    async def test_complain_answer_can_only_be_sent_once(self):
+        async with open_socket(self.admin) as admin, open_socket(self.player1) as p1:
+            # Première réclamation : acceptée
+            await send_action(p1, "complain", complain="answer_right")
+
+            message = await recv(admin)
+            self.assertEqual(message["type"], "complain")
+            self.assertEqual(message["message"]["complain"], "answer_right")
+
+            # Deuxième réclamation : message informatif au joueur
+            await send_action(p1, "complain", complain="answer_right")
+
+            message = await recv(p1)
+            self.assertEqual(
+                message,
+                {
+                    "type": "message",
+                    "message": "You have already complained about the answer.",
+                },
+            )
+
+            # Aucune deuxième réclamation n'est envoyée à l'admin
+            self.assertTrue(await admin.receive_nothing(timeout=0.3))
+
+        game_team = await self.get_game_team()
+        self.assertFalse(game_team.complain_answer)
+
+    async def test_complain_types_are_independent(self):
+        async with open_socket(self.admin) as admin, open_socket(self.player1) as p1:
+            # Réclamation sur la question
+            await send_action(p1, "complain", complain="question_false")
+            self.assertEqual(
+                (await recv(admin))["message"]["complain"],
+                "question_false",
+            )
+
+            # Réclamation sur la réponse : toujours autorisée
+            await send_action(p1, "complain", complain="answer_right")
+            self.assertEqual(
+                (await recv(admin))["message"]["complain"],
+                "answer_right",
+            )
+
+        game_team = await self.get_game_team()
+        self.assertFalse(game_team.complain_question)
+        self.assertFalse(game_team.complain_answer)
 
     async def test_complain_invalid_value(self):
         async with open_socket(self.admin) as admin, open_socket(self.player1) as p1:
             for complain in ("nope", None, 42):
                 with self.subTest(complain=complain):
                     await send_action(p1, "complain", complain=complain)
-                    self.assert_error(await recv(p1), "No valide complain.")
+                    self.assert_error(await recv(p1), "Invalid complain.")
 
             self.assertTrue(await admin.receive_nothing(timeout=0.3))
+
+        game_team = await self.get_game_team()
+        self.assertTrue(game_team.complain_question)
+        self.assertTrue(game_team.complain_answer)
 
     # ---- ready ----------------------------------------------------------
     async def test_ready_increment(self):
