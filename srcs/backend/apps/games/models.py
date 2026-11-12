@@ -136,6 +136,8 @@ class GameTeam(models.Model):
     question_answered = models.IntegerField(default=0)
     streak = models.IntegerField(default=0)
     points = models.IntegerField(default=0)
+    complain_question = models.BooleanField(default=True)
+    complain_answer = models.BooleanField(default=True)
 
     class Meta:
         unique_together = ("game", "team")
