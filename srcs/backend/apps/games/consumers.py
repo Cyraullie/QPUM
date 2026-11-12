@@ -1,4 +1,4 @@
-import json
+import json, datetime
 
 import Levenshtein
 from channels.db import database_sync_to_async
@@ -530,14 +530,24 @@ class SessionConsumer(AsyncWebsocketConsumer):
         ]
 
     @database_sync_to_async
-    def qualify_top_two(self):
-        team_ids = list(
-            GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
-            .order_by("-score", "team__name")
-            .values_list("team_id", flat=True)[:2]
-        )
-        Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
-        return team_ids
+    def qualify_top(self):
+        game = Game.objects.get(self.code)
+        if game.start_date == datetime.time(13, 30):
+            team_ids = list(
+                GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
+                .order_by("-score", "team__name")
+                .values_list("team_id", flat=True)[:2]
+            )
+            Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
+            return team_ids
+        else:
+            team_ids = list(
+                GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
+                .order_by("-score", "team__name")
+                .values_list("team_id", flat=True)[:1]
+            )
+            Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
+            return team_ids
 
     @database_sync_to_async
     def actual_question(self):
@@ -715,7 +725,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         multiplier = streak_value.get(game_team.streak + 1, 1.15)
         points = QUESTION_POINT_VALUE * multiplier
-        game_team.points.inc_pool1_score(points)
+        if self.current_pool_number() == 1:
+            game_team.points.inc_pool1_score(points)
+        else:
+            game_team.points.inc_pool2_score(points)
 
         GameTeam.objects.filter(pk=game_team.pk).update(
             question_answered=F("question_answered") + 1,
