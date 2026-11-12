@@ -208,6 +208,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not await self.first_question():
             return await self.error("The pool has no question.")
         await self.set_game_status("S")
+        await self.reset_complain()
         await self.reset_team_life()
         await self.send_question_informations()
         await self.send_question_timer()
@@ -221,7 +222,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             )
         if not await self.link_next_question():
             return await self.error("This is the last question.")
-
+        await self.reset_complain()
         await self.reset_team_life()
         await self.send_question_informations()
         await self.send_question_timer()
@@ -234,6 +235,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not await self.link_next_question():
             return await self.error("This is the last question.")
 
+        await self.reset_complain()
         await self.reset_team_life()
         await self.send_question_informations()
         await self.send_question_timer()
@@ -321,10 +323,33 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     async def handle_complain(self, payload):
         complain = payload.get("complain")
-        if complain != "question_false" and complain != "answer_right":
-            return await self.error("No valide complain.")
+
+        if complain not in ("question_false", "answer_right"):
+            return await self.error("Invalid complain.")
 
         game_team = await self.get_game_team_data()
+
+        if complain == "question_false":
+            if not game_team["complain_question"]:
+                return await self.send_json(
+                    "message",
+                    "You have already complained about the question.",
+                )
+
+            await GameTeam.objects.filter(
+                id=game_team["id"]
+            ).aupdate(complain_question=False)
+
+        elif complain == "answer_right":
+            if not game_team["complain_answer"]:
+                return await self.send_json(
+                    "message",
+                    "You have already complained about the answer.",
+                )
+
+            await GameTeam.objects.filter(
+                id=game_team["id"]
+            ).aupdate(complain_answer=False)
 
         await self.group_broadcast(
             self.admin_group,
@@ -755,6 +780,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def reset_team_life(self):
         GameTeam.objects.filter(game__code=self.code).update(life=4, answered=False)
+
+    @database_sync_to_async
+    def reset_complain(self):
+        GameTeam.objects.filter(game__code=self.code).update(
+            complain_question=True,
+            complain_answer=True,
+        )
 
     @database_sync_to_async
     def get_leaderboard(self):
