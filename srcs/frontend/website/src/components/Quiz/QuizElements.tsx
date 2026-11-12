@@ -316,7 +316,6 @@ export default function QuizElements({
                 setShowAnswer={setShowAnswer}
                 timer={quizState.timer}
                 sendJson={sendJson}
-                pauseTimer={quizState.timer?.status === "paused"}
                 superuser={superuser}
               />
             </div>
