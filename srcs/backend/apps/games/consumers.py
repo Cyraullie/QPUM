@@ -760,6 +760,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         GameTeam.objects.filter(game__code=self.code, answered=True).update(
             question_answered=F("question_answered") - 1,
             streak=F("streak") - 1,
+            points=F("points" - 20)
         )
 
     @database_sync_to_async
