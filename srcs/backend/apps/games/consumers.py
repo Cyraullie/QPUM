@@ -523,29 +523,78 @@ class SessionConsumer(AsyncWebsocketConsumer):
         return timer.question if timer else None
 
     @database_sync_to_async
-    def counter_questions(self):
-        game = Game.objects.select_related("question_timer").get(code=self.code)
-        ids = list(_game_questions(game).values_list("id", flat=True))
+    def current_pool_number(self):
+        game = Game.objects.select_related(
+            "question_timer__question"
+        ).get(code=self.code)
 
-        timer = game.question_timer
-        if timer is None:
-            return 1
-        return ids.index(timer.question_id) + 1
+        if not game.question_timer:
+            return None
+
+        pool_ids = list(
+            game.pools.order_by("id").values_list("id", flat=True)
+        )
+
+        try:
+            return pool_ids.index(game.question_timer.question.pool_id) + 1
+        except ValueError:
+            return None
+
+
+    @database_sync_to_async
+    def counter_questions(self):
+        game = Game.objects.select_related(
+            "question_timer__question"
+        ).get(code=self.code)
+
+        if not game.question_timer:
+            return 0
+
+        question = game.question_timer.question
+
+        questions = Question.objects.filter(
+            pool_id=question.pool_id
+        ).order_by("id")
+
+        question_ids = list(
+            questions.values_list("id", flat=True)
+        )
+
+        return question_ids.index(question.id) + 1
+
 
     @database_sync_to_async
     def total_questions(self):
-        game = Game.objects.get(code=self.code)
-        return game.get_total_questions()
+        game = Game.objects.select_related(
+            "question_timer__question"
+        ).get(code=self.code)
 
+        if not game.question_timer:
+            return 0
+
+        return Question.objects.filter(
+            pool_id=game.question_timer.question.pool_id
+        ).count()
 
 
     @database_sync_to_async
     def idx_question(self):
-        game = Game.objects.select_related("question_timer").get(code=self.code)
-        timer = game.question_timer
-        ids = list(_game_questions(game).values_list("id", flat=True))
+        game = Game.objects.select_related(
+            "question_timer__question"
+        ).get(code=self.code)
 
-        return ids.index(timer.question_id)
+        if not game.question_timer:
+            return 0
+
+        question = game.question_timer.question
+
+        question_ids = list(
+            Question.objects.filter(
+                pool_id=question.pool_id
+            ).order_by("id").values_list("id", flat=True)
+        )
+
+        return question_ids.index(question.id)
 
     @database_sync_to_async
     def is_last_question(self):
