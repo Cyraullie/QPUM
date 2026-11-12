@@ -645,7 +645,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def update_score_for_gameteam(self, total_questions, game_team):
-        game_team = _get_game_team(self.code, self.user)
         GameTeam.objects.filter(pk=game_team.pk).update(
             score=(F("question_answered") / total_questions)
             * game_team.points.get_points()
@@ -653,11 +652,17 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def update_all_scores(self, total_questions):
-        game_team = _get_game_team(self.code, self.user)
-        GameTeam.objects.filter(game__code=self.code).update(
-            score=(F("question_answered") / total_questions)
-            * game_team.points.get_points()
+        if not total_questions:  # évite la division par zéro
+            return
+
+        game_teams = list(
+            GameTeam.objects.filter(game__code=self.code).select_related("points")
         )
+        for game_team in game_teams:
+            ratio = game_team.question_answered / total_questions
+            game_team.score = round(ratio * game_team.points.get_points())
+
+        GameTeam.objects.bulk_update(game_teams, ["score"])
 
     @database_sync_to_async
     def remove_point(self):
