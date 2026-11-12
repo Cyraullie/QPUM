@@ -153,4 +153,27 @@ prod-re: fclean prod-up
 
 dev-re: fclean dev-up 
 
-.PHONY: all serv-up prod-up dev-up down clean fclean serv-re prod-re dev-re header serv-build prod-build dev-build
+test:
+	@set -eu; \
+	ENV_FILE="./srcs/secrets/.env"; \
+	BACKUP=$$(mktemp); \
+	cp "$$ENV_FILE" "$$BACKUP"; \
+	trap 'cp "$$BACKUP" "$$ENV_FILE"; rm -f "$$BACKUP"' EXIT; \
+	if grep -q '^DB_HOST=' "$$ENV_FILE"; then \
+		sed -i 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' "$$ENV_FILE"; \
+	else \
+		echo 'DB_HOST=127.0.0.1' >> "$$ENV_FILE"; \
+	fi; \
+	if grep -q '^REDIS_HOST=' "$$ENV_FILE"; then \
+		sed -i 's/^REDIS_HOST=.*/REDIS_HOST=127.0.0.1/' "$$ENV_FILE"; \
+	else \
+		echo 'REDIS_HOST=127.0.0.1' >> "$$ENV_FILE"; \
+	fi; \
+	echo "$(YELLOW)Running backend tests...$(RESET)"; \
+	set -a; \
+	. "$$ENV_FILE"; \
+	set +a; \
+	cd srcs/backend; \
+	uv run python manage.py test
+
+.PHONY: all serv-up prod-up dev-up down clean fclean serv-re prod-re dev-re header serv-build prod-build dev-build test
