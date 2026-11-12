@@ -104,7 +104,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send_status()
         await self.send_leaderboard()
         await self.send_ready_team()
-        
+
         if await self.get_game_status() == "S":
             await self.send_question_informations_to_me()
             await self.send_question_timer_to_me()
@@ -303,7 +303,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if ratio >= 0.9:
             await self.give_points()
             await self.update_score(await self.total_questions())
-            #await self.send_leaderboard()
+            # await self.send_leaderboard()
             await self.send_json("correct", "Correct response !")
         else:
             life = await self.remove_life()
@@ -364,7 +364,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             "leaderboard",
             {"leaderboard": leaderboard, "team_rank": None},
         )
-        
+
     async def send_leaderboard_all(self):
         leaderboard = await self.get_leaderboard_all()  # liste seule
         await self.group_broadcast(
@@ -375,11 +375,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     async def send_status(self):
         status = await self.get_game_status()
-        await self.group_broadcast(
-            self.group_name,
-            "status",
-            status
-        )
+        await self.group_broadcast(self.group_name, "status", status)
 
     async def send_answer(self):
         game = await Game.objects.select_related("question_timer").aget(code=self.code)
@@ -388,7 +384,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.finalize_timer(timer, game)
         await self.update_all_scores(await self.total_questions())
         question = await self.actual_question()
-        
+
         await self.send_leaderboard()
         await self.group_broadcast(self.group_name, "answer", question.answer)
 
@@ -625,9 +621,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         game_team = _get_game_team(self.code, self.user, username)
 
-        game = Game.objects.select_related("question_timer").get(
-            code=self.code
-        )
+        game = Game.objects.select_related("question_timer").get(code=self.code)
 
         timer = game.question_timer
         timer.record_answer(game_team)
@@ -644,20 +638,25 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def update_score(self, total_questions):
         game_team = _get_game_team(self.code, self.user)
-        GameTeam.objects.filter(pk=game_team.pk).annotate(points=game_team.points.get_points).update(
-            score=(F("question_answered") / total_questions) * points
+        GameTeam.objects.filter(pk=game_team.pk).update(
+            score=(F("question_answered") / total_questions)
+            * game_team.points.get_points()
         )
 
     @database_sync_to_async
     def update_score_for_gameteam(self, total_questions, game_team):
-        GameTeam.objects.filter(pk=game_team.pk).annotate(points=game_team.points.get_points).update(
-            score=(F("question_answered") / total_questions) * points
+        game_team = _get_game_team(self.code, self.user)
+        GameTeam.objects.filter(pk=game_team.pk).update(
+            score=(F("question_answered") / total_questions)
+            * game_team.points.get_points()
         )
 
     @database_sync_to_async
     def update_all_scores(self, total_questions):
-        GameTeam.objects.filter(game__code=self.code).annotate(points=game_team.points.get_points).update(
-            score=(F("question_answered") / total_questions) * points
+        game_team = _get_game_team(self.code, self.user)
+        GameTeam.objects.filter(game__code=self.code).update(
+            score=(F("question_answered") / total_questions)
+            * game_team.points.get_points()
         )
 
     @database_sync_to_async
@@ -713,7 +712,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             previous_score = game_team["score"]
 
         return leaderboard
-    
+
     @database_sync_to_async
     def get_leaderboard_all(self):
         top_teams = (
