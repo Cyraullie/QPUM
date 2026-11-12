@@ -3,21 +3,27 @@ import { FaCheck, FaCrown, FaSearch } from "react-icons/fa";
 import type { accountT } from "../utils/type/accountType";
 import { FaXmark } from "react-icons/fa6";
 import type { pendingT } from "../utils/type/pendingType";
-import { acceptPlayer, createTeam, getPendingTeams, getTeamsList, joinTeam, kickPlayer, leaveTeam } from "../api/team";
+import {
+  acceptPlayer,
+  createTeam,
+  getPendingTeams,
+  getTeamsList,
+  joinTeam,
+  kickPlayer,
+  leaveTeam,
+} from "../api/team";
 import type { teamT } from "../utils/type/teamType";
 import { getCurrentUser } from "../api/auth";
 
 type memberT = {
-	id: number,
-	member_id: number,
-	username: string,
-	is_leader: boolean,
-	is_pending: boolean,
-  
-}
+  id: number;
+  member_id: number;
+  username: string;
+  is_leader: boolean;
+  is_pending: boolean;
+};
 
 export default function Team() {
-
   const [yourAccount, setYourAccount] = useState<accountT | null>(null);
   const [teams, setTeams] = useState<teamT[] | []>([]);
   const [teamsPending, setTeamsPending] = useState<teamT[] | []>([]);
@@ -44,29 +50,25 @@ export default function Team() {
 
   async function handleTeamCreation() {
     await createTeam(createName);
-    loadTeams()
+    loadTeams();
   }
 
-  async function handleAcceptMember(member:memberT)
-  {
+  async function handleAcceptMember(member: memberT) {
     await acceptPlayer(member.member_id);
     loadTeams();
   }
 
-  async function handleKickMember(member: memberT)
-  {
+  async function handleKickMember(member: memberT) {
     await kickPlayer(member.member_id);
     loadTeams();
   }
 
-  async function handleLeaveMember()
-  {
+  async function handleLeaveMember() {
     await leaveTeam();
     loadTeams();
   }
 
-  async function handleJoinTeam(team_id: number)
-  {
+  async function handleJoinTeam(team_id: number) {
     await joinTeam(team_id);
     loadTeams();
   }
@@ -89,27 +91,26 @@ export default function Team() {
       setLoading(false);
     }
   }
-  
+
   useEffect(() => {
     loadTeams();
   }, []);
-  
+
   if (loading) {
     return (
-    <div className="page-content">
-    <p>Chargement...</p>
-    </div>
-    );
-  }
-  
-  if (error || !teams) {
-    return (
-    <div className="page-content">
-    <p>Impossible de charger la liste des teams</p>
-    </div>
+      <div className="page-content">
+        <p>Chargement...</p>
+      </div>
     );
   }
 
+  if (error || !teams) {
+    return (
+      <div className="page-content">
+        <p>Impossible de charger la liste des teams</p>
+      </div>
+    );
+  }
 
   return (
     <div className="page-content">
@@ -127,80 +128,103 @@ export default function Team() {
                 {yourAccount?.team.members.map((member: memberT) => {
                   return (
                     <div className="flex items-center justify-between py-1">
-                      <div className="w-full flex justify-center">{member.is_leader ? <FaCrown className="text-warning" /> : <div />}</div>
+                      <div className="w-full flex justify-center">
+                        {member.is_leader ? (
+                          <FaCrown className="text-warning" />
+                        ) : (
+                          <div />
+                        )}
+                      </div>
                       <p className="w-full text-center">{member.username}</p>
-                      {yourAccount?.is_leader ?
+                      {yourAccount?.is_leader ? (
                         <div className="w-full justify-center flex gap-2">
-                          {
-                            member.is_leader ? 
-                              <button className="btn" onClick={handleLeaveMember}><FaXmark /> leave</button> 
-                            : 
-                            (member.is_pending ?
-                              <>
-                              <button className="btn"onClick={() => handleAcceptMember(member)}><FaCheck /></button>
-                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark /></button>
-                              </>
-                              : 
-                              <button className="btn" onClick={() => handleKickMember(member)}><FaXmark /></button>
-                            )
-                          }
-                          
+                          {member.is_leader ? (
+                            <button className="btn" onClick={handleLeaveMember}>
+                              <FaXmark /> leave
+                            </button>
+                          ) : member.is_pending ? (
+                            <>
+                              <button
+                                className="btn"
+                                onClick={() => handleAcceptMember(member)}
+                              >
+                                <FaCheck />
+                              </button>
+                              <button
+                                className="btn"
+                                onClick={() => handleKickMember(member)}
+                              >
+                                <FaXmark />
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              className="btn"
+                              onClick={() => handleKickMember(member)}
+                            >
+                              <FaXmark />
+                            </button>
+                          )}
                         </div>
-                        :
+                      ) : (
                         <div className="w-full py-1 flex justify-center">
-                          {
-                          yourAccount?.id === member.id ?
-                            <button className="btn" onClick={handleLeaveMember}><FaXmark /> leave</button> 
-                          :
+                          {yourAccount?.id === member.id ? (
+                            <button className="btn" onClick={handleLeaveMember}>
+                              <FaXmark /> leave
+                            </button>
+                          ) : (
                             <div className="py-4" />
-                          }
+                          )}
                         </div>
-                      }
+                      )}
                     </div>
                   );
                 })}
               </div>
             </div>
           </div>
-        )
-          :
+        ) : (
           <div>
             <p className="flex justify-center">Tu n'as pas encore d'équipe.</p>
-            {teamsPending.length === 0 ?
+            {teamsPending.length === 0 ? (
               <p>Tu ne t'es inscrit.e à aucune équipe.</p>
-              :
+            ) : (
               <div className="px-4">
                 <p>Voici celles auxquelles tu t'es inscrit.e.</p>
                 <div className="px-4">
-                  {
-                    teamsPending.map((pending: pendingT) => {
-                      return (
-                        <li>{pending.name}</li>
-                      );
-                    })
-                  }
+                  {teamsPending.map((pending: pendingT) => {
+                    return <li>{pending.name}</li>;
+                  })}
                 </div>
               </div>
-            }
+            )}
           </div>
-        }
+        )}
       </div>
       <div className="grid grid-cols-2">
         <div>
           <h2>Crée ton équipe!</h2>
-          <p className="flex justify-center p-4">Choisis ton nom d'équipe et entre le dans le champ ci-dessous.</p>
+          <p className="flex justify-center p-4">
+            Choisis ton nom d'équipe et entre le dans le champ ci-dessous.
+          </p>
           <div className="flex justify-center w-full py-2">
             <label className="input">
               <input
                 type="text"
+                maxLength={30}
                 placeholder="Ton nom d'équipe"
                 onKeyDown={handleKeyDown}
                 onChange={(e) => setCreateName(e.target.value)}
                 value={createName}
-
               />
             </label>
-            <button className="btn" ref={confirmButtonRef} onClick={handleTeamCreation}>Confirmer</button>
+            <button
+              className="btn"
+              ref={confirmButtonRef}
+              onClick={handleTeamCreation}
+            >
+              Confirmer
+            </button>
           </div>
         </div>
         <div>
@@ -220,20 +244,32 @@ export default function Team() {
           </div>
           <div className="p-4 flex justify-center">
             <div className="w-80 bg-base-100 bordered">
-              {searchedTeams.length > 0 ?
-                (searchedTeams?.slice(0, 5).map((team) => {
+              {searchedTeams.length > 0 ? (
+                searchedTeams?.slice(0, 5).map((team) => {
                   return (
                     <div className="flex justify-center">
-                      <div className={"flex justify-between size-fit p-2 w-80" + (searchedTeams.indexOf(team) === 0 ? "" : " border-t-2 border-base-200")}>
+                      <div
+                        className={
+                          "flex justify-between size-fit p-2 w-80" +
+                          (searchedTeams.indexOf(team) === 0
+                            ? ""
+                            : " border-t-2 border-base-200")
+                        }
+                      >
                         <p className="flex items-center p-2">{team.name}</p>
-                        <button className="btn" onClick={() => handleJoinTeam(team.id)}>Joindre</button>
+                        <button
+                          className="btn"
+                          onClick={() => handleJoinTeam(team.id)}
+                        >
+                          Joindre
+                        </button>
                       </div>
                     </div>
                   );
-                }))
-                :
-                (<p className="p-2">Pas d'équipes.</p>)
-              }
+                })
+              ) : (
+                <p className="p-2">Pas d'équipes.</p>
+              )}
             </div>
           </div>
         </div>

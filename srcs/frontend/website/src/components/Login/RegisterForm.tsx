@@ -14,46 +14,39 @@ export default function RegisterForm({
   const [confPassword, setConfPassword] = useState<string>("");
   const [failure, setFailure] = useState<boolean>(false);
   const [errMessage, setErrMessage] = useState<string>("");
-  const [success,setSuccess] = useState(false);
+  const [success, setSuccess] = useState(false);
   const navigate = useNavigate();
   const { reload } = useAuthUser();
 
   async function register_call() {
-  try {
-    await register(
-      username,
-      email,
-      password,
-      confPassword
-    );
-
-    // Mettre à jour l'utilisateur connecté
-    await reload();
-
-    setFailure(false);
-
     try {
-      await sendVerificationCode();
+      await register(username, email, password, confPassword);
+
+      // Mettre à jour l'utilisateur connecté
+      await reload();
+
+      setFailure(false);
+
+      try {
+        await sendVerificationCode();
+      } catch (error) {
+        console.error("Erreur de vérification email:", error);
+      }
+
+      setSuccess(true);
+      return true;
     } catch (error) {
-      console.error("Erreur de vérification email:", error);
+      setFailure(true);
+
+      if (error instanceof Error) {
+        setErrMessage(error.message);
+      } else {
+        setErrMessage("Une erreur inconnue est survenue.");
+      }
+
+      return false;
     }
-
-    setSuccess(true);
-    return true;
-
-  } catch (error) {
-    setFailure(true);
-
-    if (error instanceof Error) {
-      setErrMessage(error.message);
-    } else {
-      setErrMessage("Une erreur inconnue est survenue.");
-    }
-
-    return false;
   }
-}
-
 
   async function checkAndSend() {
     const regexEmail = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/g; //eslint-disable-line
@@ -103,17 +96,20 @@ export default function RegisterForm({
           Registration successful. Check your email to verify your account.
         </p>
       )}
-      <form className="flex flex-col"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            await checkAndSend();
-          }}>
+      <form
+        className="flex flex-col"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          await checkAndSend();
+        }}
+      >
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
         ) : null}
         <label className="label">Pseudo</label>
         <input
           type="text"
+          maxLength={30}
           className="input mb-4"
           placeholder="Pseudo"
           value={username}
@@ -147,10 +143,7 @@ export default function RegisterForm({
           onChange={(e) => setConfPassword(e.target.value)}
         />
 
-        <button
-          type="submit"
-          className="btn mt-4 mx-auto mb-4"
-        >
+        <button type="submit" className="btn mt-4 mx-auto mb-4">
           Inscription
         </button>
       </form>
