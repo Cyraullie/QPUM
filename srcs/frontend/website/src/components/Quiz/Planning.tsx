@@ -11,17 +11,56 @@ export default function Planning() {
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState("");
 	const [sessions, setSessions] = useState<sessionT[] | null>(null);
+	const [actionSuccess, setActionSuccess] = useState("");
+	const [actionError, setActionError] = useState("");
 
 	async function sendSelectedSessions() {
-		if (selectedSess == undefined)
-			return;
-		await registerSession(selectedSess?.code);
-		loadSessions();
+		if (!selectedSess) return;
+
+		setActionSuccess("");
+		setActionError("");
+
+		try {
+			const response = await registerSession(selectedSess.code);
+
+			if (response.success === false) {
+				setActionError(response.error);
+				return;
+			}
+
+			setActionSuccess(response.message || "Inscription réussie !");
+			setSelectedSess(undefined);
+			await loadSessions();
+		} catch (err: any) {
+			setActionError(
+				err.response?.data?.error ||
+				err.message ||
+				"Une erreur est survenue."
+			);
+		}
 	}
 
-	async function handleUnregisterSession(sessionCode:string) {
-		await unregisterSession(sessionCode);
-		loadSessions();
+	async function handleUnregisterSession(sessionCode: string) {
+		setActionSuccess("");
+		setActionError("");
+
+		try {
+			const response = await unregisterSession(sessionCode);
+
+			if (response.success === false) {
+				setActionError(response.error);
+				return;
+			}
+
+			setActionSuccess(response.message || "Désinscription réussie !");
+			await loadSessions();
+		} catch (err: any) {
+			setActionError(
+				err.response?.data?.error ||
+				err.message ||
+				"Une erreur est survenue."
+			);
+		}
 	}
 
 	async function loadSessions() {
@@ -69,6 +108,17 @@ export default function Planning() {
 			Si tu es le/la chef.fe de ton équipe tu peux cliquer sur un slot encore libre
 			pour rejoindre une phase de pool
 		</p>
+		{actionSuccess && (
+			<div className="alert alert-success my-4">
+				<span>{actionSuccess}</span>
+			</div>
+		)}
+
+		{actionError && (
+			<div className="alert alert-error my-4">
+				<span>{actionError}</span>
+			</div>
+		)}
 		<div className="flex flex-col my-10 gap-4 bg-base-100 p-4 rounded-2xl">
 			<table className="table">
 			{/* head */}
