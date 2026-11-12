@@ -309,7 +309,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             question.answer.strip().lower(), answer.strip().lower()
         )
 
-        if ratio >= 0.9:
+        if ratio >= 0.8:
             await self.give_points()
             await self.update_score(await self.counter_questions())
             #await self.send_leaderboard()
