@@ -22,7 +22,6 @@ export default function QuizElements({
   ) => void;
   quizState: QuizState;
 }) {
-  const [counterQuestions, setCounterQuestions] = useState<number>(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const endModalRef = useRef<HTMLDialogElement>(null);
   const [answer, setAnswer] = useState("");
@@ -121,8 +120,6 @@ export default function QuizElements({
   function handleNextQuestion() {
     if (!showAnswer || !question) return;
 
-    if (counterQuestions < question.total_questions)
-      setCounterQuestions(counterQuestions + 1);
     sendJson("next");
     setShowAnswer(false);
   }
@@ -171,6 +168,10 @@ export default function QuizElements({
             readyCount={quizState.readyCount}
           />
           <div className="col-span-2 flex flex-col">
+            <div className="text-right p-4">
+              {question.counter_question}/{question.total_questions}
+
+            </div>
             <div className="flex bordered w-full p-6 bg-base-100">
               <p className="text-center font-black w-full">
                 {question.question}
