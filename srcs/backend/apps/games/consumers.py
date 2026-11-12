@@ -329,6 +329,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         game_team = await self.get_game_team_data()
 
+        message = {
+            "complain": complain,
+            "game_team": game_team,
+            "username": self.user.username,
+        }
+
         if complain == "question_false":
             if not game_team["complain_question"]:
                 return await self.send_json(
@@ -340,7 +346,14 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 id=game_team["id"]
             ).aupdate(complain_question=False)
 
-        elif complain == "answer_right":
+        else:
+            wrong_answers = payload.get("wrong_answers", [])
+
+            if not isinstance(wrong_answers, list) or not all(
+                isinstance(answer, str) for answer in wrong_answers
+            ):
+                return await self.error("Invalid wrong answers.")
+
             if not game_team["complain_answer"]:
                 return await self.send_json(
                     "message",
@@ -351,14 +364,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 id=game_team["id"]
             ).aupdate(complain_answer=False)
 
+            message["wrong_answers"] = wrong_answers
+
         await self.group_broadcast(
             self.admin_group,
             "complain",
-            {
-                "complain": complain,
-                "game_team": game_team,
-                "username": self.user.username,
-            },
+            message,
         )
 
     async def handle_get_ready(self, payload):
