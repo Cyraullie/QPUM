@@ -42,7 +42,7 @@ def delete_user_account(user):
 
 @transaction.atomic
 def check_team_members_and_unregister(team: Team):
-    if team.members.count() < 3:
+    if team.accepted_members_count() < 3:
         deleted_count, _ = GameTeam.objects.filter(team=team).delete()
         return deleted_count
 
