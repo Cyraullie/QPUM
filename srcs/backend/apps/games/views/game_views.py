@@ -138,7 +138,7 @@ def join_game(request, code):
         return Response({"success": False, "error": "Team not found"}, status=404)
     if game.teams.count() >= game.max_teams:
         return Response({"success": False, "error": "Game is full"}, status=403)
-    if team.accepted_members_count() < 3:
+    if team.accepted_members_count < 3:
         return Response({"success": False, "error": "Not enough member in your team"}, status=403)
 
     game_teams = GameTeam.objects.filter(team=member.team)
