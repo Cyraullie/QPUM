@@ -1,56 +1,71 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import type { TimerData } from "../../api/context/QuizType";
+
+function computeRemaining(timer: TimerData, nowMs: number): number {
+	if (timer.status === "idle" || !timer.started_at) {
+		return timer.duration_seconds;
+	}
+
+	const startedAt = Date.parse(timer.started_at);
+	const end =
+		timer.status === "paused" && timer.paused_at
+			? Date.parse(timer.paused_at)
+			: nowMs;
+
+	const elapsed = (end - startedAt) / 1000 - timer.accumulated_pause;
+	const remaining = Math.ceil(timer.duration_seconds - elapsed);
+
+	return Math.min(timer.duration_seconds, Math.max(0, remaining));
+}
 
 export default function Timer({
 	setShowAnswer,
 	timer,
 	sendJson,
-	pauseTimer,
-	superuser
+	superuser,
 }: {
 	setShowAnswer: Dispatch<SetStateAction<boolean>>;
 	timer: TimerData | null;
 	sendJson: (action: string, message?: object) => void;
-	pauseTimer: boolean;
-	superuser:boolean;
+	superuser: boolean;
 }) {
 	const totalTime = timer?.duration_seconds ?? 30;
 
-	const [timeLeft, setTimeLeft] = useState<number>(totalTime);
-	const [isTimedOut, setIsTimedOut] = useState<boolean>(false);
+	const [now, setNow] = useState<number>(() => Date.now());
+	const endHandledFor = useRef<string | null>(null);
 
-	function handleEnd() {
-		if (superuser)
-			sendJson("timer");
-	}
+	const timeLeft = timer ? computeRemaining(timer, now) : totalTime;
 
 	useEffect(() => {
-		if (!timer) {
-			return;
+		if (timer) {
+			setShowAnswer(false);
 		}
-
-		setTimeLeft(timer.duration_seconds);
-		setIsTimedOut(false);
-		setShowAnswer(false);
 	}, [timer?.started_at]);
 
 	useEffect(() => {
-		if (isTimedOut || timeLeft <= 0) {
-			if (timeLeft === 0 && !isTimedOut) {
-				setShowAnswer(true);
-				setIsTimedOut(true);
-				handleEnd();
-			}
+		if (timer?.status !== "running") {
 			return;
 		}
 
-		const intervalId = setInterval(() => {
-			if (!pauseTimer)
-				setTimeLeft((prev) => prev - 1);
-		}, 1000);
-
+		setNow(Date.now());
+		const intervalId = setInterval(() => setNow(Date.now()), 250);
 		return () => clearInterval(intervalId);
-	}, [timeLeft, isTimedOut, pauseTimer]);
+	}, [timer]);
+
+	useEffect(() => {
+		if (!timer || timer.status !== "running" || timeLeft > 0) {
+			return;
+		}
+		if (endHandledFor.current === timer.started_at) {
+			return;
+		}
+		endHandledFor.current = timer.started_at;
+
+		setShowAnswer(true);
+		if (superuser) {
+			sendJson("timer");
+		}
+	}, [timeLeft, timer]);
 
 	return (
 		<div

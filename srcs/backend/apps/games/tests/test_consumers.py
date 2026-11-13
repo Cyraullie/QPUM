@@ -256,6 +256,11 @@ class BaseSessionTestCase(TransactionTestCase):
         game = await Game.objects.select_related("question_timer").aget(pk=self.game.pk)
         return game.question_timer
 
+    def build_consumer(self):
+        consumer = SessionConsumer()
+        consumer.code = GAME_CODE
+        return consumer
+
     async def set_timer(self, **fields):
         timer = await self.get_timer()
         await QuestionTimer.objects.filter(pk=timer.pk).aupdate(**fields)
@@ -287,10 +292,24 @@ class BaseSessionTestCase(TransactionTestCase):
         return (await Team.objects.aget(pk=team.pk)).is_qualified
 
     # ---- assertions -------------------------------------------------------
-    def question_payload(self, question):
+    async def question_payload(self, question):
+        """Expected websocket payload for a question, including pool progress."""
+        question_ids = [
+            question_id
+            async for question_id in Question.objects.filter(
+                pool_id=question.pool_id
+            ).order_by("id").values_list("id", flat=True)
+        ]
+        question_index = question_ids.index(question.id)
         return {
             "type": "question",
-            "message": {"type": question.type, "question": question.question},
+            "message": {
+                "type": question.type,
+                "question": question.question,
+                "counter_question": question_index + 1,
+                "total_questions": len(question_ids),
+                "actual_question": question_index,
+            },
         }
 
     def assert_error(self, message, text=None):
@@ -503,6 +522,58 @@ class MessageValidationTests(BaseSessionTestCase):
 # --------------------------------------------------------------------------
 # Admin actions: start / next / pause / resolve / timer
 # --------------------------------------------------------------------------
+class PoolProgressTests(BaseSessionTestCase):
+    async def test_current_pool_number_is_none_before_game_starts(self):
+        consumer = self.build_consumer()
+
+        self.assertIsNone(await consumer.current_pool_number())
+
+    async def test_current_pool_number_is_one_in_first_pool(self):
+        await self.start_game_in_db(question=self.q1)
+        consumer = self.build_consumer()
+
+        self.assertEqual(await consumer.current_pool_number(), 1)
+
+    async def test_current_pool_number_is_two_in_second_pool(self):
+        pool2 = await Pool.objects.acreate()
+        question = await Question.objects.acreate(
+            pool=pool2,
+            question="Capital of Germany?",
+            answer="Berlin",
+            type="text",
+        )
+        await self.game.pools.aadd(pool2)
+        await self.start_game_in_db(question=question)
+        consumer = self.build_consumer()
+
+        self.assertEqual(await consumer.current_pool_number(), 2)
+
+    async def test_total_questions_counts_only_the_current_pool(self):
+        pool2 = await Pool.objects.acreate()
+        q4 = await Question.objects.acreate(
+            pool=pool2,
+            question="Capital of Germany?",
+            answer="Berlin",
+            type="text",
+        )
+        await Question.objects.acreate(
+            pool=pool2,
+            question="Capital of Portugal?",
+            answer="Lisbon",
+            type="text",
+        )
+        await self.game.pools.aadd(pool2)
+        await self.start_game_in_db(question=q4)
+        consumer = self.build_consumer()
+
+        self.assertEqual(await consumer.total_questions(), 2)
+
+    async def test_total_questions_is_zero_before_game_starts(self):
+        consumer = self.build_consumer()
+
+        self.assertEqual(await consumer.total_questions(), 0)
+
+
 class AdminActionsTests(BaseSessionTestCase):
     # ---- start ------------------------------------------------------------
     async def test_start_game(self):
@@ -514,7 +585,7 @@ class AdminActionsTests(BaseSessionTestCase):
         ):
             await send_action(admin, "start")
 
-            expected = self.question_payload(self.q1)
+            expected = await self.question_payload(self.q1)
             self.assertEqual(await recv(admin), expected)
             self.assertEqual(await recv(player), expected)
 
@@ -639,7 +710,7 @@ class AdminActionsTests(BaseSessionTestCase):
             # elapsed = duration + 10 - 5 = duration + 5 -> finished
             await self.set_timer(accumulated_pause=5)
             await send_action(admin, "next")
-            self.assertEqual(await recv(admin), self.question_payload(self.q2))
+            self.assertEqual(await recv(admin), await self.question_payload(self.q2))
 
     async def test_next_question_after_timer_ends(self):
         await self.start_game_in_db()
@@ -654,7 +725,7 @@ class AdminActionsTests(BaseSessionTestCase):
         ):
             await send_action(admin, "next")
 
-            expected = self.question_payload(self.q2)
+            expected = await self.question_payload(self.q2)
             self.assertEqual(await recv(admin), expected)
             self.assertEqual(await recv(player), expected)
 
@@ -680,7 +751,11 @@ class AdminActionsTests(BaseSessionTestCase):
 
         async with open_socket(self.admin) as admin:
             await send_action(admin, "next")
-            self.assertEqual(await recv(admin), self.question_payload(q4))
+            self.assertEqual(await recv(admin), await self.question_payload(q4))
+
+        consumer = self.build_consumer()
+        self.assertEqual(await consumer.current_pool_number(), 2)
+        self.assertEqual(await consumer.total_questions(), 1)
 
     async def test_next_question_on_last_question(self):
         await self.start_game_in_db(question=self.q3)
@@ -1102,6 +1177,10 @@ class PlayerActionsTests(BaseSessionTestCase):
                     self.assertEqual(message["message"]["username"], "player1")
                     self.assertIn("game_team", message["message"])
 
+        game_team = await self.get_game_team()
+        self.assertFalse(game_team.complain_question)
+        self.assertFalse(game_team.complain_answer)
+
     async def test_complain_is_not_sent_to_other_players(self):
         async with (
             open_socket(self.admin) as admin,
@@ -1109,17 +1188,96 @@ class PlayerActionsTests(BaseSessionTestCase):
             open_socket(self.player3) as p3,
         ):
             await send_action(p1, "complain", complain="question_false")
+
             self.assertEqual((await recv(admin))["type"], "complain")
             self.assertTrue(await p3.receive_nothing(timeout=0.3))
+
+    async def test_complain_question_can_only_be_sent_once(self):
+        async with open_socket(self.admin) as admin, open_socket(self.player1) as p1:
+            # Première réclamation : acceptée
+            await send_action(p1, "complain", complain="question_false")
+
+            message = await recv(admin)
+            self.assertEqual(message["type"], "complain")
+            self.assertEqual(message["message"]["complain"], "question_false")
+
+            # Deuxième réclamation : message informatif au joueur
+            await send_action(p1, "complain", complain="question_false")
+
+            message = await recv(p1)
+            self.assertEqual(
+                message,
+                {
+                    "type": "message",
+                    "message": "You have already complained about the question.",
+                },
+            )
+
+            # Aucune deuxième réclamation n'est envoyée à l'admin
+            self.assertTrue(await admin.receive_nothing(timeout=0.3))
+
+        game_team = await self.get_game_team()
+        self.assertFalse(game_team.complain_question)
+
+    async def test_complain_answer_can_only_be_sent_once(self):
+        async with open_socket(self.admin) as admin, open_socket(self.player1) as p1:
+            # Première réclamation : acceptée
+            await send_action(p1, "complain", complain="answer_right")
+
+            message = await recv(admin)
+            self.assertEqual(message["type"], "complain")
+            self.assertEqual(message["message"]["complain"], "answer_right")
+
+            # Deuxième réclamation : message informatif au joueur
+            await send_action(p1, "complain", complain="answer_right")
+
+            message = await recv(p1)
+            self.assertEqual(
+                message,
+                {
+                    "type": "message",
+                    "message": "You have already complained about the answer.",
+                },
+            )
+
+            # Aucune deuxième réclamation n'est envoyée à l'admin
+            self.assertTrue(await admin.receive_nothing(timeout=0.3))
+
+        game_team = await self.get_game_team()
+        self.assertFalse(game_team.complain_answer)
+
+    async def test_complain_types_are_independent(self):
+        async with open_socket(self.admin) as admin, open_socket(self.player1) as p1:
+            # Réclamation sur la question
+            await send_action(p1, "complain", complain="question_false")
+            self.assertEqual(
+                (await recv(admin))["message"]["complain"],
+                "question_false",
+            )
+
+            # Réclamation sur la réponse : toujours autorisée
+            await send_action(p1, "complain", complain="answer_right")
+            self.assertEqual(
+                (await recv(admin))["message"]["complain"],
+                "answer_right",
+            )
+
+        game_team = await self.get_game_team()
+        self.assertFalse(game_team.complain_question)
+        self.assertFalse(game_team.complain_answer)
 
     async def test_complain_invalid_value(self):
         async with open_socket(self.admin) as admin, open_socket(self.player1) as p1:
             for complain in ("nope", None, 42):
                 with self.subTest(complain=complain):
                     await send_action(p1, "complain", complain=complain)
-                    self.assert_error(await recv(p1), "No valide complain.")
+                    self.assert_error(await recv(p1), "Invalid complain.")
 
             self.assertTrue(await admin.receive_nothing(timeout=0.3))
+
+        game_team = await self.get_game_team()
+        self.assertTrue(game_team.complain_question)
+        self.assertTrue(game_team.complain_answer)
 
     # ---- ready ----------------------------------------------------------
     async def test_ready_increment(self):

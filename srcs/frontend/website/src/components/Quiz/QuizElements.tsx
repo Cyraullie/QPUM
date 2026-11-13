@@ -22,7 +22,6 @@ export default function QuizElements({
   ) => void;
   quizState: QuizState;
 }) {
-  const [counterQuestions, setCounterQuestions] = useState<number>(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const endModalRef = useRef<HTMLDialogElement>(null);
   const [answer, setAnswer] = useState("");
@@ -32,13 +31,21 @@ export default function QuizElements({
   const [pauseTimer, setPauseTimer] = useState<boolean>(false);
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
+  const inputRef = useRef<HTMLInputElement>(null);
 
+  const [userStay, setUserStay] = useState<boolean>(true);
   const [showAnswer, setShowAnswer] = useState<boolean>(
     revealedAnswer !== null,
   );
 
+    const inputsDisabled =
+    gameOver ||
+    showAnswer ||
+    !userStay ||
+    quizState.timer?.status === "paused" ||
+    quizState.answerStatus === "correct";
+
   //const showAnswer = revealedAnswer !== null;
-  const [userStay, setUserStay] = useState<boolean>(true);
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -59,7 +66,7 @@ export default function QuizElements({
     };
   }, []);
 
-  // Nouvelle question → reset de l'état local propre à cette question
+  // Nouvelle question → reset de l'état local
   useEffect(() => {
     setWrongAnswers([]);
     setHearts([true, true, true, true]);
@@ -67,6 +74,13 @@ export default function QuizElements({
     setAnswer("");
     setUserStay(true);
   }, [question?.question]);
+
+  // Focus lorsque l'input devient disponible
+  useEffect(() => {
+    if (!inputsDisabled) {
+      inputRef.current?.focus();
+    }
+  }, [question?.question, inputsDisabled]);
 
   // Réagit au verdict envoyé par le serveur après un handleAnswer
   useEffect(() => {
@@ -90,13 +104,6 @@ export default function QuizElements({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quizState.eventID]);
 
-  const inputsDisabled =
-    gameOver ||
-    showAnswer ||
-    !userStay ||
-    quizState.timer?.status === "paused" ||
-    quizState.answerStatus === "correct";
-
   const answerChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setAnswer(e.target.value);
 
@@ -113,8 +120,6 @@ export default function QuizElements({
   function handleNextQuestion() {
     if (!showAnswer || !question) return;
 
-    if (counterQuestions < question.total_questions)
-      setCounterQuestions(counterQuestions + 1);
     sendJson("next");
     setShowAnswer(false);
   }
@@ -163,6 +168,10 @@ export default function QuizElements({
             readyCount={quizState.readyCount}
           />
           <div className="col-span-2 flex flex-col">
+            <div className="text-right p-4">
+              {question.counter_question}/{question.total_questions}
+
+            </div>
             <div className="flex bordered w-full p-6 bg-base-100">
               <p className="text-center font-black w-full">
                 {question.question}
@@ -285,17 +294,21 @@ export default function QuizElements({
                     )}
                   </div>
                   {wrongAnswers.length > 0 ? (
-                    <>
+                    <div className="max-w-xl w-full">
                       <a>
                         <FaXmark className="inline text-error" scale={1.5} />{" "}
                         Tes essais :
                       </a>
+
                       {wrongAnswers.map((wrongAnswer, index) => (
-                        <div className="flex justify-center" key={index}>
+                        <div
+                          className="max-h-24 overflow-y-auto break-words text-center"
+                          key={index}
+                        >
                           {wrongAnswer}
                         </div>
                       ))}
-                    </>
+                    </div>
                   ) : null}
                 </div>
               )}
@@ -389,8 +402,10 @@ export default function QuizElements({
                 <div className="flex justify-center join w-full py-2">
                   <label className="input join-item w-full">
                     <input
+                      ref={inputRef}
                       type="text"
                       placeholder="Votre réponse"
+                      maxLength={50}
                       value={answer}
                       onChange={answerChange}
                       onKeyDown={handleKeyDown}
