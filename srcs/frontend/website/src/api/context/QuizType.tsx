@@ -37,6 +37,7 @@ export type QualifyData = {
 
 export type ComplainData = {
   complain: "question_false" | "answer_right";
+  wrong_answers?: string[];
   username: string;
   game_team: {
     id: number;
