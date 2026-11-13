@@ -21,8 +21,14 @@ class Team(models.Model):
     is_valid = models.BooleanField(default=False)
     is_qualified = models.BooleanField(default=False)
 
+    @property
+    def accepted_members_count(self):
+        return self.memberships.filter(is_accepted=True).count()
+
     def __str__(self):
         return self.name
+    
+
 
 
 class Member(models.Model):

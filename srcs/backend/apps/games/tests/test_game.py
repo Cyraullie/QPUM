@@ -183,6 +183,17 @@ class JoinGameTests(GamesTestsBase):
     def setUp(self):
         self.leader = self.create_user("leader")
         self.team = self.create_team_with_leader(self.leader)
+
+        # Une équipe doit avoir au moins 3 membres
+        for i in range(2):
+            user = self.create_user(f"member_{i}")
+            Member.objects.create(
+                team=self.team,
+                user=user,
+                is_leader=False,
+                is_accepted=True,
+            )
+
         self.pool = self.create_pool()
         self.client.force_authenticate(user=self.leader)
 

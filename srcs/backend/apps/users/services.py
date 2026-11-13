@@ -1,14 +1,17 @@
 from django.db import transaction
 
 from apps.users.models import Member, Team
+from apps.games.models import GameTeam
 
 
 @transaction.atomic
 def remove_member_from_team(member):
+    team = member.team
     team_id = member.team_id
     was_leader = member.is_leader
     member.delete()
 
+    check_team_members_and_unregister(team)
     remaining = Member.objects.filter(team_id=team_id, is_accepted=True)
 
     if not remaining.exists():
@@ -36,3 +39,11 @@ def remove_user_from_team(user):
 def delete_user_account(user):
     remove_user_from_team(user)
     user.delete()
+
+@transaction.atomic
+def check_team_members_and_unregister(team: Team):
+    if team.accepted_members_count < 3:
+        deleted_count, _ = GameTeam.objects.filter(team=team).delete()
+        return deleted_count
+
+    return 0
