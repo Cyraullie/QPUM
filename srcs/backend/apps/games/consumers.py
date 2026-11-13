@@ -283,7 +283,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.group_broadcast(
                 self.group_name, "qualify", await self.get_top_unqualified_teams()
             )
-            await self.qualify_top_two()
+            await self.qualify_top()
             await self.send_leaderboard_all()
             await self.set_game_status("E")
         await self.send_status()
