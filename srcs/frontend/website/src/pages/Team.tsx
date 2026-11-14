@@ -185,18 +185,19 @@ export default function Team() {
                           </div>
                         )}
                       </div>
-                      <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
-                        <p className="text-sm">
-                          <strong>⚠️ Attention :</strong> Une équipe doit
-                          compter au minimum 3 membres acceptés pour participer
-                          aux sessions. Si elle passe sous ce seuil, elle sera
-                          automatiquement désinscrite de toutes les sessions
-                          auxquelles elle était inscrite.
-                        </p>
-                      </div>
                     </>
                   );
                 })}
+                
+                  <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
+                    <p className="text-sm">
+                      <strong>⚠️ Attention :</strong> Une équipe doit
+                      compter au minimum 3 membres acceptés pour participer
+                      aux sessions. Si elle passe sous ce seuil, elle sera
+                      automatiquement désinscrite de toutes les sessions
+                      auxquelles elle était inscrite.
+                    </p>
+                  </div>
               </div>
             </div>
           </div>
