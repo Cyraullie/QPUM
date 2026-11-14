@@ -26,7 +26,6 @@ export default function Registration() {
       </div>
       <div>
         <h4 className="py-2">Êtes-vous un spectateur ?</h4>
-          <p>La billeterie arrive bientôt !</p>
         <div className="w-full flex justify-center">
           <button className="btn md:max-xl:max-w-30 h-auto p-2 whitespace-normal"><a href="https://pretix.eu/questionspourunmajorant/xmncg/"><p>S'inscrire comme spectateur</p></a></button>
         </div>
