@@ -293,32 +293,53 @@ class SessionConsumer(AsyncWebsocketConsumer):
     # ------------------------------------------------------------------
     async def handle_answer(self, payload):
         answer = payload.get("answer")
+
         if not isinstance(answer, str) or not answer.strip():
             return await self.error("invalid payload")
 
         if not await self.ensure_started():
             return
+
         if await self.is_question_finished():
             return await self.error("Time is up.")
+
         if await self.is_paused():
             return await self.error("Question is paused.")
+
         if await self.get_life() <= 0:
             return await self.send_json("no_life", "Game Over, no more life")
 
-        
         question = await self.actual_question()
-        ratio = Levenshtein.ratio(
-            question.answer.strip().lower(), answer.strip().lower()
+
+        # Récupérer toutes les réponses acceptées
+        correct_answers = await database_sync_to_async(
+            lambda: list(
+                question.answers.values_list("answer", flat=True)
+            )
+        )()
+
+        # Comparer la réponse du joueur avec chaque réponse possible
+        player_answer = answer.strip().lower()
+
+        best_ratio = max(
+            (
+                Levenshtein.ratio(
+                    correct_answer.strip().lower(),
+                    player_answer
+                )
+                for correct_answer in correct_answers
+            ),
+            default=0,
         )
 
-        if ratio >= 0.8:
+        if best_ratio >= 0.8:
             await self.give_points()
             await self.update_score(await self.counter_questions())
-            # await self.send_leaderboard()
             await self.send_json("correct", "Correct response !")
         else:
             life = await self.remove_life()
             await self.send_json("incorrect", "Incorrect response...")
+
             if life <= 0:
                 await self.reset_streak()
                 await self.send_json("no_life", "Game Over, no more life")
