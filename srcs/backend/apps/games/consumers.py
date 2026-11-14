@@ -55,6 +55,22 @@ def _user_group(user_id):
 def _game_questions(game):
     return Question.objects.filter(pool__in=game.pools.all()).order_by("pool_id", "id")
 
+def _current_pool_number(code):
+    game = Game.objects.select_related(
+        "question_timer__question"
+    ).get(code=code)
+
+    if not game.question_timer:
+        return None
+
+    pool_ids = list(
+        game.pools.order_by("id").values_list("id", flat=True)
+    )
+
+    try:
+        return pool_ids.index(game.question_timer.question.pool_id) + 1
+    except ValueError:
+        return None
 
 class SessionConsumer(AsyncWebsocketConsumer):
     # ------------------------------------------------------------------
@@ -227,9 +243,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.send_question_timer()
 
     async def handle_skip_question(self, payload):
-        await self.remove_point()
         if not await self.ensure_started():
             return
+
+        await self.remove_point()
 
         if not await self.link_next_question():
             return await self.error("This is the last question.")
@@ -576,22 +593,31 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def qualify_top(self):
         game = Game.objects.get(code=self.code)
-        if game.start_date == datetime.time(13, 30):
-            team_ids = list(
-                GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
-                .order_by("-score", "team__name")
-                .values_list("team_id", flat=True)[:2]
+
+        # Par défaut, une seule équipe est qualifiée.
+        number_to_qualify = 1
+
+        if game.start_date is not None:
+            game_time = timezone.localtime(game.start_date).time()
+
+            # À 13h30, deux équipes sont qualifiées.
+            if game_time == datetime.time(13, 30):
+                number_to_qualify = 2
+
+        team_ids = list(
+            GameTeam.objects.filter(
+                game=game,
+                team__is_qualified=False,
             )
-            Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
-            return team_ids
-        else:
-            team_ids = list(
-                GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
-                .order_by("-score", "team__name")
-                .values_list("team_id", flat=True)[:1]
-            )
-            Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
-            return team_ids
+            .order_by("-score", "team__name")
+            .values_list("team_id", flat=True)[:number_to_qualify]
+        )
+
+        Team.objects.filter(
+            pk__in=team_ids
+        ).update(is_qualified=True)
+
+        return team_ids
 
     @database_sync_to_async
     def actual_question(self):
@@ -763,15 +789,21 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game_team = _get_game_team(self.code, self.user, username)
 
         game = Game.objects.select_related("question_timer").get(code=self.code)
-
         timer = game.question_timer
+
+        if timer is None:
+            return
+
         timer.record_answer(game_team)
 
         multiplier = streak_value.get(game_team.streak + 1, 1.15)
         points = QUESTION_POINT_VALUE * multiplier
-        if self.current_pool_number() == 1:
+
+        pool_number = _current_pool_number(self.code)
+
+        if pool_number == 1:
             game_team.points.inc_pool1_score(points)
-        else:
+        elif pool_number == 2:
             game_team.points.inc_pool2_score(points)
 
         GameTeam.objects.filter(pk=game_team.pk).update(

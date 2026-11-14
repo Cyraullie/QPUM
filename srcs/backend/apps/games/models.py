@@ -193,8 +193,12 @@ class GameTeam(models.Model):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        if self.game.start_date == datetime.time(13, 30):
-            self.points.update(calcul="A")
+        if self.game_id and self.points_id:
+            game_time = timezone.localtime(self.game.start_date).time()
+
+            if game_time == datetime.time(13, 30):
+                self.points.calcul = "A"
+                self.points.save(update_fields=["calcul"])
 
 
 class QuestionTimerAnswer(models.Model):
