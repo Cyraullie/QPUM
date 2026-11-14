@@ -129,7 +129,7 @@ export default function RegisterForm({
         <input
           type="password"
           className="input mb-4"
-          placeholder="Mot de pase"
+          placeholder="Mot de passe"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
