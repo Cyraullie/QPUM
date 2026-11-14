@@ -305,6 +305,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if await self.get_life() <= 0:
             return await self.send_json("no_life", "Game Over, no more life")
 
+        
         question = await self.actual_question()
         ratio = Levenshtein.ratio(
             question.answer.strip().lower(), answer.strip().lower()
@@ -428,15 +429,26 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.group_broadcast(self.group_name, "status", status)
 
     async def send_answer(self):
-        game = await Game.objects.select_related("question_timer").aget(code=self.code)
+        game = await Game.objects.select_related("question_timer").aget(
+            code=self.code
+        )
+
         timer = game.question_timer
         if timer:
             await self.finalize_timer(timer, game)
+
         await self.update_all_scores(await self.counter_questions())
+
         question = await self.actual_question()
 
+        answers = await database_sync_to_async(
+            lambda: list(
+                question.answers.values("id", "answer")
+            )
+        )()
+
         await self.send_leaderboard()
-        await self.group_broadcast(self.group_name, "answer", question.answer)
+        await self.group_broadcast(self.group_name, "answer", answers)
 
     @database_sync_to_async
     def finalize_timer(self, timer, game):
@@ -542,7 +554,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def qualify_top(self):
-        game = Game.objects.get(self.code)
+        game = Game.objects.get(code=self.code)
         if game.start_date == datetime.time(13, 30):
             team_ids = list(
                 GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)

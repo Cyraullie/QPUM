@@ -185,11 +185,16 @@ export default function QuizElements({
                 {question.question}
               </p>
             </div>
-            {showAnswer ? (
+            {showAnswer && revealedAnswer && (
               <div className="bordered bg-success text-center font-black p-4">
-                <p>{revealedAnswer}</p>
+                {revealedAnswer.map((revealed, index) => (
+                  <span key={revealed.id}>
+                    {revealed.answer}
+                    {index < revealedAnswer.length - 1 ? " / " : ""}
+                  </span>
+                ))}
               </div>
-            ) : null}
+            )}
             {superuser || regie ? null : (
               <div className="w-full flex justify-end">
                 <div className="dropdown dropdown-center">
