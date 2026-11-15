@@ -20,8 +20,12 @@ export default function Info() {
       <div className="md:grid md:grid-cols-3">
         <div>
           <h3>Bus</h3>
-          <p className="text-center">Les lignes de bus MBC 701 et 705</p>
-          <p className="text-center">les lignes de bus TL 1 et 31</p>
+          <p className="text-center">Les lignes de bus MBC :</p>
+            <p>701 Saint-Sulpice VD, Parc Scientifique</p>
+            <p>705 Ecublens Vd, EPFL (Bus) ; Ecublens VD, Argand ; Ecublens VD, EPFL Piccard</p>
+          <p className="text-center">les lignes de bus TL </p>
+            <p>1 Ecublens VD, EPFL/Colladon</p>
+            <p>31 Ecublens VD, Argand ; Ecublens VD, UNIL-Sorge</p>
         </div>
         <div>
           <h3>Métro</h3>
