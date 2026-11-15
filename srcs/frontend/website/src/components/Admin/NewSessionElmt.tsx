@@ -94,6 +94,9 @@ export default function NewSessionElmt({ loadData }: { loadData: () => void }) {
             <option value={"15:00 / CE 1 1"}>15:00 - 16:00 / CE 1 1</option>
             <option value={"15:00 / CE 1 3"}>15:00 - 16:00 / CE 1 3</option>
             <option value={"16:30 / CE 1 1"}>16:30 - 17:30 / CE 1 1</option>
+            <option value={"16:30 / CE 1 1"}>11:00 - 12:00 / Test 1 pool</option>
+            <option value={"16:30 / CE 1 1"}>13:30 - 14:30 / Test 2 pool moyenne</option>
+            <option value={"16:30 / CE 1 1"}>15:00 - 16:00 / Test 2 pool max points</option>
           </select>
         </div>
       </div>
@@ -119,7 +122,7 @@ export default function NewSessionElmt({ loadData }: { loadData: () => void }) {
           <p>Combien de pools :</p>
           <div className="flex justify-center pt-2">
             <div className="w-full max-w-xs">
-              <input type="range" min={1} max={start !== "11:00 / CE 1 6" && start !== "16:30 / CE 1 1" ? 2 : 1} value={valLimiter} className="range w-full" onChange={(e) => handleChangeLimiter(Number(e.target.value))} step="1" />
+              <input type="range" min={1} max={start !== "11:00 / CE 1 6" && start !== "16:30 / CE 1 1" && start !== "11:00 - 12:00 / Test 1 pool" ? 2 : 1} value={valLimiter} className="range w-full" onChange={(e) => handleChangeLimiter(Number(e.target.value))} step="1" />
               <div className="flex justify-between px-2.5 mt-2 text-xs w-full">
                 <div className="flex flex-col text-center">
                   <span>|</span>
@@ -150,7 +153,7 @@ export default function NewSessionElmt({ loadData }: { loadData: () => void }) {
         </div>
       </div>
       <div className="flex justify-end pt-4">
-        <button className="btn" onClick={handleCreateSession} disabled={start === "" || ((start !== "11:00 / CE 1 6" && start !== "16:30 / CE 1 1") && selectedPools?.length < 2) || selectedPools.length === 0}>Créer la session</button>
+        <button className="btn" onClick={handleCreateSession} disabled={start === "" || ((start !== "11:00 / CE 1 6" && start !== "16:30 / CE 1 1" && start !== "11:00 - 12:00 / Test 1 pool") && selectedPools?.length < 2) || selectedPools.length === 0}>Créer la session</button>
       </div>
     </div>
   );
