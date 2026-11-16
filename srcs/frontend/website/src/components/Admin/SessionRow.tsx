@@ -37,6 +37,9 @@ export function SessionRow({ session, index, loadData }: { session: sessionT; in
 		  <p>Début : {session.start}</p>
 		  <p>Fin : {session.end}</p>
 		  <p>Salle : {session.room}</p>
+          <p>
+            Nb teams: {session.nb_teams} / {session.max_teams}
+          </p>
 		  <div className="flex gap-1">
 			<p>Liste des pools : </p>
 			{session.pools.map((pool) => {
