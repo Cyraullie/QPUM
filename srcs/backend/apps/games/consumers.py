@@ -532,22 +532,16 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def qualify_top(self):
         game = Game.objects.get(self.code)
+        amount_qualified = 1
         if game.start_date == datetime.time(13, 30):
-            team_ids = list(
-                GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
-                .order_by("-score", "team__name")
-                .values_list("team_id", flat=True)[:2]
-            )
-            Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
-            return team_ids
-        else:
-            team_ids = list(
-                GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
-                .order_by("-score", "team__name")
-                .values_list("team_id", flat=True)[:1]
-            )
-            Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
-            return team_ids
+            amount_qualified = 2
+         team_ids = list(
+            GameTeam.objects.filter(game__code=self.code, team__is_qualified=False)
+            .order_by("-score", "team__name")
+            .values_list("team_id", flat=True)[:amount_qualified]
+        )
+        Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
+        return team_ids
 
     @database_sync_to_async
     def actual_question(self):
