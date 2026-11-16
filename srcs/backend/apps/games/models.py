@@ -2,6 +2,7 @@ from django.db import models
 from apps.questions.models import Pool, Question
 from apps.users.models import Team
 from django.utils import timezone
+import datetime
 # Create your models here.
 
 
@@ -113,15 +114,28 @@ class Game(models.Model):
 class Points(models.Model):
     POINTS_TYPE = [("A", "Average"), ("M", "Maximum")]
 
+    last_point = models.IntegerField(default=0)
     pool1_score = models.IntegerField(default=0)
     pool2_score = models.IntegerField(default=0)
     calcul = models.CharField(max_length=9, choices=POINTS_TYPE, default="M")
 
     def inc_pool1_score(self, inc: int):
         self.pool1_score += inc
+        self.last_point = inc
+        self.save(update_fields=["pool1_score", "last_point"])
 
     def inc_pool2_score(self, inc: int):
         self.pool2_score += inc
+        self.last_point = inc
+        self.save(update_fields=["pool2_score", "last_point"])
+
+    def remove_last_pool1_point(self):
+        self.pool1_score -= self.last_point
+        self.save(update_fields=["pool1_score"])
+
+    def remove_last_pool2_point(self):
+        self.pool2_score -= self.last_point
+        self.save(update_fields=["pool2_score"])
 
     def max_points(self):
         return self.pool1_score + self.pool2_score
@@ -151,6 +165,12 @@ class GameTeam(models.Model):
 
     class Meta:
         unique_together = ("game", "team")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.game.start_date == datetime.time(13, 30):
+            self.points.update(calcul="A")
 
 
 class QuestionTimerAnswer(models.Model):
