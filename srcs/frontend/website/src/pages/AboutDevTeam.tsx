@@ -21,7 +21,10 @@ export default function AboutDevTeam() {
           </a>
         </div>
         <div className="card">
-          <img src="https://avatars.githubusercontent.com/u/19193335?v=4" className="rounded-2xl max-h-20 max-w-20" />
+          <img
+            src="https://avatars.githubusercontent.com/u/19193335?v=4"
+            className="rounded-2xl max-h-20 max-w-20"
+          />
           <p className="card-title">Alex (aka l'autre Alex)</p>
           <p>Backend, Responsable</p>
           <a
@@ -33,7 +36,10 @@ export default function AboutDevTeam() {
           </a>
         </div>
         <div className="card">
-          <img src="https://avatars.githubusercontent.com/u/155960722?v=4" className="rounded-2xl max-h-20 max-w-20" />
+          <img
+            src="https://avatars.githubusercontent.com/u/155960722?v=4"
+            className="rounded-2xl max-h-20 max-w-20"
+          />
           <p className="card-title">Loïc</p>
           <p>Backend</p>
           <a
@@ -45,7 +51,10 @@ export default function AboutDevTeam() {
           </a>
         </div>
         <div className="card">
-          <img src="https://avatars.githubusercontent.com/u/70378644?v=4" className="rounded-2xl max-h-20 max-w-20" />
+          <img
+            src="https://avatars.githubusercontent.com/u/70378644?v=4"
+            className="rounded-2xl max-h-20 max-w-20"
+          />
           <p className="card-title">Cyril</p>
           <p>Backend</p>
           <a
@@ -57,7 +66,10 @@ export default function AboutDevTeam() {
           </a>
         </div>
         <div className="card">
-          <img src="https://avatars.githubusercontent.com/u/174930278?v=4" className="rounded-2xl max-h-20 max-w-20" />
+          <img
+            src="https://avatars.githubusercontent.com/u/174930278?v=4"
+            className="rounded-2xl max-h-20 max-w-20"
+          />
           <p className="card-title">Kilian</p>
           <p>Backend</p>
           <a
@@ -69,7 +81,10 @@ export default function AboutDevTeam() {
           </a>
         </div>
         <div className="card mb-4">
-          <img src="https://avatars.githubusercontent.com/u/143078173?v=4" className="rounded-2xl max-h-20 max-w-20" />
+          <img
+            src="https://avatars.githubusercontent.com/u/143078173?v=4"
+            className="rounded-2xl max-h-20 max-w-20"
+          />
           <p className="card-title">Alex (aka Alex l'original)</p>
           <p>Frontend</p>
           <a

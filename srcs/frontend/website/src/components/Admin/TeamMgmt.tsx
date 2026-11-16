@@ -5,7 +5,6 @@ import type { accountT } from "../../utils/type/accountType";
 import ShowingTeam from "./ShowingTeam";
 import { leaderList } from "../../api/team";
 
-
 export default function TeamMgmt() {
   const [accountList, setAccountList] = useState<accountT[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -57,7 +56,9 @@ export default function TeamMgmt() {
         <NavLink to={"/admin"} className="btn absolute">
           <FaArrowLeft />
         </NavLink>
-        <h1 className="w-full justify-center text-center">Gestion des équipes</h1>
+        <h1 className="w-full justify-center text-center">
+          Gestion des équipes
+        </h1>
       </div>
       <p className="text-warning p-4">
         Nombre d'équipes qualifiées : {nbQualifiedTeam}

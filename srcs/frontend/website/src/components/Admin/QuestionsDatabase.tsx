@@ -62,18 +62,18 @@ export default function QuestionsDatabase() {
         <NavLink to={"/admin"} className="btn absolute">
           <FaArrowLeft />
         </NavLink>
-        <h1 className="w-full justify-center text-center">Base de données des questions</h1>
+        <h1 className="w-full justify-center text-center">
+          Base de données des questions
+        </h1>
       </div>
-      < div className="flex justify-end p-4">
-        <button className="btn " onClick={handleCreatePool}>Créer un nouveau pool</button>
+      <div className="flex justify-end p-4">
+        <button className="btn " onClick={handleCreatePool}>
+          Créer un nouveau pool
+        </button>
       </div>
-      {
-        pools.map((pool) => {
-          return (
-            <ShowingPool pool={pool} loadData={loadPools}/>
-          );
-        })
-      }
-    </div >
+      {pools.map((pool) => {
+        return <ShowingPool pool={pool} loadData={loadPools} />;
+      })}
+    </div>
   );
 }

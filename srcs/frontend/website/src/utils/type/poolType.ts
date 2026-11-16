@@ -1,6 +1,6 @@
-import { type questionT } from "./questionType"
+import { type questionT } from "./questionType";
 
 export type poolT = {
-	id: number,
-	questions: questionT[]
-}
+  id: number;
+  questions: questionT[];
+};

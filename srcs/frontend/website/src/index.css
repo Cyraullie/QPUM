@@ -1,107 +1,105 @@
 @import "tailwindcss";
 @plugin "daisyui";
 
-
 @plugin "daisyui/theme" {
-	name: "light";
-	default: true;
-	prefersdark: true;
-	color-scheme: "light";
-	--color-start-gradient: #140057;
-	--color-base-100: oklch(26.7% 0.095 283.762);
-	--color-base-200: #0e0135;
-	--color-base-300: oklch(6.7% 0.095 283.762);
-	--color-base-content: #DDD6FF;
-	--color-primary: #A40F50;
-	--color-primary-content: #DDD6FF;
-	--color-secondary: #8678da;
-	--color-secondary-content: #DDD6FF;
-	--color-accent: #DDD6FF;
-	--color-accent-content: #090019;
-	--color-neutral: #090019;
-	--color-neutral-content: #DDD6FF;
-	--color-info: #40023f;
-	--color-info-content: #DDD6FF;
-	--color-success: #419985;
-	--color-success-content: #090019;
-	--color-warning: #ffd63c;
-	--color-warning-content: #090019;
-	--color-error: #A40F50;
-	--color-error-content: #090019;
-	--radius-selector: 2rem;
-	--radius-field: 1rem;
-	--radius-box: 1rem;
-	--size-selector: 0.25rem;
-	--size-field: 0.25rem;
-	--border: 2px;
-	--depth: 1;
-	--noise: 0;
-}
-
-
-@font-face {
-	font-family: "Kimberley";
-	src: url("../static/font/KimberleyBl.otf") format("truetype");
+  name: "light";
+  default: true;
+  prefersdark: true;
+  color-scheme: "light";
+  --color-start-gradient: #140057;
+  --color-base-100: oklch(26.7% 0.095 283.762);
+  --color-base-200: #0e0135;
+  --color-base-300: oklch(6.7% 0.095 283.762);
+  --color-base-content: #ddd6ff;
+  --color-primary: #a40f50;
+  --color-primary-content: #ddd6ff;
+  --color-secondary: #8678da;
+  --color-secondary-content: #ddd6ff;
+  --color-accent: #ddd6ff;
+  --color-accent-content: #090019;
+  --color-neutral: #090019;
+  --color-neutral-content: #ddd6ff;
+  --color-info: #40023f;
+  --color-info-content: #ddd6ff;
+  --color-success: #419985;
+  --color-success-content: #090019;
+  --color-warning: #ffd63c;
+  --color-warning-content: #090019;
+  --color-error: #a40f50;
+  --color-error-content: #090019;
+  --radius-selector: 2rem;
+  --radius-field: 1rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 1;
+  --noise: 0;
 }
 
 @font-face {
-	font-family: "JetBrains Mono";
-	src: url("../static/font/JetBrainsMono-VariableFont_wght.ttf") format("truetype");
+  font-family: "Kimberley";
+  src: url("../static/font/KimberleyBl.otf") format("truetype");
 }
 
 @font-face {
-	font-family: "DM Serif Display";
-	src: url("../static/font/DMSerifDisplay-Italic.ttf") format("truetype");
+  font-family: "JetBrains Mono";
+  src: url("../static/font/JetBrainsMono-VariableFont_wght.ttf")
+    format("truetype");
+}
+
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("../static/font/DMSerifDisplay-Italic.ttf") format("truetype");
 }
 
 @layer base {
+  body {
+    font-family: "JetBrains Mono";
+    @apply text-justify bg-base-200;
+  }
 
-	body {
-		font-family: "JetBrains Mono";
-		@apply text-justify bg-base-200;
-	}
+  footer {
+    flex: 0;
+  }
 
-	footer {
-		flex: 0;
-	}
+  h1 {
+    font-family: "DM Serif Display";
+    @apply text-5xl text-center my-6 tracking-wider max-md:text-3xl;
+  }
 
-	h1 {
-		font-family: "DM Serif Display";
-		@apply text-5xl text-center my-6 tracking-wider max-md:text-3xl;
-	}
+  h2 {
+    font-family: "Kimberley";
+    @apply text-3xl text-center my-4 max-md:text-2xl;
+  }
 
-	h2 {
-		font-family: "Kimberley";
-		@apply text-3xl text-center my-4 max-md:text-2xl;
-	}
+  h3 {
+    font-family: "Kimberley";
+    @apply text-2xl text-center my-4 max-md:text-xl;
+  }
 
-	h3 {
-		font-family: "Kimberley";
-		@apply text-2xl text-center my-4 max-md:text-xl;
-	}
+  h4 {
+    font-family: "Kimberley";
+    @apply text-xl text-center max-md:text-lg;
+  }
 
-	h4 {
-		font-family: "Kimberley";
-		@apply text-xl text-center max-md:text-lg;
-	}
+  .page-content {
+    @apply mx-26 mt-20 max-md:mx-12;
+  }
 
-	.page-content {
-		@apply mx-26 mt-20 max-md:mx-12;
-	}
-
-	.card {
-		@apply border border-accent w-80 bg-base-300 flex flex-col items-center gap-1 p-5;
-	}
+  .card {
+    @apply border border-accent w-80 bg-base-300 flex flex-col items-center gap-1 p-5;
+  }
 }
 
 @utility btn {
-	@apply btn-secondary border-hidden;
+  @apply btn-secondary border-hidden;
 }
 
 .btn-nav {
-	@apply btn-ghost;
+  @apply btn-ghost;
 }
 
 .bordered {
-	@apply border-3 border-base-300 rounded-2xl;
+  @apply border-3 border-base-300 rounded-2xl;
 }

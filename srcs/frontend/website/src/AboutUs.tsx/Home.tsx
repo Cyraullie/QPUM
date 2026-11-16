@@ -1,4 +1,4 @@
-import Countdown from "../components/Home/Countdown"
+import Countdown from "../components/Home/Countdown";
 import Subscription from "../components/Home/Registration";
 
 export default function Home() {
@@ -28,9 +28,7 @@ export default function Home() {
         </div>
         <div id="asso" className="asso pt-20">
           <h2>L'association</h2>
-          <p>
-            CQFD assoc de maths
-          </p>
+          <p>CQFD assoc de maths</p>
           <h3>Le comité</h3>
           <div className="h-80 carousel rounded-box">
             <div className="carousel-item">
@@ -95,7 +93,9 @@ export default function Home() {
             <div className="w-1/2">
               <h3>Contactez nous à</h3>
               <p className="w-full text-center">
-                <a href="mailto:questionspourunmajorant@gmail.com">questionspourunmajorant@gmail.com</a>
+                <a href="mailto:questionspourunmajorant@gmail.com">
+                  questionspourunmajorant@gmail.com
+                </a>
               </p>
             </div>
             <p className="text-center w-1/2">
@@ -111,7 +111,7 @@ export default function Home() {
             </p>
           </div>
         </div>
-      </div >
+      </div>
     </div>
   );
 }
