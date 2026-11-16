@@ -1,5 +1,5 @@
 import { useState, type Dispatch, type SetStateAction } from "react";
-import {login} from "../../api/auth";
+import { login } from "../../api/auth";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuthUser } from "../../api/context/AuthContext";
 
@@ -24,16 +24,11 @@ export default function LoginForm({
     }
 
     try {
-      await login(
-        username,
-        password,
-      );
-      await reload()
+      await login(username, password);
+      await reload();
       setFailure(false);
 
-      window.dispatchEvent(
-        new Event("authChange")
-      );
+      window.dispatchEvent(new Event("authChange"));
 
       setLogin(true);
 
@@ -52,16 +47,16 @@ export default function LoginForm({
     }
   }
 
-
   return (
     <fieldset className="fieldset bg-base-100 bordered w-xs p-4 mx-auto">
       <legend className="fieldset-legend">Connexion</legend>
-      <form className="flex flex-col"
-          onSubmit={(e) => {
-            e.preventDefault();
-            checkAndSend();
-          }}
-        >
+      <form
+        className="flex flex-col"
+        onSubmit={(e) => {
+          e.preventDefault();
+          checkAndSend();
+        }}
+      >
         {failure ? (
           <p className="text-error text-center">{errMessage}</p>
         ) : null}
@@ -83,15 +78,12 @@ export default function LoginForm({
           onChange={(e) => setPassword(e.target.value)}
         />
 
-        <button
-          type="submit"
-          className="btn mt-4 mx-auto mb-4"
-        >
+        <button type="submit" className="btn mt-4 mx-auto mb-4">
           Connexion
         </button>
       </form>
       <p className="link text-center my-2" onClick={() => setLogin(false)}>
-        Pas encore de compte? Crée toi en un!
+        Pas encore de compte? Crée t'en un!
       </p>
     </fieldset>
   );
