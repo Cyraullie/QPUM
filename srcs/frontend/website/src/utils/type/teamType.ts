@@ -1,6 +1,6 @@
 export type teamT = {
   id: number;
   name: string;
-  nb_member: number;
+  nb_members: number;
   is_valid: boolean;
 };

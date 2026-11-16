@@ -273,7 +273,9 @@ export default function Team() {
                             : " border-t-2 border-base-200")
                         }
                       >
-                        <p className="flex items-center p-2">{team.name}</p>
+                        <p className="flex items-center p-2">
+                          {team.name} {team.nb_members} / 4
+                        </p>
                         <button
                           className="btn"
                           onClick={() => handleJoinTeam(team.id)}

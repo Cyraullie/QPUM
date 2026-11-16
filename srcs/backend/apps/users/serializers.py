@@ -60,7 +60,7 @@ class UserSerializer(serializers.ModelSerializer):
         return instance
 
 class TeamSerializer(serializers.ModelSerializer):
-    nb_members = serializers.SerializerMethodField()
+    nb_members = serializers.ReadOnlyField(source="accepted_members_count")
     class Meta:
         model = Team
         fields = [
@@ -75,9 +75,6 @@ class TeamSerializer(serializers.ModelSerializer):
             "id": {"read_only": True},
             "is_qualified": {"read_only": True},
         }
-        
-    def get_nb_members(self, obj):
-        return obj.members.filter(is_accepted=True).count()
     
     def create(self, validated_data):
         team = Team(**validated_data)
