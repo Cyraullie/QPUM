@@ -211,7 +211,14 @@ export default function Team() {
                 <p>Voici celles auxquelles tu t'es inscrit.e.</p>
                 <div className="px-4">
                   {teamsPending.map((pending: pendingT) => {
-                    return <li>{pending.name}</li>;
+                    return (
+                      <div key={pending.id} className="flex items-center gap-2">
+                        <li>{pending.name}</li>
+                        <button className="btn" onClick={handleLeaveMember}>
+                          <FaXmark />
+                        </button>
+                      </div>
+                    );
                   })}
                 </div>
               </div>
