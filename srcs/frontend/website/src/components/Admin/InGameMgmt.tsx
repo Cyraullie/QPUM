@@ -64,7 +64,19 @@ export default function InGameMgmt() {
               <div className="flex items-center justify-between">
                 <p>Horaire : {session.start} - {session.end}</p>
                 <p>Salle : {session.room}</p>
-                <NavLink to={"/quiz"} state={{ joined: true, code: session.code, state: session.status }} onClick={() => launchSession(session)} className="btn">
+              <p>
+                Nb teams: {session.nb_teams} / {session.max_teams}
+              </p>
+              <NavLink
+                to={"/quiz"}
+                state={{
+                  joined: true,
+                  code: session.code,
+                  state: session.status,
+                }}
+                onClick={() => launchSession(session)}
+                className="btn"
+              >
                   Lancer la session
                 </NavLink>
               </div>
