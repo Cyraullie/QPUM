@@ -2,6 +2,7 @@ from django.db import models
 from apps.questions.models import Pool, Question
 from apps.users.models import Team
 from django.utils import timezone
+import datetime
 # Create your models here.
 
 
@@ -44,24 +45,48 @@ class QuestionTimer(models.Model):
         return answer, created
 
     def finalize(self, game, points_by_rank=(3, 2, 1)):
-        answers = self.answers.select_related("game_team").order_by("answered_at", "id")
+        pool_ids = list(
+            game.pools.order_by("id").values_list("id", flat=True)
+        )
 
-        answered_ids = set(answers.values_list("game_team_id", flat=True))
+        try:
+            pool_number = pool_ids.index(self.question.pool_id) + 1
+        except ValueError:
+            raise ValueError(
+                "La pool de cette question n'appartient pas à cette partie."
+            )
 
-        # Donner des points aux 3 premières équipes
+        answers = self.answers.select_related(
+            "game_team",
+            "game_team__points"
+        ).order_by("answered_at", "id")
+
+        answered_ids = set(
+            answers.values_list("game_team_id", flat=True)
+        )
+
+        # Donner des points aux trois premières équipes
         for rank, answer in enumerate(answers[:3]):
-            answer.game_team.points += points_by_rank[rank]
-            answer.game_team.save(update_fields=["points"])
+            points = answer.game_team.points
+            increment = points_by_rank[rank]
+
+            if pool_number == 1:
+                points.inc_pool1_score(increment)
+            elif pool_number == 2:
+                points.inc_pool2_score(increment)
+            else:
+                raise ValueError(f"Numéro de pool non géré : {pool_number}")
 
         # Réinitialiser la streak des équipes qui n'ont pas répondu
-        unanswered_teams = game.game_teams.exclude(id__in=answered_ids)
+        game.game_teams.exclude(
+            id__in=answered_ids
+        ).update(streak=0)
 
-        unanswered_teams.update(streak=0)
-
-        # Réinitialiser le statut de réponse pour la prochaine question
+        # Réinitialiser le statut de réponse
         game.game_teams.update(answered=False)
 
-        QuestionTimerAnswer.objects.filter(question_timer=game.question_timer).delete()
+        # Supprimer les réponses de CE timer
+        self.answers.all().delete()
 
     def remaining_seconds(self, now=None):
         now = now or timezone.now()
@@ -113,15 +138,28 @@ class Game(models.Model):
 class Points(models.Model):
     POINTS_TYPE = [("A", "Average"), ("M", "Maximum")]
 
+    last_point = models.IntegerField(default=0)
     pool1_score = models.IntegerField(default=0)
     pool2_score = models.IntegerField(default=0)
     calcul = models.CharField(max_length=9, choices=POINTS_TYPE, default="M")
 
     def inc_pool1_score(self, inc: int):
         self.pool1_score += inc
+        self.last_point = inc
+        self.save(update_fields=["pool1_score", "last_point"])
 
     def inc_pool2_score(self, inc: int):
         self.pool2_score += inc
+        self.last_point = inc
+        self.save(update_fields=["pool2_score", "last_point"])
+
+    def remove_last_pool1_point(self):
+        self.pool1_score -= self.last_point
+        self.save(update_fields=["pool1_score"])
+
+    def remove_last_pool2_point(self):
+        self.pool2_score -= self.last_point
+        self.save(update_fields=["pool2_score"])
 
     def max_points(self):
         return self.pool1_score + self.pool2_score
@@ -151,6 +189,16 @@ class GameTeam(models.Model):
 
     class Meta:
         unique_together = ("game", "team")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        if self.game_id and self.points_id:
+            game_time = timezone.localtime(self.game.start_date).time()
+
+            if game_time == datetime.time(13, 30):
+                self.points.calcul = "A"
+                self.points.save(update_fields=["calcul"])
 
 
 class QuestionTimerAnswer(models.Model):

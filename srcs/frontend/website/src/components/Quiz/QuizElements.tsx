@@ -38,7 +38,7 @@ export default function QuizElements({
     revealedAnswer !== null,
   );
 
-    const inputsDisabled =
+  const inputsDisabled =
     gameOver ||
     showAnswer ||
     !userStay ||
@@ -178,18 +178,22 @@ export default function QuizElements({
           <div className="col-span-2 flex flex-col">
             <div className="text-right p-4">
               {question.counter_question}/{question.total_questions}
-
             </div>
             <div className="flex bordered w-full p-6 bg-base-100">
               <p className="text-center font-black w-full">
                 {question.question}
               </p>
             </div>
-            {showAnswer ? (
+            {showAnswer && revealedAnswer && (
               <div className="bordered bg-success text-center font-black p-4">
-                <p>{revealedAnswer}</p>
+                {revealedAnswer.map((revealed, index) => (
+                  <span key={revealed.id}>
+                    {revealed.answer}
+                    {index < revealedAnswer.length - 1 ? " / " : ""}
+                  </span>
+                ))}
               </div>
-            ) : null}
+            )}
             {superuser || regie ? null : (
               <div className="w-full flex justify-end">
                 <div className="dropdown dropdown-center">
@@ -339,7 +343,8 @@ export default function QuizElements({
                         <p>
                           {c.game_team.team_name} ({c.username})
                         </p>
-                        {c.complain === "answer_right" && c.wrong_answers?.length ? (
+                        {c.complain === "answer_right" &&
+                        c.wrong_answers?.length ? (
                           <div className="flex flex-col gap-1">
                             <p className="font-bold">Réponses proposées :</p>
                             {c.wrong_answers.map((answer, index) => (

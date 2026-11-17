@@ -1,7 +1,7 @@
-import type { teamT } from "./teamType"
+import type { teamT } from "./teamType";
 
 export type complainT = {
-  username: string,
-  team: teamT,
-  type: string
-}
+  username: string;
+  team: teamT;
+  type: string;
+};

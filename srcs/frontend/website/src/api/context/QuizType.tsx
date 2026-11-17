@@ -50,6 +50,11 @@ export type ComplainData = {
   };
 };
 
+export type RevealedAnswer = {
+  id: number;
+  answer: string;
+};
+
 export type QuizState = {
   question: {
     type: string;
@@ -62,7 +67,7 @@ export type QuizState = {
   leaderboard: LeaderboardData;
   qualify: QualifyData[];
   complains: ComplainData[];
-  answer: string | null; // la vraie réponse, révélée par l'admin
+  answer: RevealedAnswer[] | null;
   answerStatus: "correct" | "incorrect" | "no_life" | null;
   readyCount: number | null;
   error: string | null;

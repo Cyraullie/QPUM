@@ -10,47 +10,40 @@ export default function Quiz() {
   const location = useLocation();
 
   const [yourAccount, setYourAccount] = useState<accountT | null>(null);
-  
-  useEffect(() => {
-	async function loadSession() {
-	  try {
-		const data = await getCurrentUser();
-		setYourAccount(data);
 
-	  } catch (err) {
-		if (err instanceof Error) {
-			console.error(err)
-		}
-	  }
-	}
-	loadSession();
+  useEffect(() => {
+    async function loadSession() {
+      try {
+        const data = await getCurrentUser();
+        setYourAccount(data);
+      } catch (err) {
+        if (err instanceof Error) {
+          console.error(err);
+        }
+      }
+    }
+    loadSession();
   }, []);
-  
+
   const superuser = yourAccount?.is_superuser ?? false;
   const regie = yourAccount?.is_regie ?? false;
 
   // Code utilisé pour la connexion WebSocket
   const [activeCode, setActiveCode] = useState<string | null>(
-    location.state?.code ?? null
+    location.state?.code ?? null,
   );
-  
+
   // Code actuellement écrit dans l'input
   const [codeInput, setCodeInput] = useState("");
 
-  const {
-    isConnected,
-    state,
-    sendJson,
-    resolveComplain
-  } = useGameSocket(activeCode);
+  const { isConnected, state, sendJson, resolveComplain } =
+    useGameSocket(activeCode);
 
   useEffect(() => {
-	if (yourAccount?.is_superuser)
-		return
-	//TODO Fix that when player want join and they cant the page reload infinitly
-	if (state?.error != null)
-		setActiveCode("")
-  }, [activeCode, state])
+    if (yourAccount?.is_superuser) return;
+    //TODO Fix that when player want join and they cant the page reload infinitly
+    if (state?.error != null) setActiveCode("");
+  }, [activeCode, state]);
 
   function handleSessionCode() {
     if (!codeInput.trim()) return;
@@ -67,7 +60,7 @@ export default function Quiz() {
           code={activeCode}
           sendJson={sendJson}
           quizState={state}
-      		resolveComplain={resolveComplain}
+          resolveComplain={resolveComplain}
         />
       ) : (
         <>
@@ -96,10 +89,7 @@ export default function Quiz() {
                   onChange={(e) => setCodeInput(e.target.value)}
                 />
 
-                <button
-                  className="btn join-item"
-                  onClick={handleSessionCode}
-                >
+                <button className="btn join-item" onClick={handleSessionCode}>
                   Rejoindre
                 </button>
               </div>

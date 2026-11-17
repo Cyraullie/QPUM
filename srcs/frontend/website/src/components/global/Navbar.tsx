@@ -25,41 +25,35 @@ export default function Navbar() {
 
     checkLogin();
 
-    window.addEventListener(
-      "authChange",
-      checkLogin
-    );
-
+    window.addEventListener("authChange", checkLogin);
 
     return () => {
-      window.removeEventListener(
-        "authChange",
-        checkLogin
-      );
+      window.removeEventListener("authChange", checkLogin);
     };
-
   }, []);
-
 
   async function logout_caller() {
     try {
       await logout();
-    } catch {
-    }
+    } catch {}
 
     setLoggedIn(false);
 
-    window.dispatchEvent(
-      new Event("authChange")
-    );
+    window.dispatchEvent(new Event("authChange"));
   }
 
   return (
     <div className="navbar bg-base-300 shadow-sm  min-h-16 h-16 fixed top-0 z-100">
       <div className="navbar-start">
-        <NavLink to="/" className="btn-nav text-xl text-center flex items-center">
+        <NavLink
+          to="/"
+          className="btn-nav text-xl text-center flex items-center"
+        >
           <img src="/icon/qpum2.webp" className="h-10 max-md:h-5 ml-2"></img>
-          <p style={{ fontFamily: "DM Serif Display" }} className="pl-3 pt-1 whitespace-nowrap">
+          <p
+            style={{ fontFamily: "DM Serif Display" }}
+            className="pl-3 pt-1 whitespace-nowrap"
+          >
             Questions pour un MAjorant
           </p>
         </NavLink>
@@ -71,7 +65,10 @@ export default function Navbar() {
               <div tabIndex={0} role="button" className="btn-ghost">
                 QPUM <MdKeyboardArrowDown className="inline" />
               </div>
-              <ul tabIndex={-1} className="dropdown-content menu bg-base-300 rounded-box z-1 w-52 p-2 shadow-sm">
+              <ul
+                tabIndex={-1}
+                className="dropdown-content menu bg-base-300 rounded-box z-1 w-52 p-2 shadow-sm"
+              >
                 <li>
                   <NavHashLink to="/#event">L'événement</NavHashLink>
                 </li>
@@ -88,13 +85,13 @@ export default function Navbar() {
               </ul>
             </div>
           </li>
-          {loggedIn ?
+          {loggedIn ? (
             <>
-              {yourAccount?.is_superuser || yourAccount?.is_regie ?
+              {yourAccount?.is_superuser || yourAccount?.is_regie ? (
                 <li>
                   <NavLink to="/admin">Admin</NavLink>
                 </li>
-                :
+              ) : (
                 <>
                   <li>
                     <NavLink to="/quiz">Quiz</NavLink>
@@ -103,13 +100,13 @@ export default function Navbar() {
                     <NavLink to="/team">Équipe</NavLink>
                   </li>
                 </>
-              }
+              )}
 
               <li>
                 <NavLink to="/profile">Profil</NavLink>
               </li>
             </>
-            : null}
+          ) : null}
           <li>
             <NavLink to="/info">Informations pratiques</NavLink>
           </li>
@@ -167,7 +164,9 @@ export default function Navbar() {
               <a>QPUM</a>
               <ul className="p-2">
                 <li>
-                  <NavHashLink to={"/#event"} smooth>L'événement</NavHashLink>
+                  <NavHashLink to={"/#event"} smooth>
+                    L'événement
+                  </NavHashLink>
                 </li>
                 <li>
                   <NavHashLink to={"/#lastEvents"} smooth>
@@ -181,13 +180,13 @@ export default function Navbar() {
                 </li>
               </ul>
             </li>
-            {loggedIn ?
+            {loggedIn ? (
               <>
-                {yourAccount?.is_superuser || yourAccount?.is_regie ?
+                {yourAccount?.is_superuser || yourAccount?.is_regie ? (
                   <li>
                     <NavLink to="/admin">Admin</NavLink>
                   </li>
-                  :
+                ) : (
                   <>
                     <li>
                       <NavLink to="/quiz">Quiz</NavLink>
@@ -196,13 +195,13 @@ export default function Navbar() {
                       <NavLink to="/team">Équipe</NavLink>
                     </li>
                   </>
-                }
+                )}
 
                 <li>
                   <NavLink to="/profile">Profil</NavLink>
                 </li>
               </>
-              : null}
+            ) : null}
             <li>
               <NavLink to="/info">Informations pratiques</NavLink>
             </li>
@@ -212,6 +211,6 @@ export default function Navbar() {
           </ul>
         </div>
       </div>
-    </div >
+    </div>
   );
 }

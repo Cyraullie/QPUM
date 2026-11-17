@@ -3,12 +3,19 @@ import type { sessionT } from "../../utils/type/sessionType";
 import { FaXmark } from "react-icons/fa6";
 import { delSession } from "../../api/session";
 
-
-export function SessionRow({ session, index, loadData }: { session: sessionT; index: number, loadData:() => void }) {
+export function SessionRow({
+  session,
+  index,
+  loadData,
+}: {
+  session: sessionT;
+  index: number;
+  loadData: () => void;
+}) {
   const deleteModalRef = useRef<HTMLDialogElement>(null);
-  async function handleDeleteSession(session_id:number) {
-	await delSession(session_id)
-	loadData()
+  async function handleDeleteSession(session_id: number) {
+    await delSession(session_id);
+    loadData();
   }
 
   return (
@@ -37,6 +44,9 @@ export function SessionRow({ session, index, loadData }: { session: sessionT; in
 		  <p>Début : {session.start}</p>
 		  <p>Fin : {session.end}</p>
 		  <p>Salle : {session.room}</p>
+          <p>
+            Nb teams: {session.nb_teams} / {session.max_teams}
+          </p>
 		  <div className="flex gap-1">
 			<p>Liste des pools : </p>
 			{session.pools.map((pool) => {

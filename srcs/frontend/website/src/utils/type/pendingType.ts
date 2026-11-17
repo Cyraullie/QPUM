@@ -1,4 +1,4 @@
 export type pendingT = {
-  id: number,
-  name: string
-}
+  id: number;
+  name: string;
+};

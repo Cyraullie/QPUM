@@ -185,18 +185,19 @@ export default function Team() {
                           </div>
                         )}
                       </div>
-                      <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
-                        <p className="text-sm">
-                          <strong>⚠️ Attention :</strong> Une équipe doit
-                          compter au minimum 3 membres acceptés pour participer
-                          aux sessions. Si elle passe sous ce seuil, elle sera
-                          automatiquement désinscrite de toutes les sessions
-                          auxquelles elle était inscrite.
-                        </p>
-                      </div>
                     </>
                   );
                 })}
+                
+                  <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
+                    <p className="text-sm">
+                      <strong>⚠️ Attention :</strong> Une équipe doit
+                      compter au minimum 3 membres acceptés pour participer
+                      aux sessions. Si elle passe sous ce seuil, elle sera
+                      automatiquement désinscrite de toutes les sessions
+                      auxquelles elle était inscrite.
+                    </p>
+                  </div>
               </div>
             </div>
           </div>
@@ -210,7 +211,14 @@ export default function Team() {
                 <p>Voici celles auxquelles tu t'es inscrit.e.</p>
                 <div className="px-4">
                   {teamsPending.map((pending: pendingT) => {
-                    return <li>{pending.name}</li>;
+                    return (
+                      <div key={pending.id} className="flex items-center gap-2">
+                        <li>{pending.name}</li>
+                        <button className="btn" onClick={handleLeaveMember}>
+                          <FaXmark />
+                        </button>
+                      </div>
+                    );
                   })}
                 </div>
               </div>
@@ -278,6 +286,7 @@ export default function Team() {
                         </p>
                         <button
                           className="btn"
+                          disabled={team.is_member}
                           onClick={() => handleJoinTeam(team.id)}
                         >
                           Joindre

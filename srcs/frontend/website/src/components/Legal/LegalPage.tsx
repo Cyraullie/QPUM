@@ -21,9 +21,15 @@ export function LegalPage({
           aria-label="Documents légaux"
           className="flex flex-wrap gap-4 mt-12 pt-6 border-t-2 border-base-200 text-sm"
         >
-          <NavLink to="/terms" className="link">Conditions d'utilisation</NavLink>
-          <NavLink to="/privacy" className="link">Politique de confidentialité</NavLink>
-          <NavLink to="/cookies" className="link">Politique des cookies</NavLink>
+          <NavLink to="/terms" className="link">
+            Conditions d'utilisation
+          </NavLink>
+          <NavLink to="/privacy" className="link">
+            Politique de confidentialité
+          </NavLink>
+          <NavLink to="/cookies" className="link">
+            Politique des cookies
+          </NavLink>
         </nav>
       </div>
     </div>

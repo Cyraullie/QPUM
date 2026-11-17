@@ -130,12 +130,12 @@ def list_open_teams(request):
 	    member_count__lt=4
 	)
 	
-	return Response(TeamSerializer(teams, many=True).data, status=200)
+	return Response(TeamSerializer(teams, many=True, context={"request": request}).data, status=200)
 
 @permission_classes([IsSuperUser, IsEmailVerified])
 def list_all_teams(request):
 	teams = Team.objects.all()
-	return Response(TeamSerializer(teams, many=True).data, status=200)
+	return Response(TeamSerializer(teams, many=True, context={"request": request}).data, status=200)
 
 @api_view(["PATCH"])
 @permission_classes([IsAuthenticated, IsEmailVerified])
