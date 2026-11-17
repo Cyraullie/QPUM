@@ -2,20 +2,19 @@ import { useState, useEffect } from "react";
 import { FaArrowLeft } from "react-icons/fa";
 import { NavLink } from "react-router";
 import type { sessionT } from "../../utils/type/sessionType";
-import {changeStatusSession, getSessionList} from "../../api/session";
+import { changeStatusSession, getSessionList } from "../../api/session";
 
 export default function InGameMgmt() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [sessions, setSessions] = useState<sessionT[] | null>(null);
-  
+
   useEffect(() => {
     async function loadSession() {
       try {
         setError("");
         const data = await getSessionList();
         setSessions(data);
-
       } catch (err) {
         if (err instanceof Error) {
           setError(err.message);
@@ -27,26 +26,25 @@ export default function InGameMgmt() {
     loadSession();
   }, []);
 
-  async function launchSession(session:sessionT) {
-	if (session.status == "C")
-		await changeStatusSession(session.id, "O");
+  async function launchSession(session: sessionT) {
+    if (session.status == "C") await changeStatusSession(session.id, "O");
   }
 
   if (loading) {
-		return (
-			<div className="page-content">
-				<p>Chargement...</p>
-			</div>
-		);
-	}
+    return (
+      <div className="page-content">
+        <p>Chargement...</p>
+      </div>
+    );
+  }
 
-	if (error || !sessions) {
-		return (
-			<div className="page-content">
-				<p>{"Impossible de charger la liste des sessions"}</p>
-			</div>
-		);
-	}
+  if (error || !sessions) {
+    return (
+      <div className="page-content">
+        <p>{"Impossible de charger la liste des sessions"}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="page-content">
@@ -54,7 +52,9 @@ export default function InGameMgmt() {
         <NavLink to={"/admin"} className="btn absolute">
           <FaArrowLeft />
         </NavLink>
-        <h1 className="w-full justify-center text-center">Lancer une session</h1>
+        <h1 className="w-full justify-center text-center">
+          Lancer une session
+        </h1>
       </div>
       {
         sessions.map((session) => {
@@ -77,13 +77,12 @@ export default function InGameMgmt() {
                 onClick={() => launchSession(session)}
                 className="btn"
               >
-                  Lancer la session
-                </NavLink>
-              </div>
+                Lancer la session
+              </NavLink>
             </div>
-          );
-        })
-      }
+          </div>
+        );
+      })}
     </div>
   );
 }

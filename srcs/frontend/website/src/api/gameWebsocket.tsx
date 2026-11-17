@@ -8,10 +8,10 @@ import host from "./api";
 export function useGameSocket(gameCode: string | null) {
   const navigate = useNavigate();
   const [state, dispatch] = useReducer(quizReducer, initialQuizState);
-	const { default: useWebSocket = useWebSocketModule } =
-		useWebSocketModule as unknown as {
-		default: typeof useWebSocketModule;
-		};
+  const { default: useWebSocket = useWebSocketModule } =
+    useWebSocketModule as unknown as {
+      default: typeof useWebSocketModule;
+    };
   const { sendJsonMessage, readyState, lastJsonMessage } = useWebSocket(
     gameCode ? `${host.ws}session/${gameCode}/` : null,
     {
@@ -32,7 +32,7 @@ export function useGameSocket(gameCode: string | null) {
       },
       onOpen: () => console.log("WebSocket connecté"),
       onClose: (event) => console.log("WebSocket fermé", event.code),
-    }
+    },
   );
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function useGameSocket(gameCode: string | null) {
   function resolveComplain(
     username: string,
     complain: string,
-    choice: "accepted" | "refused"
+    choice: "accepted" | "refused",
   ) {
     sendJson("resolve", { username, choice });
     dispatch({ type: "REMOVE_COMPLAIN", payload: { username, complain } });

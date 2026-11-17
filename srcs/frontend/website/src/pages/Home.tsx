@@ -1,5 +1,5 @@
 import Edition2024 from "../components/Home/Edition2024";
-import Countdown from "../components/Home/Countdown"
+import Countdown from "../components/Home/Countdown";
 import Edition2025 from "../components/Home/Edition2025";
 import { FaInstagram } from "react-icons/fa";
 import Registration from "../components/Home/Registration";
@@ -14,7 +14,9 @@ export default function Home() {
       <div className="mx-26 max-md:mx-12">
         <div id="event" className="pt-20">
           <h1>L'événement</h1>
-          <h2 className="py-8">Le grand tournoi de culture générale de l'EPFL</h2>
+          <h2 className="py-8">
+            Le grand tournoi de culture générale de l'EPFL
+          </h2>
           <div className="md:grid md:grid-cols-2 md:gap-20">
             <div className="w-full flex flex-col">
               <h3>Réservez la date</h3>
@@ -44,13 +46,19 @@ export default function Home() {
           <div className="w-full">
             <h3>Adresse email</h3>
             <p className="w-full text-center pt-4">
-              <a href="mailto:qpum.epfl@epfl.ch" className="link-hover">qpum.epfl@epfl.ch</a>
+              <a href="mailto:qpum.epfl@epfl.ch" className="link-hover">
+                qpum.epfl@epfl.ch
+              </a>
             </p>
           </div>
           <div className="w-full max-md:pt-8">
             <h3>Réseau social</h3>
             <div className="w-full flex justify-center pt-4">
-              <a className="text-xl scale-200 hover:scale-210" href="https://www.instagram.com/qpum_epfl/" target="_blank">
+              <a
+                className="text-xl scale-200 hover:scale-210"
+                href="https://www.instagram.com/qpum_epfl/"
+                target="_blank"
+              >
                 <FaInstagram />
               </a>
             </div>
@@ -71,6 +79,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-    </div >
+    </div>
   );
 }

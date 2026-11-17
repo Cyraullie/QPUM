@@ -5,25 +5,24 @@ import { useState, useEffect } from "react";
 import type { accountT } from "../../utils/type/accountType";
 import { getAccountList } from "../../api/account";
 
-
 export default function AccountMgmt() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [accounts, setAccounts] = useState<accountT[] | null>(null);
 
   async function loadAccounts() {
-	try {
-	setError("");
-	const data = await getAccountList();
-	setAccounts(data);
-	} catch (err) {
-	if (err instanceof Error) {
-		setError(err.message);
-	}
-	} finally {
-	setLoading(false);
-	}
-}
+    try {
+      setError("");
+      const data = await getAccountList();
+      setAccounts(data);
+    } catch (err) {
+      if (err instanceof Error) {
+        setError(err.message);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }
 
   useEffect(() => {
     loadAccounts();
@@ -64,8 +63,12 @@ export default function AccountMgmt() {
         </thead>
         <tbody className="bg-base-100">
           {accounts.map((account) => (
-            <ShowingAccount key={account.id} account={account} loadData={loadAccounts} />
-          ))}          
+            <ShowingAccount
+              key={account.id}
+              account={account}
+              loadData={loadAccounts}
+            />
+          ))}
         </tbody>
       </table>
     </div>
