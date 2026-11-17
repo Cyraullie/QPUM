@@ -32,19 +32,73 @@ jobs:
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
           script: |
+            set -e
+
             cd /home/ubuntu/QPUM/
 
             git fetch origin
             git checkout dev
             git reset --hard origin/dev
 
-            if docker compose -f ./srcs/docker-compose.yml --env-file "./srcs/secrets/.env"  exec -T backend uv run manage.py migrate; then
-              echo "Migrations applied successfully"
-              make serv-build
+            COMPOSE="docker compose --profile serv -f ./srcs/docker-compose.yml --env-file ./srcs/secrets/.env"
+
+            # Backup database before migrations
+            BACKUP_DIR="/home/ubuntu/QPUM/backups"
+            TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
+            BACKUP_SQL="$BACKUP_DIR/qpum_$TIMESTAMP.sql"
+            BACKUP_FILE="$BACKUP_SQL.gz"
+
+            mkdir -p "$BACKUP_DIR"
+            chmod 700 "$BACKUP_DIR"
+
+            echo "Creating database backup..."
+
+            if ! $COMPOSE exec -T mariadb sh -c '
+                DB_NAME="$MYSQL_DATABASE"
+                DB_PASS="$MYSQL_ROOT_PASSWORD"
+
+                if [ -z "$DB_NAME" ] || [ -z "$DB_PASS" ]; then
+                    echo "Database credentials not found" >&2
+                    exit 1
+                fi
+
+                exec mariadb-dump \
+                    --user=root \
+                    --password="$DB_PASS" \
+                    --single-transaction \
+                    --routines \
+                    --triggers \
+                    --events \
+                    "$DB_NAME"
+            ' > "$BACKUP_SQL"; then
+                rm -f "$BACKUP_SQL"
+                echo "Backup failed. Deployment aborted."
+                exit 1
+            fi
+
+            chmod 600 "$BACKUP_SQL"
+
+            if [ ! -s "$BACKUP_SQL" ]; then
+                echo "Backup is empty. Deployment aborted."
+                rm -f "$BACKUP_SQL"
+                exit 1
+            fi
+
+            gzip "$BACKUP_SQL"
+            gzip -t "$BACKUP_FILE"
+
+            echo "Backup created successfully: $BACKUP_FILE"
+
+            # Apply migrations
+            if $COMPOSE exec -T backend uv run manage.py migrate; then
+                echo "Migrations applied successfully"
+                make serv-build
             else
-              echo "Migration failed, performing full reset"
-              make fclean
-              make serv-build
+                echo "❌ Migration failed."
+                echo "Database backup available at:"
+                echo "$BACKUP_FILE"
+                echo "Deployment aborted. Database has been preserved."
+                exit 1
             fi
 
       - name: Normal deploy
@@ -55,6 +109,8 @@ jobs:
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
           script: |
+            set -e
+
             cd /home/ubuntu/QPUM/
 
             git fetch origin

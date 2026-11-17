@@ -109,10 +109,11 @@ function BuzzerRules({
         ]}
       />
       <p>
-        15 questions seront posées tour à tour, chaque équipe dispose d’un buzzer pour y répondre.
-        L’équipe qui buzz le plus rapidement a le droit de répondre. Quand vous buzzez, vous avez
-        une limite de 5 secondes pour proposer une réponse, dans le cas échéant vous perdez la
-        main. Une fois votre proposition faite, vous ne pourrez plus changer.
+        15 questions seront posées tour à tour, chaque équipe dispose d’un
+        buzzer pour y répondre. L’équipe qui buzz le plus rapidement a le droit
+        de répondre. Quand vous buzzez, vous avez une limite de 5 secondes pour
+        proposer une réponse, dans le cas échéant vous perdez la main. Une fois
+        votre proposition faite, vous ne pourrez plus changer.
       </p>
       <p>{tieBreak}</p>
     </>
@@ -136,18 +137,21 @@ export default function RulesContent() {
 
       <Section id="general" title="Considérations générales">
         <p>
-          Question pour un MAjorant (ci-après QPUM) est un quiz de culture général inspiré de
-          Question pour un champion. Il se déroule par équipes de quatre et en plusieurs étapes pour
-          désigner une équipe vainqueur.
+          Question pours un MAjorant (ci-après QPUM) est un quiz de culture
+          général inspiré de Question pours un champion. Il se déroule par
+          équipes de quatre et en plusieurs étapes pour désigner une équipe
+          vainqueur.
         </p>
         <p>
-          Il est possible de s’inscrire directement par équipes de quatre ou sinon, de s’inscrire à moins
-          puis de voir son équipe être complétée avec d’autres joueurs et joueuses.
+          Il est possible de s’inscrire directement par équipes de quatre ou
+          sinon, de s’inscrire à moins puis de voir son équipe être complétée
+          avec d’autres joueurs et joueuses.
         </p>
         <div role="alert" className="alert alert-warning alert-soft">
           <span>
-            <strong>Aucune triche ne sera tolérée.</strong> Si un membre de votre équipe triche, nos staffs arbitres le
-            détecteront et toute votre équipe sera disqualifiée. Nous comptons sur votre bonne foi
+            <strong>Aucune triche ne sera tolérée.</strong> Si un membre de
+            votre équipe triche, nos staffs arbitres le détecteront et toute
+            votre équipe sera disqualifiée. Nous comptons sur votre bonne foi
             durant cet événement.
           </span>
         </div>
@@ -155,17 +159,20 @@ export default function RulesContent() {
 
       <Section id="qualification" title="Phase de qualification">
         <p>
-          La première manche est ouverte à tout le monde sur inscription et dans la limite des places
-          disponibles. Elle se déroule sur le site https://qpum.ch.
+          La première manche est ouverte à tout le monde sur inscription et dans
+          la limite des places disponibles. Elle se déroule sur le site
+          https://qpum.ch.
         </p>
         <div role="alert" className="alert alert-info">
           <span>
-            Attention, le site est entièrement en français. Il est donc fortement conseillé d’avoir une
-            personne francophone dans son équipe.
+            Attention, le site est entièrement en français. Il est donc
+            fortement conseillé d’avoir une personne francophone dans son
+            équipe.
           </span>
         </div>
         <p>
-          Selon la session à laquelle vous participerez, les modalités de qualification seront différentes.
+          Selon la session à laquelle vous participerez, les modalités de
+          qualification seront différentes.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           {sessions.map((session) => (
@@ -187,7 +194,9 @@ export default function RulesContent() {
 
       <Section id="quarts" title="Quart de finale">
         <p>Les 9 équipes qualifiées seront divisées en trois poules.</p>
-        <p>Les trois équipes d’une poule s’affronteront sur l’épreuve suivante :</p>
+        <p>
+          Les trois équipes d’une poule s’affronteront sur l’épreuve suivante :
+        </p>
         <BuzzerRules
           questions={15}
           tieBreak="En cas d’égalité, un tie break est organisé pour départager les équipes en question."
@@ -195,14 +204,15 @@ export default function RulesContent() {
           <p className="hidden" aria-hidden />
         </BuzzerRules>
         <p>
-          Si votre réponse est juste, vous gagnez 1 point. Si votre réponse est fausse, vous perdez la
-          main. Quand la main est remise en jeu, la nouvelle équipe qui buzz le plus rapidement la
-          regagne. Une équipe ne peut faire que 2 tentatives de réponses par question, c'est-à-dire
-          que si elle se trompe 2 fois, elle ne pourra plus répondre à la question.
+          Si votre réponse est juste, vous gagnez 1 point. Si votre réponse est
+          fausse, vous perdez la main. Quand la main est remise en jeu, la
+          nouvelle équipe qui buzz le plus rapidement la regagne. Une équipe ne
+          peut faire que 2 tentatives de réponses par question, c'est-à-dire que
+          si elle se trompe 2 fois, elle ne pourra plus répondre à la question.
         </p>
         <p>
-          La première équipe arrivée à 5 points ou l’équipe avec le plus haut score après 15 questions
-          se qualifie pour la finale.
+          La première équipe arrivée à 5 points ou l’équipe avec le plus haut
+          score après 15 questions se qualifie pour la finale.
         </p>
       </Section>
 
@@ -218,29 +228,34 @@ export default function RulesContent() {
           ]}
         />
         <p>
-          10 questions seront posées tour à tour, chaque équipe dispose d’un buzzer pour y répondre.
-          L’équipe qui buzz le plus rapidement a le droit de répondre. Quand vous buzzez, vous avez
-          une limite de 5 secondes pour proposer une réponse, dans le cas échéant vous perdez la
+          10 questions seront posées tour à tour, chaque équipe dispose d’un
+          buzzer pour y répondre. L’équipe qui buzz le plus rapidement a le
+          droit de répondre. Quand vous buzzez, vous avez une limite de 5
+          secondes pour proposer une réponse, dans le cas échéant vous perdez la
           main. Une fois votre proposition faite, vous ne pourrez plus changer.
         </p>
         <p>
-          Si votre réponse est juste, vous gagnez 1 point. Si votre réponse est fausse, vous perdez la
-          main. Quand la main est remise en jeu, la nouvelle équipe qui buzz le plus rapidement la
-          regagne. Une équipe ne peut faire que 2 tentatives de réponses par question, c'est-à-dire
-          que si elle se trompe 2 fois, elle ne pourra plus répondre à la question.
+          Si votre réponse est juste, vous gagnez 1 point. Si votre réponse est
+          fausse, vous perdez la main. Quand la main est remise en jeu, la
+          nouvelle équipe qui buzz le plus rapidement la regagne. Une équipe ne
+          peut faire que 2 tentatives de réponses par question, c'est-à-dire que
+          si elle se trompe 2 fois, elle ne pourra plus répondre à la question.
         </p>
         <p>
-          La première équipe arrivée à 5 points ou l’équipe avec le plus haut score après 10 questions
-          se qualifie pour la finale.
+          La première équipe arrivée à 5 points ou l’équipe avec le plus haut
+          score après 10 questions se qualifie pour la finale.
         </p>
-        <p>En cas d’égalité, un tie break est organisé pour départager les équipes en question.</p>
+        <p>
+          En cas d’égalité, un tie break est organisé pour départager les
+          équipes en question.
+        </p>
       </Section>
 
       <Section id="finale" title="Finale">
         <p>
-          La finale se dispute entre deux équipes de la manière suivante : trois duels entre les deux
-          équipes sont organisés, l’équipe qui en remporte deux remporte la compétition. Les duels
-          sont les suivants :
+          La finale se dispute entre deux équipes de la manière suivante : trois
+          duels entre les deux équipes sont organisés, l’équipe qui en remporte
+          deux remporte la compétition. Les duels sont les suivants :
         </p>
         <div className="grid gap-4 md:grid-cols-3">
           {duels.map((duel) => (
@@ -263,7 +278,8 @@ export default function RulesContent() {
         <p>Les membres de chaque équipe participent à exactement un duel.</p>
         <div role="alert" className="alert alert-success alert-soft">
           <span className="font-bold">
-            L’équipe qui remporte au moins deux manches sur les trois remporte QPUM.
+            L’équipe qui remporte au moins deux manches sur les trois remporte
+            QPUM.
           </span>
         </div>
       </Section>
