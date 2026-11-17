@@ -4,6 +4,7 @@ import { FaXmark } from "react-icons/fa6";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
 import { FaPen } from "react-icons/fa";
 import { delQuestion, updateQuestion } from "../../api/question";
+import ShowingAnswer from "./ShowingAnswer";
 
 export default function ShowingQuestion({
   question,
@@ -134,48 +135,15 @@ export default function ShowingQuestion({
             </dialog>
           </div>
         </div>
-        {showAnswer ? (
-          <div className="w-full flex">
-            <div
-              className={
-                "w-full mt-1" + (isModifyingAnswer ? " join px-2" : "")
-              }
-            >
-              {isModifyingAnswer ? (
-                <>
-                  <label className="input join-item w-full">
-                    <input
-                      type="text"
-                      value={answerText}
-                      onChange={(e) => setAnswerText(e.target.value)}
-                      onKeyDown={handleKeyAnswer}
-                      required
-                    />
-                  </label>
-                  <button
-                    className="btn join-item"
-                    onClick={modifyAnswer}
-                    ref={answerButtonRef}
-                  >
-                    Confirmer
-                  </button>
-                </>
-              ) : (
-                <p className="border-t-2 border-base-100 p-2 flex justify-center w-full bg-success">
-                  {question.answer}
-                </p>
-              )}
-            </div>
-            <div className="flex justify-center mt-2 w-40">
-              <button
-                className="btn w-fit"
-                onClick={() => setIsModifyingAnswer(!isModifyingAnswer)}
-              >
-                <FaPen />
-              </button>
-            </div>
+        {showAnswer && (
+          <div className="w-full mt-2">
+            <ShowingAnswer
+              questionId={question.id}
+              answers={question.answers}
+              loadData={loadData}
+            />
           </div>
-        ) : null}
+        )}
       </div>
     </div>
   );

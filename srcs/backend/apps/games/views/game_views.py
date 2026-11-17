@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import status
 
-from apps.games.models import Game, GameTeam
+from apps.games.models import Game, GameTeam, Points
 from apps.users.models import Team, Member
 from apps.games.serializers import GameSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
@@ -152,7 +152,13 @@ def join_game(request, code):
                 status=403,
             )
 
-    game.teams.add(team)
+    points = Points.objects.create()
+
+    GameTeam.objects.create(
+        game=game,
+        team=team,
+        points=points,
+    )
 
     return Response({"success": True, "message": "Team joined the game"})
 

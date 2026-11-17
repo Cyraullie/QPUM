@@ -9,14 +9,16 @@ export function getQuestionList() {
 export function createQuestion(
   pool_id: number,
   question: string,
-  answer: string,
+  type: string,
+  answers: { answer: string }[],
 ) {
   return apiRequest("/questions/", {
     method: "POST",
     body: JSON.stringify({
       question,
-      answer,
+      type,
       pool_id,
+      answers,
     }),
   });
 }
@@ -29,14 +31,16 @@ export function delQuestion(question_id: number) {
 
 export function updateQuestion(
   question_id: number,
-  answer?: string,
   question?: string,
+  answers?: { id?: number; answer: string }[],
+  type?: string,
 ) {
   return apiRequest("/questions/" + question_id + "/update/", {
     method: "PATCH",
     body: JSON.stringify({
-      question,
-      answer,
+      ...(question !== undefined && { question }),
+      ...(answers !== undefined && { answers }),
+      ...(type !== undefined && { type }),
     }),
   });
 }
