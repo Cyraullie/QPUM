@@ -25,7 +25,6 @@ import PrivacyPolicy from "./pages/PrivacyPolicy";
 import CookiePolicy from "./pages/CookiePolicy";
 import ScrollToTop from "./components/global/ScrollToTop";
 
-
 function App() {
   return (
     <main className=" bg-(--bg-color) text-(--font-color) ContentFooterContainer flex flex-col justify-between min-h-dvh ">
@@ -47,7 +46,11 @@ function App() {
             <Route path="/cookies" element={<CookiePolicy />} />
 
             {/* connectés, tous rôles */}
-            <Route element={<ProtectedRoute allow={["superuser", "regie", "player"]} />}>
+            <Route
+              element={
+                <ProtectedRoute allow={["superuser", "regie", "player"]} />
+              }
+            >
               <Route path="/quiz" element={<Quiz />} />
               <Route path="/profile" element={<Profile />} />
             </Route>
@@ -76,7 +79,7 @@ function App() {
           <Footer />
         </AuthProvider>
       </BrowserRouter>
-    </main >
+    </main>
   );
 }
 

@@ -6,16 +6,13 @@ import { getCurrentUser } from "../../api/auth";
 export default function Registration() {
   const [yourAccount, setYourAccount] = useState<accountT | null>(null);
 
-
-
   useEffect(() => {
     async function checkLogin() {
       try {
         const data = await getCurrentUser();
 
         setYourAccount(data);
-      } catch {
-      }
+      } catch {}
     }
     checkLogin();
   }, []);
@@ -27,7 +24,11 @@ export default function Registration() {
       <div>
         <h4 className="py-2">Êtes-vous un spectateur ?</h4>
         <div className="w-full flex justify-center">
-          <button className="btn md:max-xl:max-w-30 h-auto p-2 whitespace-normal"><a href="https://pretix.eu/questionspourunmajorant/xmncg/"><p>S'inscrire comme spectateur</p></a></button>
+          <button className="btn md:max-xl:max-w-30 h-auto p-2 whitespace-normal">
+            <a href="https://pretix.eu/questionspourunmajorant/xmncg/">
+              <p>S'inscrire comme spectateur</p>
+            </a>
+          </button>
         </div>
       </div>
       {yourAccount ? (
@@ -36,7 +37,9 @@ export default function Registration() {
         <div className="max-md:pt-4">
           <h4 className="py-2">Êtes-vous un participant?</h4>
           <div className="w-full flex justify-center">
-            <button className="btn md:max-xl:max-w-30 h-auto p-2 whitespace-normal"><NavLink to={"/login"}>S'inscrire comme participant</NavLink></button>
+            <button className="btn md:max-xl:max-w-30 h-auto p-2 whitespace-normal">
+              <NavLink to={"/login"}>S'inscrire comme participant</NavLink>
+            </button>
           </div>
         </div>
       )}

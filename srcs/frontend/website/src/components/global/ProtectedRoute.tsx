@@ -7,7 +7,12 @@ type Role = "superuser" | "regie" | "player";
 export default function ProtectedRoute({ allow }: { allow: Role[] }) {
   const { user, loading } = useAuthUser();
 
-  if (loading) return <div className="page-content"><p>Chargement...</p></div>;
+  if (loading)
+    return (
+      <div className="page-content">
+        <p>Chargement...</p>
+      </div>
+    );
   if (!user) return <Navigate to="/login" replace />;
 
   const roles: Role[] = [];

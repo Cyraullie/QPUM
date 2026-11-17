@@ -28,8 +28,8 @@ export default function PrivacyPolicy() {
           ]}
         />
         <p>
-          Nous ne collectons pas de données sensibles et n'utilisons pas de publicité
-          ciblée ni de suivi à des fins statistiques.
+          Nous ne collectons pas de données sensibles et n'utilisons pas de
+          publicité ciblée ni de suivi à des fins statistiques.
         </p>
       </Section>
 
@@ -45,9 +45,9 @@ export default function PrivacyPolicy() {
           ]}
         />
         <p>
-          Base légale : l'exécution du service que vous demandez en créant un compte,
-          notre intérêt légitime à sécuriser la plateforme, et votre consentement
-          lorsque la loi l'exige.
+          Base légale : l'exécution du service que vous demandez en créant un
+          compte, notre intérêt légitime à sécuriser la plateforme, et votre
+          consentement lorsque la loi l'exige.
         </p>
       </Section>
 
@@ -61,17 +61,17 @@ export default function PrivacyPolicy() {
           ]}
         />
         <p>
-          Nous ne vendons pas vos données. Nous ne les transmettons à des tiers que
-          pour faire fonctionner le service, ou si la loi nous y oblige.
+          Nous ne vendons pas vos données. Nous ne les transmettons à des tiers
+          que pour faire fonctionner le service, ou si la loi nous y oblige.
         </p>
       </Section>
 
       <Section title="5. Où sont stockées les données">
         <p>
           Les données sont hébergées chez {legalInfo.hostingProvider}. Si un
-          prestataire se situe hors de Suisse ou de l'Espace économique européen, nous
-          nous assurons qu'un niveau de protection adéquat est garanti, par exemple
-          par des clauses contractuelles types.
+          prestataire se situe hors de Suisse ou de l'Espace économique
+          européen, nous nous assurons qu'un niveau de protection adéquat est
+          garanti, par exemple par des clauses contractuelles types.
         </p>
       </Section>
 
@@ -88,11 +88,12 @@ export default function PrivacyPolicy() {
 
       <Section title="7. Sécurité">
         <p>
-          Les mots de passe sont chiffrés, les échanges passent par une connexion
-          sécurisée (HTTPS) et les cookies d'authentification sont inaccessibles au
-          JavaScript de la page. Aucun système n'est infaillible : en cas de violation
-          de la sécurité des données présentant un risque pour vous, nous vous
-          informerons ainsi que les autorités compétentes, comme la loi l'exige.
+          Les mots de passe sont chiffrés, les échanges passent par une
+          connexion sécurisée (HTTPS) et les cookies d'authentification sont
+          inaccessibles au JavaScript de la page. Aucun système n'est
+          infaillible : en cas de violation de la sécurité des données
+          présentant un risque pour vous, nous vous informerons ainsi que les
+          autorités compétentes, comme la loi l'exige.
         </p>
       </Section>
 
@@ -108,32 +109,31 @@ export default function PrivacyPolicy() {
           ]}
         />
         <p>
-          Pour exercer ces droits, écrivez à {legalInfo.contactEmail}. Nous pouvons
-          vous demander de justifier votre identité. Vous pouvez aussi déposer une
-          plainte auprès du Préposé fédéral à la protection des données et à la
-          transparence (PFPDT) ou de l'autorité de votre pays de résidence.
+          Pour exercer ces droits, écrivez à {legalInfo.contactEmail}. Nous
+          pouvons vous demander de justifier votre identité. Vous pouvez aussi
+          déposer une plainte auprès du Préposé fédéral à la protection des
+          données et à la transparence (PFPDT) ou de l'autorité de votre pays de
+          résidence.
         </p>
       </Section>
 
       <Section title="9. Mineurs">
         <p>
-          Le service est destiné aux personnes d'au moins {legalInfo.minimumAge} ans.
-          Si vous pensez qu'un compte a été créé par une personne plus jeune sans
-          autorisation, contactez-nous pour que nous le supprimions.
+          Le service est destiné aux personnes d'au moins {legalInfo.minimumAge}{" "}
+          ans. Si vous pensez qu'un compte a été créé par une personne plus
+          jeune sans autorisation, contactez-nous pour que nous le supprimions.
         </p>
       </Section>
 
       <Section title="10. Cookies">
-        <p>
-          L'usage des cookies est détaillé dans la politique des cookies.
-        </p>
+        <p>L'usage des cookies est détaillé dans la politique des cookies.</p>
       </Section>
 
       <Section title="11. Modifications">
         <p>
-          Nous pouvons mettre à jour cette politique. La date de mise à jour figure en
-          haut de la page, et nous vous informerons sur le site en cas de changement
-          important.
+          Nous pouvons mettre à jour cette politique. La date de mise à jour
+          figure en haut de la page, et nous vous informerons sur le site en cas
+          de changement important.
         </p>
       </Section>
     </LegalPage>

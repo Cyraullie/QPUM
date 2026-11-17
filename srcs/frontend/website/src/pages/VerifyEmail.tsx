@@ -1,63 +1,40 @@
 import { useEffect, useState } from "react";
 import { verifyEmail } from "../api/auth";
 
+export default function VerifyEmail() {
+  const [status, setStatus] = useState("Verifying email...");
 
-export default function VerifyEmail(){
+  useEffect(() => {
+    async function verify() {
+      const params = new URLSearchParams(window.location.search);
 
-    const [status,setStatus] = useState(
-        "Verifying email..."
-    );
+      const id = params.get("id");
+      const token = params.get("token");
 
-    useEffect(()=>{
-        async function verify(){
-            const params = new URLSearchParams(
-                window.location.search
-            );
+      if (!id || !token) {
+        setStatus("Invalid verification link");
+        return;
+      }
 
-            const id = params.get("id");
-            const token = params.get("token");
+      try {
+        const response = await verifyEmail(id, token);
 
-
-            if(!id || !token){
-                setStatus(
-                    "Invalid verification link"
-                );
-                return;
-            }
-
-
-            try {
-                const response = await verifyEmail(id, token);
-
-                if(response.success){
-                    setStatus(
-                        "Email verified successfully!"
-                    );
-                }
-                else{
-                    setStatus(
-                        response.error ??
-                        "Verification failed"
-                    );
-                }
-
-            }
-            catch(error){
-                setStatus(
-                    "Verification failed"
-                );
-            }
+        if (response.success) {
+          setStatus("Email verified successfully!");
+        } else {
+          setStatus(response.error ?? "Verification failed");
         }
+      } catch (error) {
+        setStatus("Verification failed");
+      }
+    }
 
-        verify();
-    },[]);
+    verify();
+  }, []);
 
-
-    return (
-        <div className="flex justify-center mt-20">
-            <h1 className="text-xl">
-                {status}
-            </h1>
-        </div>
-    );
+  return (
+    <div className="flex justify-center mt-20">
+      <h1 className="text-xl">{status}</h1>
+    </div>
+  );
 }
