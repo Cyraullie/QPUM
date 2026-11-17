@@ -136,6 +136,14 @@ export default function QuizElements({
   }
 
   function handleReclamation(type: string) {
+    if (type === "answer_right") {
+      sendJson("complain", {
+        complain: type,
+        wrong_answers: wrongAnswers,
+      });
+      return;
+    }
+
     sendJson("complain", { complain: type });
   }
 
@@ -177,11 +185,16 @@ export default function QuizElements({
                 {question.question}
               </p>
             </div>
-            {showAnswer ? (
+            {showAnswer && revealedAnswer && (
               <div className="bordered bg-success text-center font-black p-4">
-                <p>{revealedAnswer}</p>
+                {revealedAnswer.map((revealed, index) => (
+                  <span key={revealed.id}>
+                    {revealed.answer}
+                    {index < revealedAnswer.length - 1 ? " / " : ""}
+                  </span>
+                ))}
               </div>
-            ) : null}
+            )}
             {superuser || regie ? null : (
               <div className="w-full flex justify-end">
                 <div className="dropdown dropdown-center">
@@ -316,7 +329,6 @@ export default function QuizElements({
                 setShowAnswer={setShowAnswer}
                 timer={quizState.timer}
                 sendJson={sendJson}
-                pauseTimer={quizState.timer?.status === "paused"}
                 superuser={superuser}
               />
             </div>
@@ -332,6 +344,16 @@ export default function QuizElements({
                         <p>
                           {c.game_team.team_name} ({c.username})
                         </p>
+                        {c.complain === "answer_right" && c.wrong_answers?.length ? (
+                          <div className="flex flex-col gap-1">
+                            <p className="font-bold">Réponses proposées :</p>
+                            {c.wrong_answers.map((answer, index) => (
+                              <p key={index} className="text-error">
+                                {answer}
+                              </p>
+                            ))}
+                          </div>
+                        ) : null}
                         {c.complain === "question_false" ? (
                           <p>
                             <FaXmark

@@ -37,6 +37,7 @@ export type QualifyData = {
 
 export type ComplainData = {
   complain: "question_false" | "answer_right";
+  wrong_answers?: string[];
   username: string;
   game_team: {
     id: number;
@@ -47,6 +48,11 @@ export type ComplainData = {
     life: number;
     score: number;
   };
+};
+
+export type RevealedAnswer = {
+  id: number;
+  answer: string;
 };
 
 export type QuizState = {
@@ -61,7 +67,7 @@ export type QuizState = {
   leaderboard: LeaderboardData;
   qualify: QualifyData[];
   complains: ComplainData[];
-  answer: string | null; // la vraie réponse, révélée par l'admin
+  answer: RevealedAnswer[] | null;
   answerStatus: "correct" | "incorrect" | "no_life" | null;
   readyCount: number | null;
   error: string | null;

@@ -127,59 +127,77 @@ export default function Team() {
               <div className="w-full flex-col justify-center px-24">
                 {yourAccount?.team.members.map((member: memberT) => {
                   return (
-                    <div className="flex items-center justify-between py-1">
-                      <div className="w-full flex justify-center">
-                        {member.is_leader ? (
-                          <FaCrown className="text-warning" />
-                        ) : (
-                          <div />
-                        )}
-                      </div>
-                      <p className="w-full text-center">{member.username}</p>
-                      {yourAccount?.is_leader ? (
-                        <div className="w-full justify-center flex gap-2">
+                    <>
+                      <div className="flex items-center justify-between py-1">
+                        <div className="w-full flex justify-center">
                           {member.is_leader ? (
-                            <button className="btn" onClick={handleLeaveMember}>
-                              <FaXmark /> leave
-                            </button>
-                          ) : member.is_pending ? (
-                            <>
+                            <FaCrown className="text-warning" />
+                          ) : (
+                            <div />
+                          )}
+                        </div>
+                        <p className="w-full text-center">{member.username}</p>
+                        {yourAccount?.is_leader ? (
+                          <div className="w-full justify-center flex gap-2">
+                            {member.is_leader ? (
                               <button
                                 className="btn"
-                                onClick={() => handleAcceptMember(member)}
+                                onClick={handleLeaveMember}
                               >
-                                <FaCheck />
+                                <FaXmark /> leave
                               </button>
+                            ) : member.is_pending ? (
+                              <>
+                                <button
+                                  className="btn"
+                                  onClick={() => handleAcceptMember(member)}
+                                >
+                                  <FaCheck />
+                                </button>
+                                <button
+                                  className="btn"
+                                  onClick={() => handleKickMember(member)}
+                                >
+                                  <FaXmark />
+                                </button>
+                              </>
+                            ) : (
                               <button
                                 className="btn"
                                 onClick={() => handleKickMember(member)}
                               >
                                 <FaXmark />
                               </button>
-                            </>
-                          ) : (
-                            <button
-                              className="btn"
-                              onClick={() => handleKickMember(member)}
-                            >
-                              <FaXmark />
-                            </button>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="w-full py-1 flex justify-center">
-                          {yourAccount?.id === member.id ? (
-                            <button className="btn" onClick={handleLeaveMember}>
-                              <FaXmark /> leave
-                            </button>
-                          ) : (
-                            <div className="py-4" />
-                          )}
-                        </div>
-                      )}
-                    </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="w-full py-1 flex justify-center">
+                            {yourAccount?.id === member.id ? (
+                              <button
+                                className="btn"
+                                onClick={handleLeaveMember}
+                              >
+                                <FaXmark /> leave
+                              </button>
+                            ) : (
+                              <div className="py-4" />
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </>
                   );
                 })}
+                
+                  <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
+                    <p className="text-sm">
+                      <strong>⚠️ Attention :</strong> Une équipe doit
+                      compter au minimum 3 membres acceptés pour participer
+                      aux sessions. Si elle passe sous ce seuil, elle sera
+                      automatiquement désinscrite de toutes les sessions
+                      auxquelles elle était inscrite.
+                    </p>
+                  </div>
               </div>
             </div>
           </div>

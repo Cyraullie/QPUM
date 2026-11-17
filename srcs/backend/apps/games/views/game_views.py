@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework import status
 
-from apps.games.models import Game, GameTeam
+from apps.games.models import Game, GameTeam, Points
 from apps.users.models import Team, Member
 from apps.games.serializers import GameSerializer
 from apps.users.views.autorization_views import IsSuperUser, IsUserLambda
@@ -138,6 +138,8 @@ def join_game(request, code):
         return Response({"success": False, "error": "Team not found"}, status=404)
     if game.teams.count() >= game.max_teams:
         return Response({"success": False, "error": "Game is full"}, status=403)
+    if team.accepted_members_count < 3:
+        return Response({"success": False, "error": "Not enough member in your team"}, status=403)
 
     game_teams = GameTeam.objects.filter(team=member.team)
     for game_team in game_teams:
@@ -150,7 +152,13 @@ def join_game(request, code):
                 status=403,
             )
 
-    game.teams.add(team)
+    points = Points.objects.create()
+
+    GameTeam.objects.create(
+        game=game,
+        team=team,
+        points=points,
+    )
 
     return Response({"success": True, "message": "Team joined the game"})
 
