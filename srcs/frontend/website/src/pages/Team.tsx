@@ -284,6 +284,7 @@ export default function Team() {
                         <p className="flex items-center p-2">{team.name}</p>
                         <button
                           className="btn"
+                          disabled={team.is_member}
                           onClick={() => handleJoinTeam(team.id)}
                         >
                           Joindre

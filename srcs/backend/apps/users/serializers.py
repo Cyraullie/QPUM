@@ -60,6 +60,7 @@ class UserSerializer(serializers.ModelSerializer):
         return instance
 
 class TeamSerializer(serializers.ModelSerializer):
+    is_member = serializers.SerializerMethodField()
 
     class Meta:
         model = Team
@@ -68,13 +69,23 @@ class TeamSerializer(serializers.ModelSerializer):
             "name",
             "is_valid",
             "is_qualified",
+            "is_member",
         ]
 
         extra_kwargs = {
             "id": {"read_only": True},
             "is_qualified": {"read_only": True},
         }
-    
+
+    def get_is_member(self, obj):
+        request = self.context.get("request")
+        if not request or not request.user.is_authenticated:
+            return False
+
+        return obj.memberships.filter(
+            user=request.user
+        ).exists()
+
     def create(self, validated_data):
         team = Team(**validated_data)
         team.is_valid = True
