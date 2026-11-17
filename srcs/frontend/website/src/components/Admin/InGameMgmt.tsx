@@ -56,15 +56,17 @@ export default function InGameMgmt() {
           Lancer une session
         </h1>
       </div>
-      {sessions.map((session) => {
-        return (
-          <div className="bordered bg-base-100 p-4 px-8 pb-8 m-2">
-            <h3>Session {session.id}</h3>
-            <div className="flex items-center justify-between">
+      {
+        sessions.map((session) => {
+          return (
+            <div className="bordered bg-base-100 p-4 px-8 pb-8 m-2">
+              <h3>Session {session.id}</h3>
+              <div className="flex items-center justify-between">
+                <p>Horaire : {session.start} - {session.end}</p>
+                <p>Salle : {session.room}</p>
               <p>
-                Horaire : {session.start} - {session.end}
+                Nb teams: {session.nb_teams} / {session.max_teams}
               </p>
-              <p>Salle : {session.room}</p>
               <NavLink
                 to={"/quiz"}
                 state={{
