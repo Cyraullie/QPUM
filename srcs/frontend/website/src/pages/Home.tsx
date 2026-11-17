@@ -17,6 +17,12 @@ export default function Home() {
           <h2 className="py-8">
             Le grand tournoi de culture générale de l'EPFL
           </h2>
+          <div className="flex px-2 h-150 max-sm:h-60 sm:max-lg:h-150 w-full items-center justify-center gap-4">
+            <img
+              className="h-150 max-sm:h-60 sm:max-lg:h-150"
+              src="timeline.png"
+            />
+          </div>
           <div className="md:grid md:grid-cols-2 md:gap-20">
             <div className="w-full flex flex-col">
               <h3>Réservez la date</h3>
