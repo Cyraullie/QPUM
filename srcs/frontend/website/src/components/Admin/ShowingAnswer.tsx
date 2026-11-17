@@ -128,7 +128,7 @@ export default function ShowingAnswers({
           onChange={(e) => setNewAnswer(e.target.value)}
         />
 
-        <button className="btn btn-primary" onClick={handleCreate}>
+        <button className="btn" onClick={handleCreate}>
           Ajouter
         </button>
       </div>

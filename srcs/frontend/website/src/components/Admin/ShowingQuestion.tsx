@@ -16,26 +16,17 @@ export default function ShowingQuestion({
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
   const [isModifyingQuestion, setIsModifyingQuestion] =
     useState<boolean>(false);
-  const [isModifyingAnswer, setIsModifyingAnswer] = useState<boolean>(false);
   const questionButtonRef = useRef<HTMLButtonElement>(null);
-  const answerButtonRef = useRef<HTMLButtonElement>(null);
   const deleteQuestionModalRef = useRef<HTMLDialogElement>(null);
   const [questionText, setQuestionText] = useState(question.question);
-  const [answerText, setAnswerText] = useState(question.answer);
 
   function handleKeyQuestion(event: KeyboardEvent) {
     if (event.key === "Enter") questionButtonRef.current?.click();
   }
 
   async function modifyQuestion() {
-    await updateQuestion(question.id, undefined, questionText);
+    await updateQuestion(question.id, questionText, undefined);
     setIsModifyingQuestion(false);
-    loadData();
-  }
-
-  async function modifyAnswer() {
-    await updateQuestion(question.id, answerText, undefined);
-    setIsModifyingAnswer(false);
     loadData();
   }
 
@@ -45,9 +36,6 @@ export default function ShowingQuestion({
     loadData();
   }
 
-  function handleKeyAnswer(event: KeyboardEvent) {
-    if (event.key === "Enter") answerButtonRef.current?.click();
-  }
   return (
     <div
       className={

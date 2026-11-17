@@ -9,14 +9,12 @@ export function getQuestionList() {
 export function createQuestion(
   pool_id: number,
   question: string,
-  type: string,
   answers: { answer: string }[],
 ) {
   return apiRequest("/questions/", {
     method: "POST",
     body: JSON.stringify({
       question,
-      type,
       pool_id,
       answers,
     }),

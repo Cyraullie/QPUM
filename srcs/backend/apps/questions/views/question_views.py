@@ -29,18 +29,16 @@ class QuestionListCreateView(APIView):
 def create_question(request):
     data = request.data.copy()
 
-    # Compatibilité avec ton ancien format pool_id.
     if "pool_id" in data and "pool" not in data:
         data["pool"] = data.pop("pool_id")
 
     serializer = QuestionSerializer(data=data)
 
     if not serializer.is_valid():
-        errors = {
-            field: messages[0]
-            for field, messages in serializer.errors.items()
-        }
-        return Response(errors, status=400)
+        return Response(
+            serializer.errors,
+            status=400
+        )
 
     question = serializer.save()
 

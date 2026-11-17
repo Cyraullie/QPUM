@@ -3,6 +3,7 @@ import type { poolT } from "../../utils/type/poolType";
 import ShowingQuestion from "./ShowingQuestion";
 import { createQuestion } from "../../api/question";
 import { delPool } from "../../api/pool";
+import { FaXmark } from "react-icons/fa6";
 
 export default function ShowingPool({
   pool,
@@ -17,7 +18,7 @@ export default function ShowingPool({
   );
   const deletePoolModalRef = useRef<HTMLDialogElement>(null);
   const [createdQuestionText, setCreatedQuestionText] = useState("");
-  const [createdAnswerText, setCreatedAnswerText] = useState("");
+  const [createdAnswerText, setCreatedAnswerText] = useState<string[]>([""]);
 
   function handleNewQuestion() {
     if (!showNewQuestion) setMsgOnButton("Annuler");
@@ -25,10 +26,29 @@ export default function ShowingPool({
     setShowNewQuestion(!showNewQuestion);
   }
 
+  function handleAnswerChange(index: number, value: string) {
+    setCreatedAnswerText((prev) =>
+      prev.map((answer, i) => (i === index ? value : answer)),
+    );
+  }
+
+  function addAnswer() {
+    setCreatedAnswerText((prev) => [...prev, ""]);
+  }
+
+  function removeAnswer(index: number) {
+    setCreatedAnswerText((prev) => prev.filter((_, i) => i !== index));
+  }
+
   async function createNewQuestion() {
-    await createQuestion(pool.id, createdQuestionText, createdAnswerText);
+    const answers = createdAnswerText
+      .filter((answer) => answer.trim() !== "")
+      .map((answer) => ({ answer }));
+
+    await createQuestion(pool.id, createdQuestionText, answers);
+
     setCreatedQuestionText("");
-    setCreatedAnswerText("");
+    setCreatedAnswerText([""]);
     setShowNewQuestion(false);
     setMsgOnButton("Ajouter une nouvelle question");
     loadData();
@@ -102,14 +122,30 @@ export default function ShowingPool({
               placeholder="La question"
               required
             />
-            <input
-              className="input w-full"
-              type="text"
-              onChange={(e) => setCreatedAnswerText(e.target.value)}
-              value={createdAnswerText}
-              placeholder="La réponse"
-              required
-            />
+            {createdAnswerText.map((answer, index) => (
+              <div key={index} className="flex gap-2">
+                <input
+                  className="input w-full"
+                  type="text"
+                  value={answer}
+                  onChange={(e) => handleAnswerChange(index, e.target.value)}
+                  placeholder={`Réponse ${index + 1}`}
+                />
+
+                {createdAnswerText.length > 1 && (
+                  <button
+                    className="btn bg-error"
+                    onClick={() => removeAnswer(index)}
+                  >
+                    <FaXmark />
+                  </button>
+                )}
+              </div>
+            ))}
+
+            <button className="btn btn-outline" onClick={addAnswer}>
+              + Ajouter une réponse
+            </button>
             <div className="flex justify-end">
               <button className="btn " onClick={createNewQuestion}>
                 Confirmer

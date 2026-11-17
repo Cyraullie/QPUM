@@ -2,6 +2,7 @@ import {
   type QuizState,
   type ComplainData,
   type IncomingMessage,
+  type RevealedAnswer,
 } from "./QuizType";
 
 export type QuizAction =
@@ -43,7 +44,7 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
     case "leaderboard":
       return { ...base, leaderboard: message as QuizState["leaderboard"] };
     case "answer":
-      return { ...base, answer: message as string };
+      return { ...base, answer: message as RevealedAnswer[] };
     case "qualify":
       return { ...base, qualify: message as QuizState["qualify"] };
     case "correct":
