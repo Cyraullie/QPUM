@@ -60,6 +60,7 @@ class UserSerializer(serializers.ModelSerializer):
         return instance
 
 class TeamSerializer(serializers.ModelSerializer):
+    nb_members = serializers.ReadOnlyField(source="accepted_members_count")
     is_member = serializers.SerializerMethodField()
 
     class Meta:
@@ -67,6 +68,7 @@ class TeamSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "name",
+            "nb_members",
             "is_valid",
             "is_qualified",
             "is_member",
