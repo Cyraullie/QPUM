@@ -71,9 +71,9 @@ class QuestionTimer(models.Model):
             increment = points_by_rank[rank]
 
             if pool_number == 1:
-                points.inc_pool1_score(increment)
+                points.pos_pool1_score(increment)
             elif pool_number == 2:
-                points.inc_pool2_score(increment)
+                points.pos_pool2_score(increment)
             else:
                 raise ValueError(f"Numéro de pool non géré : {pool_number}")
 
@@ -142,6 +142,16 @@ class Points(models.Model):
     pool1_score = models.IntegerField(default=0)
     pool2_score = models.IntegerField(default=0)
     calcul = models.CharField(max_length=9, choices=POINTS_TYPE, default="M")
+
+    def pos_pool1_score(self, inc: int):
+        self.pool1_score += inc
+        self.last_point += inc
+        self.save(update_fields=["pool1_score", "last_point"])
+
+    def pos_pool2_score(self, inc: int):
+        self.pool2_score += inc
+        self.last_point += inc
+        self.save(update_fields=["pool2_score", "last_point"])
 
     def inc_pool1_score(self, inc: int):
         self.pool1_score += inc
