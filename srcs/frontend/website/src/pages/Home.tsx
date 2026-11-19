@@ -35,6 +35,8 @@ export default function Home() {
                   controls
                   autoPlay
                   playsInline
+                  muted
+                  loop
                   preload="metadata"
                   className="w-full h-auto object-contain bg-black"
                 >
