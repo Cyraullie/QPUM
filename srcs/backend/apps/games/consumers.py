@@ -37,7 +37,16 @@ QUESTION_POINT_VALUE = 20
 # @database_sync_to_async method (never call a decorated method from here).
 # --------------------------------------------------------------------------
 def _get_timer(code):
-    game = Game.objects.select_related("question_timer__question").get(code=code)
+    game = (
+        Game.objects
+        .select_related("question_timer__question")
+        .filter(code=code)
+        .first()
+    )
+
+    if game is None:
+        return None
+
     return game.question_timer
 
 
@@ -604,7 +613,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def actual_question(self):
         timer = _get_timer(self.code)
-        return timer.question if timer else None
+
+        if timer is None:
+            return None
+
+        return timer.question
 
     @database_sync_to_async
     def current_pool_number(self):
