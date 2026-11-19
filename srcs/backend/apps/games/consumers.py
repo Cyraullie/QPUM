@@ -822,6 +822,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 question_answered_pool1=F("question_answered_pool1") + 1,
                 streak=F("streak") + 1,
             )
+            game_team.points.inc_pool1_score(points)
 
         elif pool_number == 2:
             GameTeam.objects.filter(pk=game_team.pk).update(
