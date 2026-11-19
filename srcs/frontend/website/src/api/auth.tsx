@@ -58,3 +58,21 @@ export function sendVerificationCode() {
     method: "POST",
   });
 }
+
+export function forgotPassword(email: string) {
+  return apiRequest("/auth/forgot-password/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function resetPassword(uid: string, token: string, password: string) {
+  return apiRequest("/auth/reset-password/", {
+    method: "POST",
+    body: JSON.stringify({
+      uid,
+      token,
+      password,
+    }),
+  });
+}

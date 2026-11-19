@@ -85,6 +85,9 @@ export default function LoginForm({
       <p className="link text-center my-2" onClick={() => setLogin(false)}>
         Pas encore de compte? Crée t'en un!
       </p>
+      <p className="link text-center my-2">
+        <a href="/forgot_password">Mot de passe oublié ?</a>
+      </p>
     </fieldset>
   );
 }
