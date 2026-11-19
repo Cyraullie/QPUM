@@ -3,6 +3,9 @@ from apps.questions.models import Pool, Question
 from apps.users.models import Team
 from django.utils import timezone
 import datetime
+
+from django.db.models.signals import post_save
+from django.dispatch import receiver
 # Create your models here.
 
 
@@ -201,16 +204,26 @@ class GameTeam(models.Model):
     class Meta:
         unique_together = ("game", "team")
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+    def save(self, *args, **kwargs):
+        is_new = self._state.adding
 
-        if self.game_id and self.points_id:
-            game_time = timezone.localtime(self.game.start_date).time()
+        if is_new and self.game_id:
+            game = Game.objects.get(pk=self.game_id)
 
-            if game_time == datetime.time(13, 30):
-                self.points.calcul = "A"
-                self.points.save(update_fields=["calcul"])
+            if game.start_date:
+                game_time = timezone.localtime(game.start_date).time()
 
+                if game_time == datetime.time(13, 30):
+                    if not self.points_id:
+                        self.points = Points.objects.create(calcul="A")
+                    else:
+                        self.points.calcul = "A"
+                        self.points.save(update_fields=["calcul"])
+
+        if not self.points_id:
+            self.points = Points.objects.create()
+
+        super().save(*args, **kwargs)
 
 class QuestionTimerAnswer(models.Model):
     question_timer = models.ForeignKey(
