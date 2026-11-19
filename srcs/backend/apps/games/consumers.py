@@ -823,7 +823,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def remove_point(self):
         game_team = _get_game_team(self.code, self.user)
-        if _current_pool_number() == 1:
+        if _current_pool_number(self.code) == 1:
             game_team.points.remove_pool1_point()
         else:
             game_team.points.remove_pool2_point()
