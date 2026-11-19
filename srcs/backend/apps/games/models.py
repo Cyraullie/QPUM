@@ -177,12 +177,10 @@ class Points(models.Model):
             (self.gameteam.question_answered_pool1 / t_q_pool1) * self.pool1_score
         ) + ((self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score)) / 2
 
-    def get_points(self, game):
-        pools = list(game.pools.order_by("id").all())
-
-        t_q_pool1 = pools[0].questions.count()
-        t_q_pool2 = pools[1].questions.count()
-
+    def get_points(self, counter_questions):
+        t_q_pool1 = counter_questions[0]
+        t_q_pool2 = counter_questions[1]
+        
         if self.calcul == "M":
             return self.max_points(t_q_pool1, t_q_pool2)
         else:

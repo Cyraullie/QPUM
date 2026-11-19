@@ -653,6 +653,42 @@ class SessionConsumer(AsyncWebsocketConsumer):
         return question_ids.index(question.id) + 1
 
     @database_sync_to_async
+    def counter_questions_by_pool(self):
+        game = Game.objects.select_related(
+            "question_timer__question"
+        ).prefetch_related("pools").get(code=self.code)
+
+        result = {}
+
+        current_question = (
+            game.question_timer.question
+            if game.question_timer else None
+        )
+
+        for index, pool in enumerate(game.pools.order_by("id"), start=0):
+            if current_question is None:
+                result[index] = 0
+                continue
+
+            if current_question.pool_id != pool.id:
+                # Les pools précédentes sont considérées comme terminées.
+                if pool.id < current_question.pool_id:
+                    result[index] = pool.questions.count()
+                else:
+                    result[index] = 0
+                continue
+
+            questions = pool.questions.order_by("id")
+            question_ids = list(questions.values_list("id", flat=True))
+
+            result[index] = (
+                question_ids.index(current_question.id) + 1
+                if current_question.id in question_ids else 0
+            )
+
+        return result
+
+    @database_sync_to_async
     def total_questions(self):
         game = Game.objects.select_related("question_timer__question").get(
             code=self.code
@@ -837,23 +873,22 @@ class SessionConsumer(AsyncWebsocketConsumer):
         game_team = _get_game_team(self.code, self.user)
 
         GameTeam.objects.filter(pk=game_team.pk).update(
-            score=(game_team.points.get_points(Game.objects.get(code=self.code)))
+            score=(game_team.points.get_points(self.counter_questions_by_pool()))
         )
 
     @database_sync_to_async
     def update_score_for_gameteam(self, game_team):
         GameTeam.objects.filter(pk=game_team.pk).update(
-            score=(game_team.points.get_points(Game.objects.get(code=self.code)))
+            score=(game_team.points.get_points(self.counter_questions_by_pool()))
         )
 
     @database_sync_to_async
     def update_all_scores(self):
-        game = Game.objects.get(code=self.code)
         game_teams = list(
             GameTeam.objects.filter(game__code=self.code).select_related("points")
         )
         for game_team in game_teams:
-            game_team.score = round(game_team.points.get_points(game))
+            game_team.score = round(game_team.points.get_points(self.counter_questions_by_pool()))
 
         GameTeam.objects.bulk_update(game_teams, ["score"])
 
