@@ -801,13 +801,18 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if pool_number == 1:
             game_team.points.inc_pool1_score(points)
+            GameTeam.objects.filter(pk=game_team.pk).update(
+                        question_answered=F("question_answered_pool1") + 1,
+                        streak=F("streak") + 1,
+                    )
         elif pool_number == 2:
             game_team.points.inc_pool2_score(points)
+            GameTeam.objects.filter(pk=game_team.pk).update(
+                        question_answered=F("question_answered_pool2") + 1,
+                        streak=F("streak") + 1,
+                    )
 
-        GameTeam.objects.filter(pk=game_team.pk).update(
-            question_answered=F("question_answered") + 1,
-            streak=F("streak") + 1,
-        )
+        
 
     @database_sync_to_async
     def update_score(self, counter_questions):
