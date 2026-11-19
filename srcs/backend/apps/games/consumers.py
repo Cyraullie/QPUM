@@ -858,9 +858,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
         pool_number = _current_pool_number(self.code)
         for game_team in game_teams:
             if pool_number == 1:
-                ratio = game_team.question_answered_pool1 / total_questions
-            elif pool_number == 2:
-                ratio = game_team.question_answered_pool2 / total_questions
+                answered = game_team.question_answered_pool1
+            else:
+                answered = game_team.question_answered_pool2
+
+            ratio = answered / total_questions
             game_team.score = round(ratio * game_team.points.get_points())
 
         GameTeam.objects.bulk_update(game_teams, ["score"])
@@ -868,7 +870,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
     @database_sync_to_async
     def remove_point(self):
         game_team = _get_game_team(self.code, self.user)
-        if self.current_pool_number() == 1:
+        if _current_pool_number() == 1:
             game_team.points.remove_pool1_point()
         else:
             game_team.points.remove_pool2_point()
