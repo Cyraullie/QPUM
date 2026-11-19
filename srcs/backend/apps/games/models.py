@@ -173,9 +173,9 @@ class Points(models.Model):
         ) + ((self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score)
 
     def average_points(self, t_q_pool1, t_q_pool2):
-        return (
+        return ((
             (self.gameteam.question_answered_pool1 / t_q_pool1) * self.pool1_score
-        ) + ((self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score) / 2
+        ) + ((self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score)) / 2
 
     def get_points(self, game):
         pools = list(game.pools.order_by("id").all())
