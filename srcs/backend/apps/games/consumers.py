@@ -783,29 +783,52 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         game_team = _get_game_team(self.code, self.user, username)
 
-        game = Game.objects.select_related("question_timer").get(code=self.code)
+        game = Game.objects.select_related(
+            "question_timer__question"
+        ).get(code=self.code)
+
         timer = game.question_timer
 
         if timer is None:
             return
 
+        pool_number = _current_pool_number(self.code)
+
+        if pool_number not in (1, 2):
+            return
+
+        # Première question de la pool 2 : réinitialisation de la streak.
+        if pool_number == 2:
+            first_question = (
+                Question.objects
+                .filter(pool_id=timer.question.pool_id)
+                .order_by("id")
+                .first()
+            )
+
+            if first_question and timer.question_id == first_question.id:
+                game_team.streak = 0
+                game_team.save(update_fields=["streak"])
+
+        # Enregistre la réponse.
         timer.record_answer(game_team)
 
+        # Calcule les points avec la streak actuelle.
         multiplier = streak_value.get(game_team.streak + 1, 1.15)
         points = QUESTION_POINT_VALUE * multiplier
-
-        pool_number = _current_pool_number(self.code)
 
         if pool_number == 1:
             GameTeam.objects.filter(pk=game_team.pk).update(
                 question_answered_pool1=F("question_answered_pool1") + 1,
                 streak=F("streak") + 1,
             )
+
         elif pool_number == 2:
             GameTeam.objects.filter(pk=game_team.pk).update(
                 question_answered_pool2=F("question_answered_pool2") + 1,
                 streak=F("streak") + 1,
             )
+
             game_team.points.inc_pool2_score(points)
 
     @database_sync_to_async
