@@ -280,7 +280,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 team__members__username=username,
             )
             await self.update_score_for_gameteam(
-                await self.counter_questions(), gameteam
+                gameteam
             )
             await self.send_leaderboard()
 
@@ -344,7 +344,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if best_ratio >= 0.8:
             await self.give_points()
-            await self.update_score(await self.counter_questions())
+            await self.update_score()
             await self.send_json("correct", "Correct response !")
         else:
             life = await self.remove_life()
@@ -466,7 +466,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if timer:
             await self.finalize_timer(timer, game)
 
-        await self.update_all_scores(await self.counter_questions())
+        await self.update_all_scores()
 
         question = await self.actual_question()
 
