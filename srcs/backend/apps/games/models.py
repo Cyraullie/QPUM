@@ -48,9 +48,7 @@ class QuestionTimer(models.Model):
         return answer, created
 
     def finalize(self, game, points_by_rank=(3, 2, 1)):
-        pool_ids = list(
-            game.pools.order_by("id").values_list("id", flat=True)
-        )
+        pool_ids = list(game.pools.order_by("id").values_list("id", flat=True))
 
         try:
             pool_number = pool_ids.index(self.question.pool_id) + 1
@@ -60,13 +58,10 @@ class QuestionTimer(models.Model):
             )
 
         answers = self.answers.select_related(
-            "game_team",
-            "game_team__points"
+            "game_team", "game_team__points"
         ).order_by("answered_at", "id")
 
-        answered_ids = set(
-            answers.values_list("game_team_id", flat=True)
-        )
+        answered_ids = set(answers.values_list("game_team_id", flat=True))
 
         # Donner des points aux trois premières équipes
         for rank, answer in enumerate(answers[:3]):
@@ -81,9 +76,7 @@ class QuestionTimer(models.Model):
                 raise ValueError(f"Numéro de pool non géré : {pool_number}")
 
         # Réinitialiser la streak des équipes qui n'ont pas répondu
-        game.game_teams.exclude(
-            id__in=answered_ids
-        ).update(streak=0)
+        game.game_teams.exclude(id__in=answered_ids).update(streak=0)
 
         # Réinitialiser le statut de réponse
         game.game_teams.update(answered=False)
@@ -174,17 +167,24 @@ class Points(models.Model):
         self.pool2_score -= self.last_point
         self.save(update_fields=["pool2_score"])
 
-    def max_points(self):
-        return self.pool1_score + self.pool2_score
+    def max_points(self, t_q_pool1, t_q_pool2):
+        return (
+            (self.gameteam.question_answered_pool1 / t_q_pool1) * self.pool1_score
+        ) + ((self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score)
 
-    def average_points(self):
-        return (self.pool1_score + self.pool2_score) / 2
+    def average_points(self, t_q_pool1, t_q_pool2):
+        return (
+            (self.gameteam.question_answered_pool1 / t_q_pool1) * self.pool1_score
+        ) + ((self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score) / 2
 
-    def get_points(self):
+    def get_points(self, games):
+        t_q_pool1 = games.pools[0].questions.count()
+        t_q_pool2 = games.pools[1].questions.count()
+
         if self.calcul == "M":
-            return self.max_points()
+            return self.max_points(t_q_pool1, t_q_pool2)
         else:
-            return self.average_points()
+            return self.average_points(t_q_pool1, t_q_pool2)
 
 
 class GameTeam(models.Model):
@@ -224,6 +224,7 @@ class GameTeam(models.Model):
             self.points = Points.objects.create()
 
         super().save(*args, **kwargs)
+
 
 class QuestionTimerAnswer(models.Model):
     question_timer = models.ForeignKey(

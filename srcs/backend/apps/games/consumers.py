@@ -55,22 +55,20 @@ def _user_group(user_id):
 def _game_questions(game):
     return Question.objects.filter(pool__in=game.pools.all()).order_by("pool_id", "id")
 
+
 def _current_pool_number(code):
-    game = Game.objects.select_related(
-        "question_timer__question"
-    ).get(code=code)
+    game = Game.objects.select_related("question_timer__question").get(code=code)
 
     if not game.question_timer:
         return None
 
-    pool_ids = list(
-        game.pools.order_by("id").values_list("id", flat=True)
-    )
+    pool_ids = list(game.pools.order_by("id").values_list("id", flat=True))
 
     try:
         return pool_ids.index(game.question_timer.question.pool_id) + 1
     except ValueError:
         return None
+
 
 class SessionConsumer(AsyncWebsocketConsumer):
     # ------------------------------------------------------------------
@@ -330,9 +328,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         # Récupérer toutes les réponses acceptées
         correct_answers = await database_sync_to_async(
-            lambda: list(
-                question.answers.values_list("answer", flat=True)
-            )
+            lambda: list(question.answers.values_list("answer", flat=True))
         )()
 
         # Comparer la réponse du joueur avec chaque réponse possible
@@ -340,10 +336,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         best_ratio = max(
             (
-                Levenshtein.ratio(
-                    correct_answer.strip().lower(),
-                    player_answer
-                )
+                Levenshtein.ratio(correct_answer.strip().lower(), player_answer)
                 for correct_answer in correct_answers
             ),
             default=0,
@@ -467,9 +460,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.group_broadcast(self.group_name, "status", status)
 
     async def send_answer(self):
-        game = await Game.objects.select_related("question_timer").aget(
-            code=self.code
-        )
+        game = await Game.objects.select_related("question_timer").aget(code=self.code)
 
         timer = game.question_timer
         if timer:
@@ -480,9 +471,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         question = await self.actual_question()
 
         answers = await database_sync_to_async(
-            lambda: list(
-                question.answers.values("id", "answer")
-            )
+            lambda: list(question.answers.values("id", "answer"))
         )()
 
         await self.send_leaderboard()
@@ -603,17 +592,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 number_to_qualify = 2
 
         team_ids = list(
-            GameTeam.objects.filter(
-                game=game,
-                team__is_qualified=False
-            )
+            GameTeam.objects.filter(game=game, team__is_qualified=False)
             .order_by("-score", "team__name")
             .values_list("team_id", flat=True)[:number_to_qualify]
         )
 
-        Team.objects.filter(pk__in=team_ids).update(
-            is_qualified=True
-        )
+        Team.objects.filter(pk__in=team_ids).update(is_qualified=True)
 
         return team_ids
 
@@ -802,68 +786,38 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if pool_number == 1:
             game_team.points.inc_pool1_score(points)
             GameTeam.objects.filter(pk=game_team.pk).update(
-                        question_answered_pool1=F("question_answered_pool1") + 1,
-                        streak=F("streak") + 1,
-                    )
+                question_answered_pool1=F("question_answered_pool1") + 1,
+                streak=F("streak") + 1,
+            )
         elif pool_number == 2:
             game_team.points.inc_pool2_score(points)
             GameTeam.objects.filter(pk=game_team.pk).update(
-                        question_answered_pool2=F("question_answered_pool2") + 1,
-                        streak=F("streak") + 1,
-                    )
-
-        
+                question_answered_pool2=F("question_answered_pool2") + 1,
+                streak=F("streak") + 1,
+            )
 
     @database_sync_to_async
-    def update_score(self, counter_questions):
+    def update_score(self):
         game_team = _get_game_team(self.code, self.user)
-        pool_number = _current_pool_number(self.code)
-        
-        if pool_number == 1:
-            GameTeam.objects.filter(pk=game_team.pk).update(
-                        score=(F("question_answered_pool1") / counter_questions)
-                        * game_team.points.get_points()
-                    )
-        elif pool_number == 2:
-            GameTeam.objects.filter(pk=game_team.pk).update(
-                        score=(F("question_answered_pool2") / counter_questions)
-                        * game_team.points.get_points()
-                    )
-        
+
+        GameTeam.objects.filter(pk=game_team.pk).update(
+            score=(game_team.points.get_points(Game.objects.get(code=self.code)))
+        )
 
     @database_sync_to_async
-    def update_score_for_gameteam(self, counter_questions, game_team):
-        pool_number = _current_pool_number(self.code)
-        
-        if pool_number == 1:
-            GameTeam.objects.filter(pk=game_team.pk).update(
-                        score=(F("question_answered_pool1") / counter_questions)
-                        * game_team.points.get_points()
-                    )
-        elif pool_number == 2:
-            GameTeam.objects.filter(pk=game_team.pk).update(
-                        score=(F("question_answered_pool2") / counter_questions)
-                        * game_team.points.get_points()
-                    )
-        
+    def update_score_for_gameteam(self, game_team):
+        GameTeam.objects.filter(pk=game_team.pk).update(
+            score=(game_team.points.get_points(Game.objects.get(code=self.code)))
+        )
 
     @database_sync_to_async
-    def update_all_scores(self, total_questions):
-        if not total_questions:  # évite la division par zéro
-            return
-
+    def update_all_scores(self):
+        game = Game.objects.get(code=self.code)
         game_teams = list(
             GameTeam.objects.filter(game__code=self.code).select_related("points")
         )
-        pool_number = _current_pool_number(self.code)
         for game_team in game_teams:
-            if pool_number == 1:
-                answered = game_team.question_answered_pool1
-            else:
-                answered = game_team.question_answered_pool2
-
-            ratio = answered / total_questions
-            game_team.score = round(ratio * game_team.points.get_points())
+            game_team.score = round(game_team.points.get_points(game))
 
         GameTeam.objects.bulk_update(game_teams, ["score"])
 
@@ -875,19 +829,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
         else:
             game_team.points.remove_pool2_point()
 
-        pool_number = _current_pool_number(self.code)
-        if pool_number == 1:
-            GameTeam.objects.filter(game__code=self.code, answered=True).update(
-                        question_answered_pool1=F("question_answered_pool1") - 1,
-                        streak=F("streak") - 1,
-                        points=F("points") - 20
-                    )
-        elif pool_number == 2:
-            GameTeam.objects.filter(game__code=self.code, answered=True).update(
-                        question_answered_pool2=F("question_answered_pool2") - 1,
-                        streak=F("streak") - 1,
-                        points=F("points") - 20
-                    )
+        GameTeam.objects.filter(game__code=self.code, answered=True).update(
+            question_answered=F("question_answered") - 1,
+            streak=F("streak") - 1,
+            points=F("points") - 20,
+        )
 
     @database_sync_to_async
     def reset_streak(self):
