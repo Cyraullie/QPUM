@@ -71,9 +71,9 @@ class QuestionTimer(models.Model):
             increment = points_by_rank[rank]
 
             if pool_number == 1:
-                points.inc_pool1_score(increment)
+                points.pos_pool1_score(increment)
             elif pool_number == 2:
-                points.inc_pool2_score(increment)
+                points.pos_pool2_score(increment)
             else:
                 raise ValueError(f"Numéro de pool non géré : {pool_number}")
 
@@ -143,6 +143,16 @@ class Points(models.Model):
     pool2_score = models.IntegerField(default=0)
     calcul = models.CharField(max_length=9, choices=POINTS_TYPE, default="M")
 
+    def pos_pool1_score(self, inc: int):
+        self.pool1_score += inc
+        self.last_point += inc
+        self.save(update_fields=["pool1_score", "last_point"])
+
+    def pos_pool2_score(self, inc: int):
+        self.pool2_score += inc
+        self.last_point += inc
+        self.save(update_fields=["pool2_score", "last_point"])
+
     def inc_pool1_score(self, inc: int):
         self.pool1_score += inc
         self.last_point = inc
@@ -181,7 +191,8 @@ class GameTeam(models.Model):
     score = models.IntegerField(default=0)
     is_ready = models.BooleanField(default=False)
     answered = models.BooleanField(default=False)
-    question_answered = models.IntegerField(default=0)
+    question_answered_pool1 = models.IntegerField(default=0)
+    question_answered_pool2 = models.IntegerField(default=0)
     streak = models.IntegerField(default=0)
     points = models.OneToOneField(Points, on_delete=models.CASCADE)
     complain_question = models.BooleanField(default=True)
