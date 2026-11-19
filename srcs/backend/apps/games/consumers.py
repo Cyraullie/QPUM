@@ -824,15 +824,19 @@ class SessionConsumer(AsyncWebsocketConsumer):
     def remove_point(self):
         game_team = _get_game_team(self.code, self.user)
         if _current_pool_number(self.code) == 1:
-            game_team.points.remove_pool1_point()
+            game_team.points.remove_pool1_point()        
+            GameTeam.objects.filter(game__code=self.code, answered=True).update(
+                question_answered_pool1=F("question_answered_pool1") - 1,
+                streak=F("streak") - 1,
+            )
         else:
             game_team.points.remove_pool2_point()
+            GameTeam.objects.filter(game__code=self.code, answered=True).update(
+                question_answered_pool2=F("question_answered_pool2") - 1,
+                streak=F("streak") - 1,
+            )
 
-        GameTeam.objects.filter(game__code=self.code, answered=True).update(
-            question_answered=F("question_answered") - 1,
-            streak=F("streak") - 1,
-            points=F("points") - 20,
-        )
+
 
     @database_sync_to_async
     def reset_streak(self):
