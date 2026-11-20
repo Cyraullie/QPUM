@@ -52,9 +52,11 @@ def _get_timer(code):
 
 def _get_game_team(code, user=None, username=None):
     game_teams = GameTeam.objects.filter(game__code=code)
+    if user is not None:
+        return game_teams.get(team__members=user)
     if username is not None:
         return game_teams.get(team__members__username=username)
-    return game_teams.get(team__members=user)
+    return game_teams
 
 
 def _user_group(user_id):
@@ -911,31 +913,41 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         GameTeam.objects.bulk_update(game_teams, ["score"])
 
-    #@database_sync_to_async
-    #def update_all_scores(self):
-    #    game_teams = list(
-    #        GameTeam.objects.filter(game__code=self.code).select_related("points")
-    #    )
-    #    for game_team in game_teams:
-    #        game_team.score = round(game_team.points.get_points(self.counter_questions_by_pool()))
-#
-    #    GameTeam.objects.bulk_update(game_teams, ["score"])
-
     @database_sync_to_async
     def remove_point(self):
-        game_team = _get_game_team(self.code, self.user)
-        if _current_pool_number(self.code) == 1:
-            game_team.points.remove_pool1_point()        
-            GameTeam.objects.filter(game__code=self.code, answered=True).update(
-                question_answered_pool1=F("question_answered_pool1") - 1,
-                streak=F("streak") - 1,
-            )
-        else:
-            game_team.points.remove_pool2_point()
-            GameTeam.objects.filter(game__code=self.code, answered=True).update(
-                question_answered_pool2=F("question_answered_pool2") - 1,
-                streak=F("streak") - 1,
-            )
+        pool_number = _current_pool_number(self.code)
+
+        game_teams = (
+            GameTeam.objects
+            .filter(game__code=self.code, answered=True)
+            .select_related("points")
+        )
+
+        for game_team in game_teams:
+            if pool_number == 1:
+                game_team.points.remove_pool1_point()
+
+                game_team.question_answered_pool1 = max(
+                    0, game_team.question_answered_pool1 - 1
+                )
+
+            elif pool_number == 2:
+                game_team.points.remove_pool2_point()
+
+                game_team.question_answered_pool2 = max(
+                    0, game_team.question_answered_pool2 - 1
+                )
+
+            game_team.streak = max(0, game_team.streak - 1)
+
+        GameTeam.objects.bulk_update(
+            game_teams,
+            [
+                "question_answered_pool1",
+                "question_answered_pool2",
+                "streak",
+            ],
+        )
 
 
 
