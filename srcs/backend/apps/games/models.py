@@ -171,22 +171,20 @@ class Points(models.Model):
         if t_q_pool1 <= 0:
             return 0
         return (self.gameteam.question_answered_pool1 / t_q_pool1) * self.pool1_score
-        
+
     def get_score_p2(self, t_q_pool2):
         if t_q_pool2 <= 0:
             return 0
         return (self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score
-        
 
     def get_points(self, counter_questions):
         t_q_pool1 = counter_questions[0]
         t_q_pool2 = counter_questions[1]
 
         if t_q_pool2 == 0:
-           return self.get_score_p1(t_q_pool1)
+            return self.get_score_p1(t_q_pool1)
         else:
-           return self.get_score_p2(t_q_pool2)
-          
+            return self.get_score_p2(t_q_pool2)
 
 
 class GameTeam(models.Model):
