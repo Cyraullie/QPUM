@@ -329,7 +329,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.group_broadcast(
                 self.group_name, "qualify", await self.get_top_unqualified_teams()
             )
-            await self.qualify_top()
+            await self.qualify_top(await self.counter_questions_by_pool())
             await self.send_leaderboard_all()
             await self.set_game_status("E")
         await self.send_status()
@@ -621,7 +621,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
         if _starts_at_13h30(game):
-            t_q_pool1, t_q_pool2 = counter_questions
+            t_q_pool1 = counter_questions[0] 
+            t_q_pool2 = counter_questions[1]
 
             def score_p1(game_team):
                 return game_team.points.get_score_p1(t_q_pool1) if t_q_pool1 else 0
@@ -653,8 +654,9 @@ class SessionConsumer(AsyncWebsocketConsumer):
             # Qualification des 2 meilleures équipes
             winners = new_ranking[:2]
         elif _starts_at_15h00(game):
-            t_q_pool1, t_q_pool2 = counter_questions
-
+            t_q_pool1 = counter_questions[0] 
+            t_q_pool2 = counter_questions[1]
+            
             # a pool with no question gives 0 instead of a division by zero
             def score_p1(game_team):
                 return game_team.points.get_score_p1(t_q_pool1) if t_q_pool1 else 0
