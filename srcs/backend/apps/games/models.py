@@ -181,6 +181,9 @@ class Points(models.Model):
         t_q_pool1 = counter_questions[0]
         t_q_pool2 = counter_questions[1]
         
+        if t_q_pool2 == 0:
+            t_q_pool2 = 1
+        
         if self.calcul == "M":
             return self.max_points(t_q_pool1, t_q_pool2)
         else:
