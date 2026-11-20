@@ -67,7 +67,13 @@ export default function QuizElements({
   }, []);
 
   useEffect(() => {
-    //TODO set heart missing for each life missing
+    const remainingLives = Math.max(0, Math.min(4, quizState.life ?? 4));
+
+    setHearts(
+      Array.from({ length: 4 }, (_, index) => index >= 4 - remainingLives),
+    );
+
+    setGameOver(remainingLives === 0);
   }, [quizState.life]);
 
   // Nouvelle question → reset de l'état local

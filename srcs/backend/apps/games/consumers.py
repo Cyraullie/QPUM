@@ -270,6 +270,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             return await self.error("This is the last question.")
         await self.reset_complain()
         await self.reset_team_life()
+        await self.send_life()
         await self.send_question_informations()
         await self.send_question_timer()
 
@@ -380,7 +381,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         else:
             life = await self.remove_life()
             await self.send_json("incorrect", "Incorrect response...")
-
+            await self.send_life()
             if life <= 0:
                 await self.reset_streak()
                 await self.send_json("no_life", "Game Over, no more life")
@@ -476,6 +477,14 @@ class SessionConsumer(AsyncWebsocketConsumer):
             self.group_name,
             "leaderboard",
             {"leaderboard": leaderboard, "team_rank": None},
+        )
+
+    async def send_life(self):
+        life = await self.get_life()
+        await self.group_broadcast(
+            self.group_name,
+            "life",
+            life,
         )
 
     async def send_leaderboard_all(self):
@@ -621,7 +630,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
         if _starts_at_13h30(game):
-            t_q_pool1 = counter_questions[0] 
+            t_q_pool1 = counter_questions[0]
             t_q_pool2 = counter_questions[1]
 
             def score_p1(game_team):
@@ -1063,6 +1072,19 @@ class SessionConsumer(AsyncWebsocketConsumer):
             previous_score = game_team["score"]
 
         return leaderboard
+
+    @database_sync_to_async
+    def get_life(self):
+        game_team = GameTeam.objects.filter(
+            game__code=self.code,
+            team__members=self.user,
+        ).first()
+
+        if game_team is None:
+            return None
+
+        return game_team.life
+        
 
     @database_sync_to_async
     def get_leaderboard_all(self):
