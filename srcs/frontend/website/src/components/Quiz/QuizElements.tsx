@@ -66,6 +66,10 @@ export default function QuizElements({
     };
   }, []);
 
+  useEffect(() => {
+    //TODO set heart missing for each life missing
+  }, [quizState.life]);
+
   // Nouvelle question → reset de l'état local
   useEffect(() => {
     setWrongAnswers([]);

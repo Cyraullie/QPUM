@@ -66,6 +66,7 @@ export type QuizState = {
   timer: TimerData | null;
   leaderboard: LeaderboardData;
   qualify: QualifyData[];
+  life: number;
   complains: ComplainData[];
   answer: RevealedAnswer[] | null;
   answerStatus: "correct" | "incorrect" | "no_life" | null;
@@ -85,6 +86,7 @@ export const initialQuizState: QuizState = {
   answerStatus: null,
   readyCount: null,
   error: null,
+  life: 4,
   eventID: 0,
   gameStatus: "O",
 };

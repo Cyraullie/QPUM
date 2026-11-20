@@ -10,7 +10,7 @@ from apps.games.serializers import GameTeamSerializer, QuestionTimerSerializer
 from apps.users.models import User, Team, Member
 from apps.questions.models import Question
 
-from .models import Game, GameTeam, QuestionTimer
+from .models import Game, GameTeam, QuestionTimer, get_game_leaderboards
 
 # TODO add message when session start to change windows
 ADMIN_ACTION_HANDLER = {
@@ -978,6 +978,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
         )
 
     @database_sync_to_async
+    def get_leaderboards(self):
+        game = Game.objects.get(code=self.code)
+
+        return get_game_leaderboards(game)
+
+    @database_sync_to_async
     def get_leaderboard(self):
         top_teams = (
             GameTeam.objects.filter(game__code=self.code, team__is_valid=True)
@@ -1007,8 +1013,79 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def get_leaderboard_all(self):
+        game = Game.objects.get(code=self.code)
+
+        # Déterminer le type de session selon l'heure locale
+        session_time = None
+
+        if game.start_date:
+            local_start = timezone.localtime(game.start_date)
+            session_time = (local_start.hour, local_start.minute)
+
+        # Session de 13h30 ou 15h
+        if session_time in [(13, 30), (15, 0)]:
+            leaderboards = get_game_leaderboards(game)
+
+            game_teams = {
+                game_team.team_id: game_team
+                for game_team in GameTeam.objects.filter(
+                    game=game,
+                    team__is_valid=True
+                ).select_related("team")
+            }
+
+            # Session de 13h30 : moyenne des rangs
+            if session_time == (13, 30):
+                teams = leaderboards["average"]
+
+                leaderboard = []
+
+                for team in teams:
+                    game_team = game_teams.get(team["team_id"])
+
+                    if game_team is None:
+                        continue
+
+                    leaderboard.append({
+                        "rank": team["rank"],
+                        "name": team["team"],
+                        "rank_pool1": team["rank_pool1"],
+                        "rank_pool2": team["rank_pool2"],
+                        "average_rank": team["average_rank"],
+                        "is_ready": game_team.is_ready,
+                        "streak": game_team.streak,
+                    })
+
+                return leaderboard
+
+            # Session de 15h : classement général alterné
+            if session_time == (15, 0):
+                teams = leaderboards["general"]
+
+                leaderboard = []
+
+                for team in teams:
+                    game_team = game_teams.get(team["team_id"])
+
+                    if game_team is None:
+                        continue
+
+                    leaderboard.append({
+                        "rank": team["rank"],
+                        "name": team["team"],
+                        "pool": team["pool"],
+                        "is_ready": game_team.is_ready,
+                        "streak": game_team.streak,
+                    })
+
+                return leaderboard
+
+        # Session classique : classement par score
         top_teams = (
-            GameTeam.objects.filter(game__code=self.code, team__is_valid=True)
+            GameTeam.objects.filter(
+                game__code=self.code,
+                team__is_valid=True
+            )
             .order_by("-score", "team__name")
             .values("team__name", "score", "is_ready", "streak")
         )
@@ -1020,15 +1097,15 @@ class SessionConsumer(AsyncWebsocketConsumer):
         for index, game_team in enumerate(top_teams, start=1):
             if game_team["score"] != previous_score:
                 current_rank = index
-            leaderboard.append(
-                {
-                    "rank": current_rank,
-                    "name": game_team["team__name"],
-                    "score": game_team["score"],
-                    "is_ready": game_team["is_ready"],
-                    "streak": game_team["streak"],
-                }
-            )
+
+            leaderboard.append({
+                "rank": current_rank,
+                "name": game_team["team__name"],
+                "score": game_team["score"],
+                "is_ready": game_team["is_ready"],
+                "streak": game_team["streak"],
+            })
+
             previous_score = game_team["score"]
 
         return leaderboard

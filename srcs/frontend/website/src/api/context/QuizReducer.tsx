@@ -57,6 +57,8 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
       return { ...base, readyCount: message as number };
     case "status":
       return { ...base, gameStatus: message as QuizState["gameStatus"] };
+    case "life":
+      return { ...base, life: message as number };
     case "error":
       return { ...base, error: message as string };
     case "complain": {

@@ -168,9 +168,13 @@ class Points(models.Model):
         self.save(update_fields=["pool2_score"])
 
     def get_score_p1(self, t_q_pool1):
+        if t_q_pool1 <= 0:
+            return 0
         return (self.gameteam.question_answered_pool1 / t_q_pool1) * self.pool1_score
         
     def get_score_p2(self, t_q_pool2):
+        if t_q_pool2 <= 0:
+            return 0
         return (self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score
         
 
@@ -243,3 +247,139 @@ class QuestionTimerAnswer(models.Model):
                 name="unique_question_timer_answer",
             )
         ]
+
+def get_game_leaderboards(game):
+    game_teams = list(
+        GameTeam.objects
+        .filter(game=game)
+        .select_related("team", "points")
+    )
+
+    pools = list(game.pools.order_by("id"))
+
+    if len(pools) < 2:
+        raise ValueError("La partie doit contenir deux pools.")
+
+    total_pool1 = pools[0].questions.count()
+    total_pool2 = pools[1].questions.count()
+
+    pool1 = []
+    pool2 = []
+
+    for game_team in game_teams:
+        score1 = game_team.points.get_score_p1(total_pool1)
+        score2 = game_team.points.get_score_p2(total_pool2)
+
+        pool1.append({
+            "team_id": game_team.team_id,
+            "team": game_team.team.name,
+            "score": score1,
+        })
+
+        pool2.append({
+            "team_id": game_team.team_id,
+            "team": game_team.team.name,
+            "score": score2,
+        })
+
+    def assign_ranks(teams, key):
+        teams.sort(key=lambda x: x[key], reverse=True)
+
+        previous_score = object()
+        current_rank = 0
+
+        for index, team in enumerate(teams):
+            if team[key] != previous_score:
+                current_rank = index + 1
+                previous_score = team[key]
+
+            team["rank"] = current_rank
+
+        return teams
+
+    # Classements individuels
+    pool1 = assign_ranks(pool1, "score")
+    pool2 = assign_ranks(pool2, "score")
+
+    ranks1 = {
+        team["team_id"]: team["rank"]
+        for team in pool1
+    }
+
+    ranks2 = {
+        team["team_id"]: team["rank"]
+        for team in pool2
+    }
+
+    scores1 = {
+        team["team_id"]: team["score"]
+        for team in pool1
+    }
+
+    scores2 = {
+        team["team_id"]: team["score"]
+        for team in pool2
+    }
+
+    # Moyenne des rangs des deux pools (calcul de 13h30)
+    average = []
+
+    for game_team in game_teams:
+        rank1 = ranks1[game_team.team_id]
+        rank2 = ranks2[game_team.team_id]
+
+        average.append({
+            "team_id": game_team.team_id,
+            "team": game_team.team.name,
+            "rank_pool1": rank1,
+            "rank_pool2": rank2,
+            "average_rank": (rank1 + rank2) / 2,
+        })
+
+    average.sort(key=lambda x: x["average_rank"])
+
+    previous_rank = None
+    current_rank = 0
+
+    for index, team in enumerate(average):
+        if team["average_rank"] != previous_rank:
+            current_rank = index + 1
+            previous_rank = team["average_rank"]
+
+        team["rank"] = current_rank
+
+    # Fusion des deux classements par moyenne des rangs
+    general = []
+
+    max_rank = max(len(pool1), len(pool2))
+
+    for index in range(max_rank):
+        if index < len(pool1):
+            team = pool1[index]
+            general.append({
+                "team_id": team["team_id"],
+                "team": team["team"],
+                "pool": 1,
+                "rank": team["rank"],
+            })
+
+        if index < len(pool2):
+            team = pool2[index]
+            general.append({
+                "team_id": team["team_id"],
+                "team": team["team"],
+                "pool": 2,
+                "rank": team["rank"],
+            })
+
+    print("POOL 1:", pool1)
+    print("POOL 2:", pool2)
+    print("AVERAGE:", average)
+    print("GENERAL:", general)
+
+    return {
+        "pool1": pool1,
+        "pool2": pool2,
+        "average": average,
+        "general": general,
+    }
