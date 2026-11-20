@@ -168,29 +168,21 @@ class Points(models.Model):
         self.save(update_fields=["pool2_score"])
 
     def max_points(self, t_q_pool1, t_q_pool2):
-        if t_q_pool2 == 0:
-            return (
-                self.gameteam.question_answered_pool1 / t_q_pool1
-            ) * self.pool1_score
-
         return (
             (self.gameteam.question_answered_pool1 / t_q_pool1) * self.pool1_score
         ) + ((self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score)
 
     def average_points(self, t_q_pool1, t_q_pool2):
-        if t_q_pool2 == 0:
-            return (
-                self.gameteam.question_answered_pool1 / t_q_pool1
-            ) * self.pool1_score
-
         return (
-            ((self.gameteam.question_answered_pool1 / t_q_pool1) * self.pool1_score)
-            + ((self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score)
-        ) / 2
+            (self.gameteam.question_answered_pool1 / t_q_pool1) * self.pool1_score
+        ) + ((self.gameteam.question_answered_pool2 / t_q_pool2) * self.pool2_score) / 2
 
-    def get_points(self, counter_questions):
-        t_q_pool1 = counter_questions[0]
-        t_q_pool2 = counter_questions[1]
+    def get_points(self, games):
+        t_q_pool1 = games.pools[0].questions.count()
+        t_q_pool2 = games.pools[1].questions.count()
+
+        if t_q_pool2 == 0:
+            t_q_pool2 = 1
 
         if self.calcul == "M":
             return self.max_points(t_q_pool1, t_q_pool2)
