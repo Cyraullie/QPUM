@@ -329,8 +329,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.group_broadcast(
                 self.group_name, "qualify", await self.get_top_unqualified_teams()
             )
-            await self.qualify_top(await self.counter_questions_by_pool())
             await self.send_leaderboard_all()
+            await self.qualify_top(await self.counter_questions_by_pool())
             await self.set_game_status("E")
         await self.send_status()
 
@@ -1068,14 +1068,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
     def get_leaderboard_all(self):
         game = Game.objects.get(code=self.code)
 
-        # Déterminer le type de session selon l'heure locale
         session_time = None
 
         if game.start_date:
             local_start = timezone.localtime(game.start_date)
             session_time = (local_start.hour, local_start.minute)
 
-        # Session de 13h30 ou 15h
+        # Sessions spéciales : 13h30 et 15h
         if session_time in [(13, 30), (15, 0)]:
             leaderboards = get_game_leaderboards(game)
 
@@ -1083,61 +1082,52 @@ class SessionConsumer(AsyncWebsocketConsumer):
                 game_team.team_id: game_team
                 for game_team in GameTeam.objects.filter(
                     game=game,
-                    team__is_valid=True
-                ).select_related("team")
+                    team__is_valid=True,
+                    team__is_qualified=False,
+                ).select_related("team", "points")
             }
 
-            # Session de 13h30 : moyenne des rangs
-            if session_time == (13, 30):
-                teams = leaderboards["average"]
+            # 13h30 : moyenne des rangs
+            # 15h : classement général alterné
+            teams = (
+                leaderboards["average"]
+                if session_time == (13, 30)
+                else leaderboards["general"]
+            )
 
-                leaderboard = []
+            leaderboard = []
 
-                for team in teams:
-                    game_team = game_teams.get(team["team_id"])
+            for team in teams:
+                game_team = game_teams.get(team["team_id"])
 
-                    if game_team is None:
-                        continue
+                if game_team is None:
+                    continue
 
-                    leaderboard.append({
-                        "rank": team["rank"],
-                        "name": team["team"],
-                        "rank_pool1": team["rank_pool1"],
-                        "rank_pool2": team["rank_pool2"],
-                        "average_rank": team["average_rank"],
-                        "is_ready": game_team.is_ready,
-                        "streak": game_team.streak,
-                    })
+                if session_time == (13, 30):
+                    score = game_team.score
+                else:
+                    # Score correspondant à la pool
+                    if team["pool"] == 1:
+                        score = game_team.points.pool1_score
+                    else:
+                        score = game_team.points.pool2_score
 
-                return leaderboard
+                leaderboard.append({
+                    "rank": team["rank"],
+                    "name": game_team.team.name,
+                    "score": score,
+                    "is_ready": game_team.is_ready,
+                    "streak": game_team.streak,
+                })
 
-            # Session de 15h : classement général alterné
-            if session_time == (15, 0):
-                teams = leaderboards["general"]
+            return leaderboard
 
-                leaderboard = []
-
-                for team in teams:
-                    game_team = game_teams.get(team["team_id"])
-
-                    if game_team is None:
-                        continue
-
-                    leaderboard.append({
-                        "rank": team["rank"],
-                        "name": team["team"],
-                        "pool": team["pool"],
-                        "is_ready": game_team.is_ready,
-                        "streak": game_team.streak,
-                    })
-
-                return leaderboard
-
-        # Session classique : classement par score
+        # Session classique
         top_teams = (
             GameTeam.objects.filter(
-                game__code=self.code,
-                team__is_valid=True
+                game=game,
+                team__is_valid=True,
+                team__is_qualified=False,
             )
             .order_by("-score", "team__name")
             .values("team__name", "score", "is_ready", "streak")
