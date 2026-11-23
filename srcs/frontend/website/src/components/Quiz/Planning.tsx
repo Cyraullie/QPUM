@@ -10,7 +10,7 @@ import { getCurrentUser } from "../../api/auth";
 import { FaXmark } from "react-icons/fa6";
 
 export default function Planning() {
-  const [selectedSess, setSelectedSess] = useState<sessionT>();
+  const [selectedSessions, setSelectedSessions] = useState<sessionT[]>([]);
   const [yourAccount, setYourAccount] = useState<accountT | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -18,28 +18,72 @@ export default function Planning() {
   const [actionSuccess, setActionSuccess] = useState("");
   const [actionError, setActionError] = useState("");
 
+  function toggleSession(session: sessionT) {
+    setSelectedSessions((previous) => {
+      const alreadySelected = previous.some(
+        (selected) => selected.code === session.code,
+      );
+
+      if (alreadySelected) {
+        return previous.filter((selected) => selected.code !== session.code);
+      }
+
+      const overlaps = previous.some((selected) => {
+        return session.start < selected.end && session.end > selected.start;
+      });
+
+      if (overlaps) {
+        setActionError(
+          "Tu ne peux pas sélectionner deux sessions qui se chevauchent.",
+        );
+        return previous;
+      }
+
+      setActionError("");
+      return [...previous, session];
+    });
+  }
+
   async function sendSelectedSessions() {
-    if (!selectedSess) return;
+    if (selectedSessions.length === 0) return;
 
     setActionSuccess("");
     setActionError("");
 
-    try {
-      const response = await registerSession(selectedSess.code);
+    const results = await Promise.allSettled(
+      selectedSessions.map((session) => registerSession(session.code)),
+    );
 
-      if (response.success === false) {
-        setActionError(response.error);
-        return;
+    const successful: string[] = [];
+    const errors: string[] = [];
+
+    results.forEach((result, index) => {
+      const session = selectedSessions[index];
+
+      if (result.status === "rejected") {
+        errors.push(`${session.start} : ${result.reason?.message || "Erreur"}`);
+      } else if (result.value.success === false) {
+        errors.push(`${session.start} : ${result.value.error}`);
+      } else {
+        successful.push(session.code);
       }
+    });
 
-      setActionSuccess(response.message || "Inscription réussie !");
-      setSelectedSess(undefined);
-      await loadSessions();
-    } catch (err: any) {
-      setActionError(
-        err.response?.data?.error || err.message || "Une erreur est survenue.",
+    if (successful.length > 0) {
+      setActionSuccess(
+        `${successful.length} inscription(s) effectuée(s) avec succès !`,
       );
     }
+
+    if (errors.length > 0) {
+      setActionError(errors.join(" | "));
+    }
+
+    setSelectedSessions((previous) =>
+      previous.filter((session) => !successful.includes(session.code)),
+    );
+
+    await loadSessions();
   }
 
   async function handleUnregisterSession(sessionCode: string) {
@@ -107,14 +151,6 @@ export default function Planning() {
         Si tu es le/la chef.fe de ton équipe tu peux cliquer sur un slot encore
         libre pour rejoindre une phase de pool
       </p>
-      <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
-        <p className="text-sm">
-          <strong>⚠️ Important :</strong> Vous devez vous inscrire en plusieurs
-          fois si vous souhaitez participer à plusieurs sessions. Une seule
-          inscription correspond à une seule participation. Pensez donc à
-          remplir le formulaire à nouveau pour chaque session souhaitée !
-        </p>
-      </div>
 
       {actionSuccess && (
         <div className="alert alert-success my-4">
@@ -143,10 +179,11 @@ export default function Planning() {
             {sessions.map((session: sessionT) => {
               return (
                 <tr
+                  key={session.code}
                   className={
                     session.registered
-                      ? "bg-accent text-accent-content"
-                      : "" + " rounded-2xl"
+                      ? "bg-accent text-accent-content rounded-2xl"
+                      : ""
                   }
                 >
                   <td>
@@ -160,15 +197,17 @@ export default function Planning() {
                       </button>
                     ) : (
                       <input
-                        type="radio"
-                        name="choice"
-                        className="radio radio-neutral"
-                        onClick={() => setSelectedSess(session)}
+                        type="checkbox"
+                        className="checkbox checkbox-neutral"
+                        checked={selectedSessions.some(
+                          (selected) => selected.code === session.code,
+                        )}
+                        onChange={() => toggleSession(session)}
                         disabled={
-                          session.nb_teams < session.max_teams &&
-                          session.status == "C"
-                            ? false
-                            : true
+                          !(
+                            session.nb_teams < session.max_teams &&
+                            session.status === "C"
+                          )
                         }
                       />
                     )}
@@ -204,10 +243,14 @@ export default function Planning() {
         </table>
         <button
           className="btn mx-auto"
-          disabled={!yourAccount?.is_leader || yourAccount?.is_superuser}
-          onClick={() => sendSelectedSessions()}
+          disabled={
+            !yourAccount?.is_leader ||
+            yourAccount?.is_superuser ||
+            selectedSessions.length === 0
+          }
+          onClick={sendSelectedSessions}
         >
-          Réserver
+          Réserver ({selectedSessions.length})
         </button>
       </div>
     </div>
