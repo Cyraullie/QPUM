@@ -107,6 +107,15 @@ export default function Planning() {
         Si tu es le/la chef.fe de ton équipe tu peux cliquer sur un slot encore
         libre pour rejoindre une phase de pool
       </p>
+      <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
+        <p className="text-sm">
+          <strong>⚠️ Important :</strong> Vous devez vous inscrire en plusieurs
+          fois si vous souhaitez participer à plusieurs sessions. Une seule
+          inscription correspond à une seule participation. Pensez donc à
+          remplir le formulaire à nouveau pour chaque session souhaitée !
+        </p>
+      </div>
+
       {actionSuccess && (
         <div className="alert alert-success my-4">
           <span>{actionSuccess}</span>
