@@ -16,6 +16,8 @@ import QuestionsDatabase from "./components/Admin/QuestionsDatabase";
 import AccountMgmt from "./components/Admin/AccountMgmt";
 import InGameMgmt from "./components/Admin/InGameMgmt";
 import VerifyEmail from "./pages/VerifyEmail";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import AboutUs from "./pages/AboutUs";
 import TeamMgmt from "./components/Admin/TeamMgmt";
 import { AuthProvider } from "./api/context/AuthContext";
@@ -41,6 +43,11 @@ function App() {
             <Route path="/devteam" element={<AboutDevTeam />} />
             <Route path="/aboutus" element={<AboutUs />} />
             <Route path="/verify_email" element={<VerifyEmail />} />
+            <Route path="/forgot_password" element={<ForgotPassword />} />
+            <Route
+              path="/reset_password/:uid/:token"
+              element={<ResetPassword />}
+            />
             <Route path="/terms" element={<TermsOfUse />} />
             <Route path="/privacy" element={<PrivacyPolicy />} />
             <Route path="/cookies" element={<CookiePolicy />} />

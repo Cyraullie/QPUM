@@ -1,5 +1,5 @@
 from django.urls import path
-from .views.auth_views import register, login, logout
+from .views.auth_views import register, login, logout, ResetPasswordView, ForgotPasswordView
 from .views.team_views import (
     TeamListCreateView,
     list_qualified,
@@ -53,5 +53,15 @@ urlpatterns = [
     path("users/verification_status/", verification_status),
     path("users/me/", profile),
     path("users/teams/", list_team_pending),
-    path("users/leader/", list_leader)
+    path("users/leader/", list_leader),
+	path(
+        "auth/forgot-password/",
+        ForgotPasswordView.as_view(),
+        name="forgot-password",
+    ),
+    path(
+        "auth/reset-password/",
+        ResetPasswordView.as_view(),
+        name="reset-password",
+    ),
 ]
