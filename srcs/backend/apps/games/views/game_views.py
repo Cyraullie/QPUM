@@ -143,7 +143,7 @@ def join_game(request, code):
 
     game_teams = GameTeam.objects.filter(team=member.team)
     for game_team in game_teams:
-        if game_team.game.end_date > game.start_date:
+        if game_team.game.start_date == game.start_date:
             return Response(
                 {
                     "success": False,
