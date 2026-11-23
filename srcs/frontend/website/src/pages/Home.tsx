@@ -17,6 +17,34 @@ export default function Home() {
           <h2 className="py-8">
             Le grand tournoi de culture générale de l'EPFL
           </h2>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 px-2 items-center">
+            {/* Timeline */}
+            <div className="w-full flex justify-center">
+              <img
+                className="w-full max-w-2xl h-auto object-contain"
+                src="/timeline.png"
+                alt="Timeline de l'événement QPUM"
+              />
+            </div>
+
+            {/* Trailer */}
+            <div className="w-full flex flex-col items-center gap-4">
+              <div className="w-full max-w-sm overflow-hidden rounded-2xl shadow-xl">
+                <video
+                  src="/videos/QPUM_2026_Trailer_Final.mp4"
+                  controls
+                  autoPlay
+                  playsInline
+                  muted
+                  loop
+                  preload="metadata"
+                  className="w-full h-auto object-contain bg-black"
+                >
+                  Ton navigateur ne supporte pas la lecture vidéo.
+                </video>
+              </div>
+            </div>
+          </div>
           <div className="md:grid md:grid-cols-2 md:gap-20">
             <div className="w-full flex flex-col">
               <h3>Réservez la date</h3>
