@@ -11,3 +11,9 @@ export function superuser(user_id: number) {
     method: "POST",
   });
 }
+
+export function deleteUser(user_id: number) {
+  return apiRequest("/users/" + user_id + "/delete/", {
+    method: "DELETE",
+  });
+}
