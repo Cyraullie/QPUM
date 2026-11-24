@@ -1,5 +1,6 @@
 from django.urls import path
 from .views.auth_views import register, login, logout, ResetPasswordView, ForgotPasswordView
+from .views.discord_views import discord_sync_data, discord_save_sync, discord_delete_sync
 from .views.team_views import (
     TeamListCreateView,
     list_qualified,
@@ -64,4 +65,7 @@ urlpatterns = [
         ResetPasswordView.as_view(),
         name="reset-password",
     ),
+    path("internal/discord/sync/", discord_sync_data),
+    path("internal/discord/save/", discord_save_sync),
+    path("internal/discord/delete/", discord_delete_sync),
 ]
