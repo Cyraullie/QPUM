@@ -12,7 +12,7 @@ export default function Registration() {
         const data = await getCurrentUser();
 
         setYourAccount(data);
-      } catch {}
+      } catch { }
     }
     checkLogin();
   }, []);
@@ -22,7 +22,8 @@ export default function Registration() {
         <h3>Inscription</h3>
       </div>
       <div>
-        <h4 className="py-2">Êtes-vous un spectateur ?</h4>
+        <h4 className="py-2">Voulez vous assister à la finale ?</h4>
+        <p className="py-2 text-center">NB: Même en tant que participant, l'inscription est obligatoire.</p>
         <div className="w-full flex justify-center">
           <button className="btn md:max-xl:max-w-30 h-auto p-2 whitespace-normal">
             <a href="https://pretix.eu/questionspourunmajorant/xmncg/">

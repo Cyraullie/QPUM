@@ -122,7 +122,7 @@ function BuzzerRules({
 
 export default function RulesContent() {
   return (
-    <div className="max-w-4xl mx-auto text-left space-y-14 px-4 pb-16">
+    <div className="mx-auto text-left space-y-14 px-4 pb-16">
       <header className="text-center space-y-6">
         <ul className="steps steps-vertical sm:steps-horizontal w-full">
           {phases.map((phase) => (

@@ -14,6 +14,7 @@ import {
 } from "../api/team";
 import type { teamT } from "../utils/type/teamType";
 import { getCurrentUser } from "../api/auth";
+import { NavLink } from "react-router-dom";
 
 type memberT = {
   id: number;
@@ -188,16 +189,16 @@ export default function Team() {
                     </>
                   );
                 })}
-                
-                  <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
-                    <p className="text-sm">
-                      <strong>⚠️ Attention :</strong> Une équipe doit
-                      compter au minimum 3 membres acceptés pour participer
-                      aux sessions. Si elle passe sous ce seuil, elle sera
-                      automatiquement désinscrite de toutes les sessions
-                      auxquelles elle était inscrite.
-                    </p>
-                  </div>
+
+                <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
+                  <p className="text-sm">
+                    <strong>⚠️ Attention :</strong> Une équipe doit
+                    compter au minimum 3 membres acceptés pour participer
+                    aux sessions. Si elle passe sous ce seuil, elle sera
+                    automatiquement désinscrite de toutes les sessions
+                    auxquelles elle était inscrite.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -208,7 +209,7 @@ export default function Team() {
               <p>Tu ne t'es inscrit.e à aucune équipe.</p>
             ) : (
               <div className="px-4">
-                <p>Voici celles auxquelles tu t'es inscrit.e.</p>
+                <p>Voici celles auxquelles tu t'es inscrit.e. Attends que le leader t'accepte.</p>
                 <div className="px-4">
                   {teamsPending.map((pending: pendingT) => {
                     return (
@@ -228,80 +229,92 @@ export default function Team() {
       </div>
       <div className="grid grid-cols-2">
         <div>
-          <h2>Crée ton équipe!</h2>
-          <p className="flex justify-center p-4">
-            Choisis ton nom d'équipe et entre le dans le champ ci-dessous.
-          </p>
-          <div className="flex justify-center w-full py-2">
-            <label className="input">
-              <input
-                type="text"
-                maxLength={30}
-                placeholder="Ton nom d'équipe"
-                onKeyDown={handleKeyDown}
-                onChange={(e) => setCreateName(e.target.value)}
-                value={createName}
-              />
-            </label>
-            <button
-              className="btn"
-              ref={confirmButtonRef}
-              onClick={handleTeamCreation}
-            >
-              Confirmer
-            </button>
-          </div>
-        </div>
-        <div>
-          <h2>Trouve ton équipe!</h2>
-          <div className="w-full flex justify-center">
-            <div className="w-80">
+          <div>
+            <h2>Crée ton équipe!</h2>
+            <p className="flex justify-center p-4">
+              Choisis ton nom d'équipe et entre le dans le champ ci-dessous.
+            </p>
+            <div className="flex justify-center w-full py-2">
               <label className="input">
-                <FaSearch className="opacity-50" />
                 <input
-                  type="search"
-                  placeholder="Chercher"
-                  value={name}
-                  onChange={nameChange}
+                  type="text"
+                  maxLength={30}
+                  placeholder="Ton nom d'équipe"
+                  onKeyDown={handleKeyDown}
+                  onChange={(e) => setCreateName(e.target.value)}
+                  value={createName}
                 />
               </label>
+              <button
+                className="btn"
+                ref={confirmButtonRef}
+                onClick={handleTeamCreation}
+              >
+                Confirmer
+              </button>
             </div>
           </div>
-          <div className="p-4 flex justify-center">
-            <div className="w-80 bg-base-100 bordered">
-              {searchedTeams.length > 0 ? (
-                searchedTeams?.slice(0, 5).map((team) => {
-                  return (
-                    <div className="flex justify-center">
-                      <div
-                        className={
-                          "flex justify-between size-fit p-2 w-80" +
-                          (searchedTeams.indexOf(team) === 0
-                            ? ""
-                            : " border-t-2 border-base-200")
-                        }
-                      >
-                        <p className="flex items-center p-2">
-                          {team.name} {team.nb_members} / 4
-                        </p>
-                        <button
-                          className="btn"
-                          disabled={team.is_member}
-                          onClick={() => handleJoinTeam(team.id)}
-                        >
-                          Joindre
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="p-2">Pas d'équipes.</p>
-              )}
+          <div>
+            <h2>Une fois que tu as ton équipe, va t'inscrire aux sessions dans le planning !</h2>
+            <div className="flex justify-center pb-8">
+              <NavLink to="/team" className="btn">
+                <p>S'inscrire dans l'onglet quiz</p>
+              </NavLink>
             </div>
+          </div>
+        </div>
+        <h2>Trouve ton équipe!</h2>
+        <div className="w-full flex justify-center">
+          <div className="w-80">
+            <label className="input">
+              <FaSearch className="opacity-50" />
+              <input
+                type="search"
+                placeholder="Chercher"
+                value={name}
+                onChange={nameChange}
+              />
+            </label>
+          </div>
+        </div>
+        <div className="w-full">
+          <p className=" flex justify-center">5 suggestion d'équipes</p>
+        </div>
+        <div className="p-4 flex justify-center">
+          <div className="w-80 bg-base-100 bordered">
+            {searchedTeams.length > 0 ? (
+              searchedTeams?.slice(0, 5).map((team) => {
+                return (
+                  <div className="flex justify-center">
+                    <div
+                      className={
+                        "flex justify-between size-fit p-2 w-80" +
+                        (searchedTeams.indexOf(team) === 0
+                          ? ""
+                          : " border-t-2 border-base-200")
+                      }
+                    >
+                      <p className="flex items-center p-2">
+                        {team.name} {team.nb_members} / 4
+                      </p>
+                      <button
+                        className="btn"
+                        disabled={team.is_member}
+                        onClick={() => handleJoinTeam(team.id)}
+                      >
+                        Joindre
+                      </button>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="p-2">Pas d'équipes.</p>
+            )}
           </div>
         </div>
       </div>
     </div>
+    </div >
   );
 }
