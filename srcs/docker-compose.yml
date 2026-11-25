@@ -160,6 +160,24 @@ services:
     networks:
       - qpum_network
 
+  discord_bot:
+    build:
+      context: ./discord_bot
+      dockerfile: Dockerfile
+    container_name: discord_bot
+    restart: unless-stopped
+    profiles: [dev, prod, serv]
+    environment:
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
+      DISCORD_SYNC_TOKEN: ${DISCORD_SYNC_TOKEN}
+      QPUM_API_URL: http://backend:8000
+      DISCORD_ADMIN_ROLE_ID: ${DISCORD_ADMIN_ROLE_ID}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - qpum_network
+
 networks:
   qpum_network:
     driver: bridge
