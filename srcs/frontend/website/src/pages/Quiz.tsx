@@ -96,12 +96,6 @@ export default function Quiz() {
             </div>
           </div>
           <Planning />
-          <div className="flex my-4 px-2 h-100 max-sm:h-60 sm:max-lg:h-100 max-lg:w-full items-center justify-center gap-4">
-            <img
-              className="h-100 max-sm:h-60 sm:max-lg:h-100"
-              src="timeline.png"
-            />
-          </div>
         </>
       )}
     </div>

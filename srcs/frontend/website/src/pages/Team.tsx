@@ -124,12 +124,6 @@ export default function Team() {
                 <h3>Le nom de ton équipe</h3>
                 <p className="text-center">{yourAccount?.team.name}</p>
               </div>
-              <div className="w-full">
-                <h3>Lien discord</h3>
-                <p className="text-center">Vous ne vous connaissez pas au sein de l'équipe et cherchez à vous contacter ? Cliquez sur le bouton ci-dessous pour rejoindre le discord des équipes QPUM.</p>
-
-
-              </div>
             </div>
             <div className="w-1/2">
               <h3>Les membres de ton équipe</h3>
@@ -235,7 +229,7 @@ export default function Team() {
           </div>
         )}
       </div>
-      <div className="grid grid-cols-2">
+      <div className="grid grid-cols-2 gap-8">
         <div>
           <div className="pt-3">
             <h2>Crée ton équipe!</h2>
@@ -272,7 +266,7 @@ export default function Team() {
             </div>
           </div>
         </div>
-        <div>
+        <div className="pt-3">
           <h2>Trouve ton équipe!</h2>
           <div className="w-full flex justify-center">
             <div className="w-80">
@@ -321,6 +315,17 @@ export default function Team() {
               ) : (
                 <p className="p-2">Pas d'équipes.</p>
               )}
+            </div>
+          </div>
+          <div className="w-full pb-4">
+            <h3>Lien discord</h3>
+            <p className="text-center">Vous ne vous connaissez pas au sein de l'équipe ou vous n'avez pas d'équipe ?  Cliquez sur le bouton ci-dessous pour rejoindre le discord des équipes QPUM.</p>
+            <div className="w-full flex justify-center">
+              <button className="btn md:max-xl:max-w-30 h-auto my-4 p-2 whitespace-normal">
+                <a href="https://discord.gg/UEG9bnDaGQ">
+                  <p>Lien discord</p>
+                </a>
+              </button>
             </div>
           </div>
         </div>
