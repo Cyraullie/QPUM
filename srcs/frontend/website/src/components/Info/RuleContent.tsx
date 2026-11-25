@@ -42,7 +42,7 @@ const duels = [
     number: 2,
     title: "La Mosaïque",
     paragraphs: [
-      "Chaque équipe choisit deux participants qui se retrouvent face à une grille de taille 3 par 4 avec des thèmes ou des images. Derrière chaque case de la grille se cache une question à laquelle il faudra répondre. Les questions valent 1, 2 ou 3 pts (quatre de chaque valeur). En cas d’égalité, un tie breaker sera organisé.",
+      "Chaque équipe choisit deux autres participants qui se retrouvent face à une grille de taille 3 par 4 avec des thèmes ou des images. Derrière chaque case de la grille se cache une question à laquelle il faudra répondre. Les questions valent 1, 2 ou 3 pts (quatre de chaque valeur). En cas d’égalité, un tie breaker sera organisé.",
     ],
   },
   {
@@ -109,11 +109,22 @@ function BuzzerRules({
         ]}
       />
       <p>
-        15 questions seront posées tour à tour, chaque équipe dispose d’un
+        {String(questions)} questions seront posées tour à tour, chaque équipe dispose d’un
         buzzer pour y répondre. L’équipe qui buzz le plus rapidement a le droit
         de répondre. Quand vous buzzez, vous avez une limite de 5 secondes pour
         proposer une réponse, dans le cas échéant vous perdez la main. Une fois
         votre proposition faite, vous ne pourrez plus changer.
+      </p>
+      <p>
+        Si votre réponse est juste, vous gagnez 1 point. Si votre réponse est
+        fausse, vous perdez la main. Quand la main est remise en jeu, la
+        nouvelle équipe qui buzz le plus rapidement la regagne. Une équipe ne
+        peut faire que 2 tentatives de réponses par question, c'est-à-dire que
+        si elle se trompe 2 fois, elle ne pourra plus répondre à la question.
+      </p>
+      <p>
+        La première équipe arrivée à 5 points ou l’équipe avec le plus haut
+        score après 15 questions se qualifie pour la demi finale.
       </p>
       <p>{tieBreak}</p>
     </>
@@ -137,8 +148,8 @@ export default function RulesContent() {
 
       <Section id="general" title="Considérations générales">
         <p>
-          Question pours un MAjorant (ci-après QPUM) est un quiz de culture
-          général inspiré de Question pours un champion. Il se déroule par
+          Questions pour un MAjorant (ci-après QPUM) est un quiz de culture
+          général inspiré de Questions pour un champion. Il se déroule par
           équipes de quatre et en plusieurs étapes pour désigner une équipe
           vainqueur.
         </p>
@@ -160,8 +171,7 @@ export default function RulesContent() {
       <Section id="qualification" title="Phase de qualification">
         <p>
           La première manche est ouverte à tout le monde sur inscription et dans
-          la limite des places disponibles. Elle se déroule sur le site
-          https://qpum.ch.
+          la limite des places disponibles. Elle se déroule dans l'onglet "Quiz".
         </p>
         <div role="alert" className="alert alert-info">
           <span>
@@ -193,9 +203,9 @@ export default function RulesContent() {
       </Section>
 
       <Section id="quarts" title="Quart de finale">
-        <p>Les 9 équipes qualifiées seront divisées en trois poules.</p>
+        <p>Les 9 équipes qualifiées seront divisées en trois pools.</p>
         <p>
-          Les trois équipes d’une poule s’affronteront sur l’épreuve suivante :
+          Les trois équipes d’une pool s’affronteront sur l’épreuve suivante :
         </p>
         <BuzzerRules
           questions={15}
@@ -203,52 +213,17 @@ export default function RulesContent() {
         >
           <p className="hidden" aria-hidden />
         </BuzzerRules>
-        <p>
-          Si votre réponse est juste, vous gagnez 1 point. Si votre réponse est
-          fausse, vous perdez la main. Quand la main est remise en jeu, la
-          nouvelle équipe qui buzz le plus rapidement la regagne. Une équipe ne
-          peut faire que 2 tentatives de réponses par question, c'est-à-dire que
-          si elle se trompe 2 fois, elle ne pourra plus répondre à la question.
-        </p>
-        <p>
-          La première équipe arrivée à 5 points ou l’équipe avec le plus haut
-          score après 15 questions se qualifie pour la finale.
-        </p>
       </Section>
 
       <Section id="demi" title="Demi-finale">
         <p>Les 4 équipes qualifiées sont divisées en 2 matchs 1v1.</p>
         <p>Les 2 équipes d'un match s’affronteront sur l’épreuve suivante :</p>
-        <Facts
-          items={[
-            { value: "10", label: "questions" },
-            { value: "5 s", label: "pour répondre après le buzz" },
-            { value: "2", label: "tentatives maximum par question" },
-            { value: "5 pts", label: "pour remporter le match" },
-          ]}
-        />
-        <p>
-          10 questions seront posées tour à tour, chaque équipe dispose d’un
-          buzzer pour y répondre. L’équipe qui buzz le plus rapidement a le
-          droit de répondre. Quand vous buzzez, vous avez une limite de 5
-          secondes pour proposer une réponse, dans le cas échéant vous perdez la
-          main. Une fois votre proposition faite, vous ne pourrez plus changer.
-        </p>
-        <p>
-          Si votre réponse est juste, vous gagnez 1 point. Si votre réponse est
-          fausse, vous perdez la main. Quand la main est remise en jeu, la
-          nouvelle équipe qui buzz le plus rapidement la regagne. Une équipe ne
-          peut faire que 2 tentatives de réponses par question, c'est-à-dire que
-          si elle se trompe 2 fois, elle ne pourra plus répondre à la question.
-        </p>
-        <p>
-          La première équipe arrivée à 5 points ou l’équipe avec le plus haut
-          score après 10 questions se qualifie pour la finale.
-        </p>
-        <p>
-          En cas d’égalité, un tie break est organisé pour départager les
-          équipes en question.
-        </p>
+        <BuzzerRules
+          questions={10}
+          tieBreak="En cas d’égalité, un tie break est organisé pour départager les équipes en question."
+        >
+          <p className="hidden" aria-hidden />
+        </BuzzerRules>
       </Section>
 
       <Section id="finale" title="Finale">

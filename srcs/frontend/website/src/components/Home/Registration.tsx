@@ -17,7 +17,7 @@ export default function Registration() {
     checkLogin();
   }, []);
   return (
-    <div className="md:grid md:grid-cols-2 max-md:pt-8">
+    <div className={(yourAccount ? "" : "md:grid md:grid-cols-2") + " max-md:pt-8"}>
       <div className="col-span-2">
         <h3>Inscription</h3>
       </div>
