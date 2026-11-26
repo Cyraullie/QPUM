@@ -68,8 +68,14 @@ export default function ShowingPool({
       </div>
       <div className="collapse-content ">
         <p>Nombre de questions : {pool.questions.length}</p>
-        {pool.questions.map((question) => {
-          return <ShowingQuestion question={question} loadData={loadData} />;
+        {pool.questions.map((question, index) => {
+          return (
+            <ShowingQuestion
+              question={question}
+              loadData={loadData}
+              index={index}
+            />
+          );
         })}
         <div className="flex justify-between p-2">
           <button
