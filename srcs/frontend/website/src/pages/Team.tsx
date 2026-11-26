@@ -14,6 +14,7 @@ import {
 } from "../api/team";
 import type { teamT } from "../utils/type/teamType";
 import { getCurrentUser } from "../api/auth";
+import { NavLink } from "react-router-dom";
 
 type memberT = {
   id: number;
@@ -119,8 +120,10 @@ export default function Team() {
         {yourAccount?.team ? (
           <div className="flex">
             <div className="w-1/2">
-              <h3>Le nom de ton équipe</h3>
-              <p className="text-center">{yourAccount?.team.name}</p>
+              <div className="w-full">
+                <h3>Le nom de ton équipe</h3>
+                <p className="text-center">{yourAccount?.team.name}</p>
+              </div>
             </div>
             <div className="w-1/2">
               <h3>Les membres de ton équipe</h3>
@@ -188,16 +191,16 @@ export default function Team() {
                     </>
                   );
                 })}
-                
-                  <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
-                    <p className="text-sm">
-                      <strong>⚠️ Attention :</strong> Une équipe doit
-                      compter au minimum 3 membres acceptés pour participer
-                      aux sessions. Si elle passe sous ce seuil, elle sera
-                      automatiquement désinscrite de toutes les sessions
-                      auxquelles elle était inscrite.
-                    </p>
-                  </div>
+
+                <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
+                  <p className="text-sm">
+                    <strong>⚠️ Attention :</strong> Une équipe doit
+                    compter au minimum 3 membres acceptés pour participer
+                    aux sessions. Si elle passe sous ce seuil, elle sera
+                    automatiquement désinscrite de toutes les sessions
+                    auxquelles elle était inscrite.
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -208,7 +211,7 @@ export default function Team() {
               <p>Tu ne t'es inscrit.e à aucune équipe.</p>
             ) : (
               <div className="px-4">
-                <p>Voici celles auxquelles tu t'es inscrit.e.</p>
+                <p>Voici celles auxquelles tu t'es inscrit.e. Attends que le leader t'accepte.</p>
                 <div className="px-4">
                   {teamsPending.map((pending: pendingT) => {
                     return (
@@ -226,33 +229,44 @@ export default function Team() {
           </div>
         )}
       </div>
-      <div className="grid grid-cols-2">
+      <div className="grid grid-cols-2 gap-8">
         <div>
-          <h2>Crée ton équipe!</h2>
-          <p className="flex justify-center p-4">
-            Choisis ton nom d'équipe et entre le dans le champ ci-dessous.
-          </p>
-          <div className="flex justify-center w-full py-2">
-            <label className="input">
-              <input
-                type="text"
-                maxLength={30}
-                placeholder="Ton nom d'équipe"
-                onKeyDown={handleKeyDown}
-                onChange={(e) => setCreateName(e.target.value)}
-                value={createName}
-              />
-            </label>
-            <button
-              className="btn"
-              ref={confirmButtonRef}
-              onClick={handleTeamCreation}
-            >
-              Confirmer
-            </button>
+          <div className="pt-3">
+            <h2>Crée ton équipe!</h2>
+            <p className="flex justify-center py-2">
+              Choisis ton nom d'équipe et entre le dans le champ ci-dessous.
+            </p>
+            <div className="flex justify-center w-full py-2">
+              <label className="input">
+                <input
+                  type="text"
+                  maxLength={30}
+                  placeholder="Ton nom d'équipe"
+                  onKeyDown={handleKeyDown}
+                  onChange={(e) => setCreateName(e.target.value)}
+                  value={createName}
+                />
+              </label>
+              <button
+                className="btn"
+                ref={confirmButtonRef}
+                onClick={handleTeamCreation}
+              >
+                Confirmer
+              </button>
+            </div>
+          </div>
+          <div className="pt-4">
+            <h2>Inscription aux sessions</h2>
+            <p className="text-center pb-4">Une fois que tu as ton équipe, va t'inscrire aux sessions dans le planning !</p>
+            <div className="flex justify-center pb-8">
+              <NavLink to="/quiz" className="btn">
+                <p>S'inscrire dans l'onglet quiz</p>
+              </NavLink>
+            </div>
           </div>
         </div>
-        <div>
+        <div className="pt-3">
           <h2>Trouve ton équipe!</h2>
           <div className="w-full flex justify-center">
             <div className="w-80">
@@ -266,6 +280,9 @@ export default function Team() {
                 />
               </label>
             </div>
+          </div>
+          <div className="w-full">
+            <p className="pt-4 flex justify-center">Quelques suggestions d'équipes</p>
           </div>
           <div className="p-4 flex justify-center">
             <div className="w-80 bg-base-100 bordered">
@@ -298,6 +315,17 @@ export default function Team() {
               ) : (
                 <p className="p-2">Pas d'équipes.</p>
               )}
+            </div>
+          </div>
+          <div className="w-full pb-4">
+            <h3>Lien discord</h3>
+            <p className="text-center">Vous ne vous connaissez pas au sein de l'équipe ou vous n'avez pas d'équipe ?  Cliquez sur le bouton ci-dessous pour rejoindre le discord des équipes QPUM.</p>
+            <div className="w-full flex justify-center">
+              <button className="btn md:max-xl:max-w-30 h-auto my-4 p-2 whitespace-normal">
+                <a href="https://discord.gg/UEG9bnDaGQ">
+                  <p>Lien discord</p>
+                </a>
+              </button>
             </div>
           </div>
         </div>
