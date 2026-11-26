@@ -194,11 +194,11 @@ export default function Team() {
 
                 <div className="mt-4 rounded-lg border border-warning bg-warning/10 p-3">
                   <p className="text-sm">
-                    <strong>⚠️ Attention :</strong> Une équipe doit
-                    compter au minimum 3 membres acceptés pour participer
-                    aux sessions. Si elle passe sous ce seuil, elle sera
-                    automatiquement désinscrite de toutes les sessions
-                    auxquelles elle était inscrite.
+                    <strong>⚠️ Attention :</strong> Une équipe doit compter au
+                    minimum 3 membres acceptés pour participer aux sessions. Si
+                    elle passe sous ce seuil, elle sera automatiquement
+                    désinscrite de toutes les sessions auxquelles elle était
+                    inscrite.
                   </p>
                 </div>
               </div>
@@ -211,7 +211,10 @@ export default function Team() {
               <p>Tu ne t'es inscrit.e à aucune équipe.</p>
             ) : (
               <div className="px-4">
-                <p>Voici celles auxquelles tu t'es inscrit.e. Attends que le leader t'accepte.</p>
+                <p>
+                  Voici celles auxquelles tu t'es inscrit.e. Attends que le
+                  leader t'accepte.
+                </p>
                 <div className="px-4">
                   {teamsPending.map((pending: pendingT) => {
                     return (
@@ -258,7 +261,10 @@ export default function Team() {
           </div>
           <div className="pt-4">
             <h2>Inscription aux sessions</h2>
-            <p className="text-center pb-4">Une fois que tu as ton équipe, va t'inscrire aux sessions dans le planning !</p>
+            <p className="text-center pb-4">
+              Une fois que tu as ton équipe, va t'inscrire aux sessions dans le
+              planning !
+            </p>
             <div className="flex justify-center pb-8">
               <NavLink to="/quiz" className="btn">
                 <p>S'inscrire dans l'onglet quiz</p>
@@ -282,7 +288,9 @@ export default function Team() {
             </div>
           </div>
           <div className="w-full">
-            <p className="pt-4 flex justify-center">Quelques suggestions d'équipes</p>
+            <p className="pt-4 flex justify-center">
+              Quelques suggestions d'équipes
+            </p>
           </div>
           <div className="p-4 flex justify-center">
             <div className="w-80 bg-base-100 bordered">
@@ -319,13 +327,20 @@ export default function Team() {
           </div>
           <div className="w-full pb-4">
             <h3>Lien discord</h3>
-            <p className="text-center">Vous ne vous connaissez pas au sein de l'équipe ou vous n'avez pas d'équipe ?  Cliquez sur le bouton ci-dessous pour rejoindre le discord des équipes QPUM.</p>
+            <p className="text-center">
+              Vous ne vous connaissez pas au sein de l'équipe ou vous n'avez pas
+              d'équipe ? Cliquez sur le bouton ci-dessous pour rejoindre le
+              discord des équipes QPUM.
+            </p>
             <div className="w-full flex justify-center">
-              <button className="btn md:max-xl:max-w-30 h-auto my-4 p-2 whitespace-normal">
-                <a href="https://discord.gg/UEG9bnDaGQ">
-                  <p>Lien discord</p>
-                </a>
-              </button>
+              <a
+                className="btn md:max-xl:max-w-30 h-auto my-4 p-2 whitespace-normal"
+                href="https://discord.gg/UEG9bnDaGQ"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <p>Lien discord</p>
+              </a>
             </div>
           </div>
         </div>
