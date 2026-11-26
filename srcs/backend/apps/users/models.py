@@ -75,3 +75,26 @@ class PasswordReset(models.Model):
 
     def __str__(self):
         return f"Password reset - {self.user.email}"
+
+
+class DiscordTeamSync(models.Model):
+    team = models.OneToOneField(
+        Team,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="discord_sync",
+    )
+
+    # Identifiant conservé même si l'équipe est supprimée
+    external_team_id = models.PositiveIntegerField(unique=True)
+    team_name = models.CharField(max_length=30)
+
+    role_id = models.CharField(max_length=30, blank=True)
+    category_id = models.CharField(max_length=30, blank=True)
+    channel_id = models.CharField(max_length=30, blank=True)
+
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.team_name

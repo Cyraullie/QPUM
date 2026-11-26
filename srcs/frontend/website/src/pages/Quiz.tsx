@@ -66,8 +66,8 @@ export default function Quiz() {
         <>
           <h1 className="h-20">Bienvenue au quiz !</h1>
 
-          <div className="flex">
-            <div className="w-1/2">
+          <div className="md:grid grid-cols-2">
+            <div className="w-full">
               <h2>As-tu déjà créé / rejoint une équipe ?</h2>
 
               <div className="flex justify-center pb-8">
@@ -77,7 +77,7 @@ export default function Quiz() {
               </div>
             </div>
 
-            <div className="w-1/2">
+            <div className="w-full">
               <h2>Entre le code de la session</h2>
 
               <div className="join w-full flex justify-center">
@@ -94,12 +94,6 @@ export default function Quiz() {
                 </button>
               </div>
             </div>
-          </div>
-          <div className="flex px-2 h-100 max-sm:h-60 sm:max-lg:h-100 w-full items-center justify-center gap-4">
-            <img
-              className="h-100 max-sm:h-60 sm:max-lg:h-100"
-              src="timeline.png"
-            />
           </div>
           <Planning />
         </>

@@ -8,6 +8,7 @@ import {
 import type { accountT } from "../../utils/type/accountType";
 import { getCurrentUser } from "../../api/auth";
 import { FaXmark } from "react-icons/fa6";
+import { NavHashLink } from "react-router-hash-link";
 
 export default function Planning() {
   const [selectedSessions, setSelectedSessions] = useState<sessionT[]>([]);
@@ -151,6 +152,12 @@ export default function Planning() {
         Si tu es le/la chef.fe de ton équipe tu peux cliquer sur un slot encore
         libre pour rejoindre une phase de pool
       </p>
+      <div className="flex gap-4 pt-2">
+        <p className="flex items-center">
+          Cliquez sur ce bouton pour voir la timeline
+        </p>
+        <NavHashLink className="btn" to="/quiz#timeline" smooth>Voir la timeline</NavHashLink>
+      </div>
 
       {actionSuccess && (
         <div className="alert alert-success my-4">
@@ -252,6 +259,12 @@ export default function Planning() {
         >
           Réserver ({selectedSessions.length})
         </button>
+      </div>
+      <div id="timeline" className="flex my-4 px-2 h-100 max-sm:h-60 sm:max-lg:h-100 max-lg:w-full items-center justify-center gap-4">
+        <img
+          className="h-100 max-sm:h-60 sm:max-lg:h-100"
+          src="timeline.png"
+        />
       </div>
     </div>
   );
