@@ -5,7 +5,7 @@ from channels.db import database_sync_to_async
 from channels.generic.websocket import AsyncWebsocketConsumer
 from django.db.models import F
 from django.utils import timezone
-
+import os
 from apps.games.serializers import GameTeamSerializer, QuestionTimerSerializer
 from apps.users.models import User, Team, Member
 from apps.questions.models import Question
@@ -141,7 +141,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.channel_layer.group_add(_user_group(self.user.id), self.channel_name)
-
+        print("JOINED GROUP", self.user.username, self.group_name, self.channel_name, "PID: ", os.getpid(), flush=True)
         if self.user.is_superuser or self.user.is_regie:
             await self.channel_layer.group_add(self.admin_group, self.channel_name)
 
@@ -184,7 +184,11 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     async def broadcast(self, event):
         payload = event["payload"]
+        
+        if (payload.get("type") == "question"):
+            print("QUESTION RECEIVED :", self.user.username, self.group_name, flush=True)
         message = payload.get("message")
+        
         if payload.get("type") == "leaderboard" and isinstance(message, dict):
             payload = {
                 **payload,
