@@ -258,6 +258,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.reset_team_life()
         await self.send_question_informations()
         await self.send_question_timer()
+        await self.send_life_all()
+        await self.send_leaderboard()
 
     async def handle_next_question(self, payload):
         if not await self.ensure_started():
@@ -270,7 +272,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             return await self.error("This is the last question.")
         await self.reset_complain()
         await self.reset_team_life()
-        await self.send_life()
+        await self.send_life_all()
         await self.send_question_informations()
         await self.send_question_timer()
 
@@ -381,7 +383,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         else:
             life = await self.remove_life()
             await self.send_json("incorrect", "Incorrect response...")
-            await self.send_life()
+            await self.send_life_all()
             if life <= 0:
                 await self.reset_streak()
                 await self.send_json("no_life", "Game Over, no more life")
@@ -479,12 +481,34 @@ class SessionConsumer(AsyncWebsocketConsumer):
             {"leaderboard": leaderboard, "team_rank": None},
         )
 
-    async def send_life(self):
-        life = await self.get_life()
-        await self.send_json(
-            "life",
-            life,
+    async def send_life_all(self):
+        game_teams = await self.get_all_game_team_lives()
+
+        for game_team in game_teams:
+            for user_id in game_team["user_ids"]:
+                await self.group_broadcast(
+                    _user_group(user_id),
+                    "life",
+                    game_team["life"],
+                )
+
+    @database_sync_to_async
+    def get_all_game_team_lives(self):
+        game_teams = (
+            GameTeam.objects
+            .filter(game__code=self.code)
+            .prefetch_related("team__members")
         )
+
+        return [
+            {
+                "life": game_team.life,
+                "user_ids": [
+                    user.id for user in game_team.team.members.all()
+                ],
+            }
+            for game_team in game_teams
+        ]
 
     async def send_leaderboard_all(self):
         leaderboard = await self.get_leaderboard_all()  # liste seule
