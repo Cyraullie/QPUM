@@ -125,8 +125,8 @@ export default function QuizElements({
       }
       buttonRef.current?.click();
     }
-    if (!(event.key >= ' ' && event.key <= 'ÿ'))
-      event.preventDefault();
+    // if (!(event.key >= ' ' && event.key <= 'ÿ'))
+    //   event.preventDefault();
   };
 
   function handleNextQuestion() {
