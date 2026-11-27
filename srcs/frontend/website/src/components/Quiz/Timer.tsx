@@ -37,10 +37,26 @@ export default function Timer({
 }) {
   const totalTime = timer?.duration_seconds ?? 30;
 
-  const [now, setNow] = useState<number>(() => Date.now());
+  //const [now, setNow] = useState<number>(() => Date.now());
+  //const endHandledFor = useRef<string | null>(null);
+  //
+  //const timeLeft = timer ? computeRemaining(timer, now) : totalTime;
+
+  const [clock, setClock] = useState<{
+    serverTime: number;
+    nowMs: number;
+  } | null>(null);
+
   const endHandledFor = useRef<string | null>(null);
 
-  const timeLeft = timer ? computeRemaining(timer, now) : totalTime;
+  const timeLeft = timer
+    ? computeRemaining(
+        timer,
+        clock && clock.serverTime === timer.server_now_ms
+          ? clock.nowMs
+          : timer.server_now_ms,
+      )
+    : totalTime;
 
   useEffect(() => {
     if (timer) {
@@ -48,15 +64,43 @@ export default function Timer({
     }
   }, [timer?.started_at]);
 
+  //useEffect(() => {
+  //  if (timer?.status !== "running") {
+  //    return;
+  //  }
+  //
+  //  setNow(Date.now());
+  //  const intervalId = setInterval(() => setNow(Date.now()), 250);
+  //  return () => clearInterval(intervalId);
+  //}, [timer]);
+
+  const serverTime = timer?.server_now_ms;
+  const timerStatus = timer?.status;
+
   useEffect(() => {
-    if (timer?.status !== "running") {
+    if (serverTime === undefined) {
       return;
     }
 
-    setNow(Date.now());
-    const intervalId = setInterval(() => setNow(Date.now()), 250);
+    const receivedAt = performance.now();
+
+    const updateClock = () => {
+      setClock({
+        serverTime,
+        nowMs: serverTime + (performance.now() - receivedAt),
+      });
+    };
+
+    updateClock();
+
+    if (timerStatus !== "running") {
+      return;
+    }
+
+    const intervalId = setInterval(updateClock, 250);
+
     return () => clearInterval(intervalId);
-  }, [timer]);
+  }, [serverTime, timerStatus]);
 
   useEffect(() => {
     if (!timer || timer.status !== "running" || timeLeft > 0) {
@@ -71,7 +115,7 @@ export default function Timer({
     if (superuser) {
       sendJson("timer");
     }
-  }, [timeLeft, timer]);
+  }, [timeLeft, timer, superuser, sendJson, setShowAnswer]);
 
   return (
     <div

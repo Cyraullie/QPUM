@@ -4,6 +4,7 @@ export type TimerData = {
   started_at: string | null;
   accumulated_pause: number;
   paused_at: string | null;
+  server_now_ms: number;
 };
 
 export type LeaderboardEntry = {

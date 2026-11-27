@@ -93,9 +93,24 @@ class GameTeamSerializer(serializers.ModelSerializer):
         }
 
 
+#class QuestionTimerSerializer(serializers.ModelSerializer):
+#    class Meta:
+#        model = QuestionTimer
+#        exclude = ["id", "question"]
+#
+#        extra_kwargs = {"id": {"read_only": True}, "question": {"read_only": True}}
+
 class QuestionTimerSerializer(serializers.ModelSerializer):
+    server_now_ms = serializers.SerializerMethodField()
+
     class Meta:
         model = QuestionTimer
         exclude = ["id", "question"]
 
-        extra_kwargs = {"id": {"read_only": True}, "question": {"read_only": True}}
+        extra_kwargs = {
+            "id": {"read_only": True},
+            "question": {"read_only": True}
+        }
+
+    def get_server_now_ms(self, obj):
+        return int(timezone.now().timestamp() * 1000)
