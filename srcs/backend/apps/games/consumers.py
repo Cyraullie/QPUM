@@ -254,6 +254,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not await self.first_question():
             return await self.error("The pool has no question.")
         await self.set_game_status("S")
+        await self.send_status()
         await self.reset_complain()
         await self.reset_team_life()
         await self.send_question_informations()
@@ -271,10 +272,12 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not await self.link_next_question():
             return await self.error("This is the last question.")
         await self.reset_complain()
+        await self.send_status()
         await self.reset_team_life()
-        await self.send_life_all()
         await self.send_question_informations()
         await self.send_question_timer()
+        await self.send_life_all()
+        await self.send_leaderboard()
 
     async def handle_skip_question(self, payload):
         if not await self.ensure_started():
