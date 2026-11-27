@@ -74,6 +74,7 @@ export type QuizState = {
   readyCount: number | null;
   error: string | null;
   eventID: number; // incrémenté à chaque message, utile pour déclencher des useEffect
+  answerEventId: number;
   gameStatus: string;
 };
 
@@ -89,6 +90,7 @@ export const initialQuizState: QuizState = {
   error: null,
   life: 4,
   eventID: 0,
+  answerEventId: 0,
   gameStatus: "O",
 };
 

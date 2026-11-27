@@ -112,7 +112,7 @@ export default function QuizElements({
       setAnswer("");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quizState.eventID]);
+  }, [quizState.answerEventId]);
 
   const answerChange = (e: React.ChangeEvent<HTMLInputElement>) =>
     setAnswer(e.target.value);
@@ -356,7 +356,7 @@ export default function QuizElements({
                           {c.game_team.team_name} ({c.username})
                         </p>
                         {c.complain === "answer_right" &&
-                          c.wrong_answers?.length ? (
+                        c.wrong_answers?.length ? (
                           <div className="flex flex-col gap-1">
                             <p className="font-bold">Réponses proposées :</p>
                             {c.wrong_answers.map((answer, index) => (

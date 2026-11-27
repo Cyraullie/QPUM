@@ -48,11 +48,23 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
     case "qualify":
       return { ...base, qualify: message as QuizState["qualify"] };
     case "correct":
-      return { ...base, answerStatus: "correct" };
+      return {
+        ...base,
+        answerStatus: "correct",
+        answerEventId: state.answerEventId + 1,
+      };
     case "incorrect":
-      return { ...base, answerStatus: "incorrect" };
+      return {
+        ...base,
+        answerStatus: "incorrect",
+        answerEventId: state.answerEventId + 1,
+      };
     case "no_life":
-      return { ...base, answerStatus: "no_life" };
+      return {
+        ...base,
+        answerStatus: "no_life",
+        answerEventId: state.answerEventId + 1,
+      };
     case "ready":
       return { ...base, readyCount: message as number };
     case "status":
