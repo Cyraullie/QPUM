@@ -276,8 +276,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.reset_team_life()
         await self.send_question_informations()
         await self.send_question_timer()
-        await self.send_life_all()
         await self.send_leaderboard()
+        await self.send_life_all()
 
     async def handle_skip_question(self, payload):
         if not await self.ensure_started():
