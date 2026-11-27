@@ -96,13 +96,13 @@ export default function QuizElements({
   useEffect(() => {
     if (quizState.answerStatus === "incorrect") {
       setWrongAnswers((old) => [...old, answer]);
-      setHearts((old) => {
-        const firstAlive = old.findIndex((h) => h);
-        if (firstAlive === -1) return old;
-        const next = [...old];
-        next[firstAlive] = false;
-        return next;
-      });
+      // setHearts((old) => {
+      //   const firstAlive = old.findIndex((h) => h);
+      //   if (firstAlive === -1) return old;
+      //   const next = [...old];
+      //   next[firstAlive] = false;
+      //   return next;
+      // });
       setAnswer("");
     }
     if (quizState.answerStatus === "no_life") {

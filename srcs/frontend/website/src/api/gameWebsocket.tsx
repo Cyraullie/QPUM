@@ -37,10 +37,12 @@ export function useGameSocket(gameCode: string | null) {
 
   useEffect(() => {
     if (!lastJsonMessage) return;
+    console.log("RECEIVED:", lastJsonMessage);
     dispatch({ type: "MESSAGE", payload: lastJsonMessage as IncomingMessage });
   }, [lastJsonMessage]);
 
   function sendJson(action: string, message?: object) {
+    console.log("SENDING:", action, message);
     sendJsonMessage({ type: "action", action, payload: message });
   }
 
