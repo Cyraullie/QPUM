@@ -26,6 +26,7 @@ import TermsOfUse from "./pages/TermsOfUse";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import CookiePolicy from "./pages/CookiePolicy";
 import ScrollToTop from "./components/global/ScrollToTop";
+import Regie from "./pages/Regie";
 
 function App() {
   return (
@@ -67,10 +68,15 @@ function App() {
               <Route path="/team" element={<Team />} />
             </Route>
 
-            {/* admin et régie */}
-            <Route element={<ProtectedRoute allow={["superuser", "regie"]} />}>
+            {/* admin */}
+            <Route element={<ProtectedRoute allow={["superuser"]} />}>
               <Route path="/admin" element={<Admin />} />
               <Route path="/ingame-mgmt" element={<InGameMgmt />} />
+            </Route>
+
+            {/* arégie */}
+            <Route element={<ProtectedRoute allow={["regie"]} />}>
+              <Route path="/admin" element={<Regie />} />
             </Route>
 
             {/* admin uniquement */}
