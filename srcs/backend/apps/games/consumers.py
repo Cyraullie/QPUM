@@ -540,8 +540,8 @@ class SessionConsumer(AsyncWebsocketConsumer):
             lambda: list(question.answers.values("id", "answer"))
         )()
 
-        await self.send_leaderboard()
         await self.group_broadcast(self.group_name, "answer", answers)
+        await self.send_leaderboard()
 
     @database_sync_to_async
     def finalize_timer(self, timer, game):
