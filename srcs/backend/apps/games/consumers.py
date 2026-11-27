@@ -481,8 +481,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     async def send_life(self):
         life = await self.get_life()
-        await self.group_broadcast(
-            self.user,
+        await self.send_json(
             "life",
             life,
         )
@@ -560,7 +559,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             game = Game.objects.get(code=self.code)
         except Game.DoesNotExist:
             return None
-        if self.user.is_superuser:
+        if self.user.is_superuser or self.user.is_regie:
             return True
         return game.teams.filter(members=self.user).exists()
 
