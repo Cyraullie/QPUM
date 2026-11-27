@@ -49,12 +49,28 @@ def _get_timer(code):
     return game.question_timer
 
 
+#def _get_game_team(code, user=None, username=None):
+#    game_teams = GameTeam.objects.filter(game__code=code)
+#    if user is not None:
+#        return game_teams.filter(team__members=user).first()
+#    if username is not None:
+#        return game_teams.filter(team__members__username=username).first()
+#    return game_teams
+
 def _get_game_team(code, user=None, username=None):
     game_teams = GameTeam.objects.filter(game__code=code)
-    if user is not None:
-        return game_teams.filter(team__members=user).first()
+
+    # Si un username est fourni, il est prioritaire
     if username is not None:
-        return game_teams.filter(team__members__username=username).first()
+        return game_teams.filter(
+            team__members__username=username
+        ).first()
+
+    if user is not None:
+        return game_teams.filter(
+            team__members=user
+        ).first()
+
     return game_teams
 
 
@@ -141,7 +157,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.channel_layer.group_add(_user_group(self.user.id), self.channel_name)
-        print("JOINED GROUP", self.user.username, self.group_name, self.channel_name, "PID: ", os.getpid(), flush=True)
         if self.user.is_superuser or self.user.is_regie:
             await self.channel_layer.group_add(self.admin_group, self.channel_name)
 
@@ -185,8 +200,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
     async def broadcast(self, event):
         payload = event["payload"]
         
-        if (payload.get("type") == "question"):
-            print("QUESTION RECEIVED :", self.user.username, self.group_name, flush=True)
         message = payload.get("message")
         
         if payload.get("type") == "leaderboard" and isinstance(message, dict):
@@ -309,6 +322,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
     async def handle_resolve_complain(self, payload):
         username = payload.get("username")
         choice = payload.get("choice")
+
         if not isinstance(username, str) or not isinstance(choice, str):
             return await self.error("invalid payload")
 
