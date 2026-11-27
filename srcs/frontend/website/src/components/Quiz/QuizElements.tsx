@@ -26,8 +26,8 @@ export default function QuizElements({
   const endModalRef = useRef<HTMLDialogElement>(null);
   const [answer, setAnswer] = useState("");
   const [wrongAnswers, setWrongAnswers] = useState<string[]>([]);
-  const [hearts, setHearts] = useState<boolean[]>([true, true, true, true]);
-  const [gameOver, setGameOver] = useState<boolean>(false);
+  // const [hearts, setHearts] = useState<boolean[]>([true, true, true, true]);
+  // const [gameOver, setGameOver] = useState<boolean>(false);
   const [pauseTimer, setPauseTimer] = useState<boolean>(false);
   const question = quizState.question;
   const revealedAnswer = quizState.answer;
@@ -37,6 +37,16 @@ export default function QuizElements({
   const [showAnswer, setShowAnswer] = useState<boolean>(
     revealedAnswer !== null,
   );
+
+  const remainingLives = Math.max(0, Math.min(4, quizState.life ?? 4));
+  const hearts = Array.from(
+    { length: 4 },
+    (_, index) => index >= 4 - remainingLives
+  );
+
+  const gameOver =
+    remainingLives === 0 ||
+    quizState.answerStatus === "no_life";
 
   const inputsDisabled =
     gameOver ||
@@ -66,21 +76,21 @@ export default function QuizElements({
     };
   }, []);
 
-  useEffect(() => {
-    const remainingLives = Math.max(0, Math.min(4, quizState.life ?? 4));
+  // useEffect(() => {
+  // const remainingLives = Math.max(0, Math.min(4, quizState.life ?? 4));
 
-    setHearts(
-      Array.from({ length: 4 }, (_, index) => index >= 4 - remainingLives),
-    );
+  // setHearts(
+  //   Array.from({ length: 4 }, (_, index) => index >= 4 - remainingLives),
+  // );
 
-    setGameOver(remainingLives === 0);
-  }, [quizState.life]);
+  // setGameOver(remainingLives === 0);
+  // }, [quizState.life]);
 
   // Nouvelle question → reset de l'état local
   useEffect(() => {
     setWrongAnswers([]);
-    setHearts([true, true, true, true]);
-    setGameOver(false);
+    // setHearts([true, true, true, true]);
+    // setGameOver(false);
     setAnswer("");
     setUserStay(true);
   }, [question?.question]);
@@ -105,9 +115,9 @@ export default function QuizElements({
       // });
       setAnswer("");
     }
-    if (quizState.answerStatus === "no_life") {
-      setGameOver(true);
-    }
+    // if (quizState.answerStatus === "no_life") {
+    //   setGameOver(true);
+    // }
     if (quizState.answerStatus === "correct") {
       setAnswer("");
     }
@@ -356,7 +366,7 @@ export default function QuizElements({
                           {c.game_team.team_name} ({c.username})
                         </p>
                         {c.complain === "answer_right" &&
-                        c.wrong_answers?.length ? (
+                          c.wrong_answers?.length ? (
                           <div className="flex flex-col gap-1">
                             <p className="font-bold">Réponses proposées :</p>
                             {c.wrong_answers.map((answer, index) => (
