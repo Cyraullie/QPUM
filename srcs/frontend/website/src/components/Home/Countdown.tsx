@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 
 export default function Countdown() {
-  const eventDate: string = "2026-11-27T10:00:00";
+  const eventDate: string = "2026-11-28T11:00:00";
   const [timeRemaining, setTimeRemaining] = useState<number>(0);
-  const [date, setDate] = useState<Date>();
+  const [day, setDay] = useState<number>(0);
+  const [hour, setHour] = useState<number>(0);
+  const [minute, setMinute] = useState<number>(0);
+  const [second, setSecond] = useState<number>(0);
 
   useEffect(() => {
     const countdownInterval = setInterval(() => {
@@ -16,8 +19,11 @@ export default function Countdown() {
         clearInterval(countdownInterval);
       }
 
-      setTimeRemaining(remainingTime);
-      setDate(new Date(remainingTime));
+      setTimeRemaining((remainingTime / 1000));
+      setDay(Math.floor(timeRemaining / 86400));
+      setHour(Math.floor((timeRemaining % 86400) / 3600));
+      setMinute(Math.floor((timeRemaining % 3600) / 60))
+      setSecond(Math.floor(timeRemaining % 60));
     }, 1000);
 
     return () => clearInterval(countdownInterval);
@@ -30,12 +36,12 @@ export default function Countdown() {
           <span
             style={
               {
-                "--value": date?.getMonth(),
+                "--value": 0,
                 "--digits": 2,
               } as React.CSSProperties
             }
           >
-            {date?.getMonth()}
+            {0}
           </span>
         </span>
         <p className="max-md:text-xs">mois</p>
@@ -45,12 +51,12 @@ export default function Countdown() {
           <span
             style={
               {
-                "--value": date?.getDate(),
+                "--value": day,
                 "--digits": 2,
               } as React.CSSProperties
             }
           >
-            {date?.getDate()}
+            {day}
           </span>
         </span>
         <p className="max-md:text-xs">jours</p>
@@ -60,12 +66,12 @@ export default function Countdown() {
           <span
             style={
               {
-                "--value": date?.getHours(),
+                "--value": hour,
                 "--digits": 2,
               } as React.CSSProperties
             }
           >
-            {date?.getHours()}
+            {hour}
           </span>
         </span>
         <p className="max-md:text-xs">heures</p>
@@ -75,12 +81,12 @@ export default function Countdown() {
           <span
             style={
               {
-                "--value": date?.getMinutes(),
+                "--value": minute,
                 "--digits": 2,
               } as React.CSSProperties
             }
           >
-            {date?.getMinutes()}
+            {minute}
           </span>
         </span>
         <p className="max-md:text-xs">min</p>
@@ -90,12 +96,12 @@ export default function Countdown() {
           <span
             style={
               {
-                "--value": date?.getSeconds(),
+                "--value": second,
                 "--digits": 2,
               } as React.CSSProperties
             }
           >
-            {date?.getSeconds()}
+            {second}
           </span>
         </span>
         <p className="max-md:text-xs">sec</p>
