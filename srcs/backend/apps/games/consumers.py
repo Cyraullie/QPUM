@@ -52,9 +52,9 @@ def _get_timer(code):
 def _get_game_team(code, user=None, username=None):
     game_teams = GameTeam.objects.filter(game__code=code)
     if user is not None:
-        return game_teams.get(team__members=user)
+        return game_teams.filter(team__members=user).first()
     if username is not None:
-        return game_teams.get(team__members__username=username)
+        return game_teams.filter(team__members__username=username).first()
     return game_teams
 
 
@@ -565,13 +565,22 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     @database_sync_to_async
     def is_room_open(self):
-        if self.user.is_superuser:
+        if self.user.is_superuser or self.user.is_regie:
             return True
 
-        game = Game.objects.get(code=self.code)
+        game = Game.objects.filter(code=self.code).first()
+
+        if game is None:
+            return False
+
         game_team = _get_game_team(self.code, self.user)
-        return bool(
-            game.status == "O" or (game.status == "S" and game_team.is_ready == True)
+
+        if game_team is None:
+            return False
+
+        return (
+            game.status == "O"
+            or (game.status == "S" and game_team.is_ready)
         )
 
     @database_sync_to_async
