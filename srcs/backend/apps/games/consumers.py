@@ -549,7 +549,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
     async def send_ready_team(self):
         ready = await self.get_team_ready()
-        await self.group_broadcast(self.admin_group, "ready", ready)
+        await self.group_broadcast(self.group_name, "ready", ready)
 
     async def send_team_list(self):
         team_list = await self.get_leaderboard()
