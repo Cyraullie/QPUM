@@ -108,7 +108,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
     # Lifecycle
     # ------------------------------------------------------------------
     async def connect(self):
-        self.code = self.scope["url_route"]["kwargs"]["code"]
+        self.code = self.scope["url_route"]["kwargs"]["code"].upper()
         self.group_name = f"room_{self.code}"
         self.admin_group = f"admin_{self.code}"
         self.user = self.scope.get("user")
