@@ -9,9 +9,11 @@ import ShowingAnswer from "./ShowingAnswer";
 export default function ShowingQuestion({
   question,
   loadData,
+  index,
 }: {
   question: questionT;
   loadData: () => void;
+  index: number;
 }) {
   const [showAnswer, setShowAnswer] = useState<boolean>(false);
   const [isModifyingQuestion, setIsModifyingQuestion] =
@@ -43,7 +45,7 @@ export default function ShowingQuestion({
         " flex justify-between p-2"
       }
     >
-      <p className="flex items-center">{question.id + 1}.</p>
+      <p className="flex items-center">{index + 1}.</p>
       <div className="w-full px-6">
         <div className="flex ">
           <div
