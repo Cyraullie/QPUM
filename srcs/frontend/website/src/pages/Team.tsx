@@ -43,10 +43,20 @@ export default function Team() {
     return team.name.toLocaleLowerCase().includes(lower);
   });
 
-  const handleKeyDown = (event: KeyboardEvent) => {
+  const handleKeyDownCreate = (event: KeyboardEvent) => {
     if (event.key === "Enter") {
       confirmButtonRef.current?.click();
     }
+    if (!(event.key >= 'A' && event.key <= 'Z' || event.key >= 'a' && event.key <= 'z' || event.key >= '0' && event.key <= '9'))
+      event.preventDefault();
+  };
+
+  const handleKeyDownFind = (event: KeyboardEvent) => {
+    if (event.key === "Enter") {
+      confirmButtonRef.current?.click();
+    }
+    if (!(event.key >= 'A' && event.key <= 'Z' || event.key >= 'a' && event.key <= 'z' || event.key >= '0' && event.key <= '9'))
+      event.preventDefault();
   };
 
   async function handleTeamCreation() {
@@ -245,7 +255,7 @@ export default function Team() {
                   type="text"
                   maxLength={30}
                   placeholder="Ton nom d'équipe"
-                  onKeyDown={handleKeyDown}
+                  onKeyDown={handleKeyDownCreate}
                   onChange={(e) => setCreateName(e.target.value)}
                   value={createName}
                 />
@@ -281,6 +291,7 @@ export default function Team() {
                 <input
                   type="search"
                   placeholder="Chercher"
+                  onKeyDown={handleKeyDownFind}
                   value={name}
                   onChange={nameChange}
                 />

@@ -67,7 +67,7 @@ function App() {
               <Route path="/team" element={<Team />} />
             </Route>
 
-            {/* admin et régie */}
+            {/* admin */}
             <Route element={<ProtectedRoute allow={["superuser", "regie"]} />}>
               <Route path="/admin" element={<Admin />} />
               <Route path="/ingame-mgmt" element={<InGameMgmt />} />

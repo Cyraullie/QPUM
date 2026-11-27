@@ -15,6 +15,7 @@ export default function LoginForm({
 
   const navigate = useNavigate();
   const location = useLocation();
+
   const { reload } = useAuthUser();
   async function checkAndSend() {
     if (username.trim() === "" || password.trim() === "") {
