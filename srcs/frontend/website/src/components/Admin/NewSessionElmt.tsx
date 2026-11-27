@@ -147,7 +147,7 @@ export default function NewSessionElmt({ loadData }: { loadData: () => void }) {
                 max={
                   start !== "11:00 / CE 1 6" &&
                   start !== "16:30 / CE 1 6" &&
-                  start !== "11:00 - 12:00 / Test 1 pool"
+                  start !== "11:00 / Test 1 pool"
                     ? 2
                     : 1
                 }
@@ -197,7 +197,7 @@ export default function NewSessionElmt({ loadData }: { loadData: () => void }) {
             start === "" ||
             (start !== "11:00 / CE 1 6" &&
               start !== "16:30 / CE 1 6" &&
-              start !== "11:00 - 12:00 / Test 1 pool" &&
+              start !== "11:00 / Test 1 pool" &&
               selectedPools?.length < 2) ||
             selectedPools.length === 0
           }
