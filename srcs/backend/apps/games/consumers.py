@@ -142,7 +142,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
         await self.channel_layer.group_add(self.group_name, self.channel_name)
         await self.channel_layer.group_add(_user_group(self.user.id), self.channel_name)
 
-        if self.user.is_superuser:
+        if self.user.is_superuser or self.user.is_regie:
             await self.channel_layer.group_add(self.admin_group, self.channel_name)
 
         await self.send(
@@ -482,7 +482,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
     async def send_life(self):
         life = await self.get_life()
         await self.group_broadcast(
-            self.group_name,
+            self.user,
             "life",
             life,
         )
