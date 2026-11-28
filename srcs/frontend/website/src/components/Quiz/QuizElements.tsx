@@ -214,7 +214,7 @@ export default function QuizElements({
                 ))}
               </div>
             )}
-            {superuser || regie ? null : (
+            {superuser || regie || quizState.answerStatus === "correct" ? null : (
               <div className="w-full flex justify-end">
                 <div className="dropdown dropdown-center">
                   <div
@@ -365,7 +365,7 @@ export default function QuizElements({
                             {c.game_team.team_name} ({c.username})
                           </p>
                           {c.complain === "answer_right" &&
-                          c.wrong_answers?.length ? (
+                            c.wrong_answers?.length ? (
                             <div className="flex flex-col gap-1">
                               <p className="font-bold">Réponses proposées :</p>
                               {c.wrong_answers.map((answer, index) => (
