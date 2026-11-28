@@ -344,7 +344,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
             return await self.error("This user is not in this game.")
 
         if choice == "accepted":
-            await self.give_points(username=username)
             gameteam = await GameTeam.objects.filter(
                 game__code=self.code,
                 team__members__username=username,
@@ -356,6 +355,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             if gameteam.answered:
                 return 
 
+            await self.give_points(username=username)
             await self.update_score_for_gameteam(gameteam)
             await self.send_leaderboard()
 
