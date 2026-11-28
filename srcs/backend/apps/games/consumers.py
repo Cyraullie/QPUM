@@ -288,6 +288,18 @@ class SessionConsumer(AsyncWebsocketConsumer):
             )
         if not await self.link_next_question():
             return await self.error("This is the last question.")
+        game_team = await database_sync_to_async(
+            lambda: GameTeam.objects.filter(
+                game__code=self.code,
+                team__members=self.user,
+            ).first()
+        )()
+
+        if game_team is None:
+            return await self.error("You are not part of this game.")
+
+        if game_team.answered:
+            await self.reset_streak()
         await self.reset_complain()
         await self.send_status()
         await self.reset_team_life()
@@ -370,7 +382,16 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if not await self.ensure_started():
             return
         
-        game_team = await self.get_game_team_data()
+        game_team = await database_sync_to_async(
+            lambda: GameTeam.objects.filter(
+                game__code=self.code,
+                team__members=self.user,
+            ).first()
+        )()
+
+        if game_team is None:
+            return await self.error("You are not part of this game.")
+
         if game_team.answered:
             return
 
@@ -410,7 +431,6 @@ class SessionConsumer(AsyncWebsocketConsumer):
             await self.send_json("incorrect", "Incorrect response...")
             await self.send_life_all()
             if life <= 0:
-                await self.reset_streak()
                 await self.send_json("no_life", "Game Over, no more life")
 
     async def handle_complain(self, payload):
@@ -419,8 +439,16 @@ class SessionConsumer(AsyncWebsocketConsumer):
         if complain not in ("question_false", "answer_right"):
             return await self.error("Invalid complain.")
 
-        game_team = await self.get_game_team_data()
-		
+        game_team = await database_sync_to_async(
+            lambda: GameTeam.objects.filter(
+                game__code=self.code,
+                team__members=self.user,
+            ).first()
+        )()
+
+        if game_team is None:
+            return await self.error("You are not part of this game.")
+
         if game_team.answered:
             return
             
