@@ -458,7 +458,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             "game_team": game_team,
             "username": self.user.username,
         }
-        game_team = self.get_game_team_data()
+        game_team = await self.get_game_team_data()
         if complain == "question_false":
             if not game_team["complain_question"]:
                 return await self.send_json(
