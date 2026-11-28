@@ -288,7 +288,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             )
         if not await self.link_next_question():
             return await self.error("This is the last question.")
-        if not self.user.is_superuser or not self.user.is_regie:
+        if not self.user.is_superuser and not self.user.is_regie:
             game_team = await database_sync_to_async(
                 lambda: GameTeam.objects.filter(
                     game__code=self.code,
