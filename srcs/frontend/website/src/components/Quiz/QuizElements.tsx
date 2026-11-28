@@ -41,12 +41,10 @@ export default function QuizElements({
   const remainingLives = Math.max(0, Math.min(4, quizState.life ?? 4));
   const hearts = Array.from(
     { length: 4 },
-    (_, index) => index >= 4 - remainingLives
+    (_, index) => index >= 4 - remainingLives,
   );
 
-  const gameOver =
-    remainingLives === 0 ||
-    quizState.answerStatus === "no_life";
+  const gameOver = remainingLives === 0 || quizState.answerStatus === "no_life";
 
   const inputsDisabled =
     gameOver ||
@@ -354,84 +352,94 @@ export default function QuizElements({
               />
             </div>
             {superuser || regie ? (
-              <>
-                {quizState.complains.length === 0 ? null : (
-                  <div className="bordered bg-base-100 p-4 overflow-scroll scrollbar-track-accent h-60">
-                    {quizState.complains.map((c) => (
-                      <div
-                        className="flex justify-between py-1 items-center gap-4"
-                        key={`${c.username}-${c.complain}`}
-                      >
-                        <p>
-                          {c.game_team.team_name} ({c.username})
-                        </p>
-                        {c.complain === "answer_right" &&
+              superuser ? (
+                <>
+                  {quizState.complains.length === 0 ? null : (
+                    <div className="bordered bg-base-100 p-4 overflow-scroll scrollbar-track-accent h-60">
+                      {quizState.complains.map((c) => (
+                        <div
+                          className="flex justify-between py-1 items-center gap-4"
+                          key={`${c.username}-${c.complain}`}
+                        >
+                          <p>
+                            {c.game_team.team_name} ({c.username})
+                          </p>
+                          {c.complain === "answer_right" &&
                           c.wrong_answers?.length ? (
-                          <div className="flex flex-col gap-1">
-                            <p className="font-bold">Réponses proposées :</p>
-                            {c.wrong_answers.map((answer, index) => (
-                              <p key={index} className="text-error">
-                                {answer}
-                              </p>
-                            ))}
+                            <div className="flex flex-col gap-1">
+                              <p className="font-bold">Réponses proposées :</p>
+                              {c.wrong_answers.map((answer, index) => (
+                                <p key={index} className="text-error">
+                                  {answer}
+                                </p>
+                              ))}
+                            </div>
+                          ) : null}
+                          {c.complain === "question_false" ? (
+                            <p>
+                              <FaXmark
+                                className="inline text-error"
+                                scale={1.5}
+                              />{" "}
+                              question fausse
+                            </p>
+                          ) : (
+                            <p>
+                              <FaCheck className="inline text-success" />{" "}
+                              réponse correcte
+                            </p>
+                          )}
+                          <div className="flex gap-1">
+                            <button
+                              className="btn"
+                              onClick={() =>
+                                resolveComplain(
+                                  c.username,
+                                  c.complain,
+                                  "accepted",
+                                )
+                              }
+                            >
+                              Accepter
+                            </button>
+                            <button
+                              className="btn"
+                              onClick={() =>
+                                resolveComplain(
+                                  c.username,
+                                  c.complain,
+                                  "refused",
+                                )
+                              }
+                            >
+                              Refuser
+                            </button>
                           </div>
-                        ) : null}
-                        {c.complain === "question_false" ? (
-                          <p>
-                            <FaXmark
-                              className="inline text-error"
-                              scale={1.5}
-                            />{" "}
-                            question fausse
-                          </p>
-                        ) : (
-                          <p>
-                            <FaCheck className="inline text-success" /> réponse
-                            correcte
-                          </p>
-                        )}
-                        <div className="flex gap-1">
-                          <button
-                            className="btn"
-                            onClick={() =>
-                              resolveComplain(
-                                c.username,
-                                c.complain,
-                                "accepted",
-                              )
-                            }
-                          >
-                            Accepter
-                          </button>
-                          <button
-                            className="btn"
-                            onClick={() =>
-                              resolveComplain(c.username, c.complain, "refused")
-                            }
-                          >
-                            Refuser
-                          </button>
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                <button
-                  onClick={handleNextQuestion}
-                  className={"btn my-6" + (!showAnswer ? " btn-disabled" : "")}
-                  disabled={!showAnswer}
-                >
-                  Question suivante
-                </button>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    onClick={handleNextQuestion}
+                    className={
+                      "btn my-6" + (!showAnswer ? " btn-disabled" : "")
+                    }
+                    disabled={!showAnswer}
+                  >
+                    Question suivante
+                  </button>
 
-                <button onClick={handleSkip} className={"btn my-6"}>
-                  Annuler la question
-                </button>
+                  <button onClick={handleSkip} className={"btn my-6"}>
+                    Annuler la question
+                  </button>
 
-                <button onClick={handlePauseResume} className={"btn"}>
-                  {pauseTimer ? "Resume" : "Pause"}
-                </button>
-              </>
+                  <button onClick={handlePauseResume} className={"btn"}>
+                    {pauseTimer ? "Resume" : "Pause"}
+                  </button>
+                </>
+              ) : (
+                ""
+              )
             ) : (
               <>
                 {quizState.answerStatus === "correct" ? (
@@ -440,7 +448,7 @@ export default function QuizElements({
                     className="alert alert-success alert-soft justify-center font-bold mb-2"
                   >
                     <FaCheck />
-                    <span>Bonne réponse ! +20 point pour ton équipe.</span>
+                    <span>Bonne réponse !</span>
                   </div>
                 ) : null}
                 <div className="flex justify-center join w-full py-2">
