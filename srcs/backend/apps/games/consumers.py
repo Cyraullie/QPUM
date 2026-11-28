@@ -345,10 +345,17 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if choice == "accepted":
             await self.give_points(username=username)
-            gameteam = await GameTeam.objects.aget(
+            gameteam = await GameTeam.objects.filter(
                 game__code=self.code,
                 team__members__username=username,
-            )
+            ).afirst()
+
+            if gameteam is None:
+                return await self.error("This team is not in this game.")
+
+            if gameteam.answered:
+                return 
+
             await self.update_score_for_gameteam(gameteam)
             await self.send_leaderboard()
 
