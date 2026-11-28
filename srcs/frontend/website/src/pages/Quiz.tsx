@@ -86,10 +86,15 @@ export default function Quiz() {
                   className="input join-item"
                   placeholder="code"
                   value={codeInput}
+                  disabled={!yourAccount?.is_leader}
                   onChange={(e) => setCodeInput(e.target.value)}
                 />
 
-                <button className="btn join-item" onClick={handleSessionCode}>
+                <button
+                  className="btn join-item"
+                  disabled={!yourAccount?.is_leader}
+                  onClick={handleSessionCode}
+                >
                   Rejoindre
                 </button>
               </div>
