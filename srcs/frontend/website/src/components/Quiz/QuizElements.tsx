@@ -438,7 +438,7 @@ export default function QuizElements({
                   </button>
                 </>
               ) : (
-                ""
+                "."
               )
             ) : (
               <>
