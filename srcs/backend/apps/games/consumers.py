@@ -434,6 +434,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             if life <= 0:
                 await self.send_json("no_life", "Game Over, no more life")
 
+
     async def handle_complain(self, payload):
         complain = payload.get("complain")
 
@@ -452,21 +453,21 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if game_team.answered:
             return
-            
+
         message = {
             "complain": complain,
-            "game_team": game_team,
+            "game_team": game_team.id,
             "username": self.user.username,
         }
-        game_team = await self.get_game_team_data()
+
         if complain == "question_false":
-            if not game_team["complain_question"]:
+            if not game_team.complain_question:
                 return await self.send_json(
                     "message",
                     "You have already complained about the question.",
                 )
 
-            await GameTeam.objects.filter(id=game_team["id"]).aupdate(
+            await GameTeam.objects.filter(id=game_team.id).aupdate(
                 complain_question=False
             )
 
@@ -478,13 +479,13 @@ class SessionConsumer(AsyncWebsocketConsumer):
             ):
                 return await self.error("Invalid wrong answers.")
 
-            if not game_team["complain_answer"]:
+            if not game_team.complain_answer:
                 return await self.send_json(
                     "message",
                     "You have already complained about the answer.",
                 )
 
-            await GameTeam.objects.filter(id=game_team["id"]).aupdate(
+            await GameTeam.objects.filter(id=game_team.id).aupdate(
                 complain_answer=False
             )
 
@@ -495,6 +496,7 @@ class SessionConsumer(AsyncWebsocketConsumer):
             "complain",
             message,
         )
+
 
     async def handle_get_ready(self, payload):
         await self.be_ready()
