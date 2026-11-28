@@ -288,18 +288,19 @@ class SessionConsumer(AsyncWebsocketConsumer):
             )
         if not await self.link_next_question():
             return await self.error("This is the last question.")
-        game_team = await database_sync_to_async(
-            lambda: GameTeam.objects.filter(
-                game__code=self.code,
-                team__members=self.user,
-            ).first()
-        )()
+        if not self.user.is_superuser or not self.user.is_regie:
+            game_team = await database_sync_to_async(
+                lambda: GameTeam.objects.filter(
+                    game__code=self.code,
+                    team__members=self.user,
+                ).first()
+            )()
 
-        if game_team is None:
-            return await self.error("You are not part of this game.")
+            if game_team is None:
+                return await self.error("You are not part of this game.")
 
-        if game_team.answered:
-            await self.reset_streak()
+            if game_team.answered:
+                await self.reset_streak()
         await self.reset_complain()
         await self.send_status()
         await self.reset_team_life()
