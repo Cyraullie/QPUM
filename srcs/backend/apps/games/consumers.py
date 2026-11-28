@@ -369,6 +369,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
 
         if not await self.ensure_started():
             return
+        
+        game_team = await self.get_game_team_data()
+        if game_team.answered:
+            return
 
         if await self.is_question_finished():
             return await self.error("Time is up.")
@@ -416,7 +420,10 @@ class SessionConsumer(AsyncWebsocketConsumer):
             return await self.error("Invalid complain.")
 
         game_team = await self.get_game_team_data()
-
+		
+        if game_team.answered:
+            return
+            
         message = {
             "complain": complain,
             "game_team": game_team,
