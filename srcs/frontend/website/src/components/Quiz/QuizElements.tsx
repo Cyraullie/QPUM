@@ -153,6 +153,7 @@ export default function QuizElements({
   function handleAnswer() {
     if (answer.trim().length === 0 || inputsDisabled) return;
     sendJson("answer", { answer });
+    setAnswer("");
   }
 
   function handleReclamation(type: string) {
