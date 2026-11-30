@@ -1,12 +1,25 @@
 services:
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflare
+    profiles: [serv]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TOKEN}
+    depends_on:
+      - nginx_serv
+    networks:
+      - qpum_network
 
   mariadb:
     image: mariadb:11
     profiles: [dev, prod, serv]
     container_name: mariadb
     restart: unless-stopped
+    # Accessible uniquement depuis la machine elle-même (pas depuis Internet).
     ports:
-      - "${MARIADB_PORT}:3306"
+      - "127.0.0.1:${MARIADB_PORT}:3306"
 
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -28,6 +41,20 @@ services:
     networks:
       - qpum_network
 
+  redis:
+    image: redis:7-alpine
+    profiles: [dev, prod, serv]
+    container_name: redis
+    restart: unless-stopped
+    command: ["redis-server"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    networks:
+      - qpum_network
+
   nginx_dev:
     build:
       context: ./docker/nginx/dev_nginx
@@ -41,14 +68,49 @@ services:
     networks:
       - qpum_network
 
+  nginx_prod:
+    build:
+      context: .
+      dockerfile: docker/nginx/prod_nginx/Dockerfile
+      args:
+        DOMAIN_NAME: ${DOMAIN_NAME}
+    profiles: [prod]
+    container_name: nginx_prod
+    ports:
+      - "${NGINX_PORT}:443"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - qpum_network
+
+  # Profil serv : aucun port publié, le trafic arrive uniquement via le tunnel Cloudflare.
+  nginx_serv:
+    build:
+      context: .
+      dockerfile: docker/nginx/serv_nginx/Dockerfile
+      args:
+        DOMAIN_NAME: ${DOMAIN_NAME}
+    profiles: [serv]
+    container_name: nginx_serv
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - qpum_network
+
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     profiles: [dev, prod, serv]
     container_name: backend
+    restart: unless-stopped
     depends_on:
       mariadb:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     environment:
       DEBUG: ${DEBUG}
@@ -57,18 +119,23 @@ services:
       DATABASE_ENGINE: ${DB_ENGINE}
       DATABASE_NAME: ${DB_NAME}
       DATABASE_USERNAME: ${DB_USER}
-
       DATABASE_PASSWORD: ${DB_PASSWORD}
       DATABASE_HOST: ${DB_HOST}
       DATABASE_PORT: ${DB_PORT}
+      REDIS_HOST: ${REDIS_HOST}
+      REDIS_PORT: ${REDIS_PORT}
 
-    #TODO add later when project is started
-    #healthcheck:
-    #  test: ["CMD", "curl", "-f", "http://backend:8000/test/"]
-    #  start_period: 60s
-    #  interval: 15s
-    #  timeout: 10s
-    #  retries: 3
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://backend:8000/health/"]
+      start_period: 60s
+      interval: 15s
+      timeout: 10s
+      retries: 3
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
 
     env_file:
       - secrets/.env
@@ -77,8 +144,8 @@ services:
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: ./frontend/website/
+      dockerfile: Dockerfile.dev
     profiles: [dev]
     container_name: frontend
     ports:
@@ -86,10 +153,28 @@ services:
     environment:
       NODE_ENV: development
     volumes:
-      - ./frontend:/app
+      - ./frontend/website:/app
       - /app/node_modules
     depends_on:
       - backend
+    networks:
+      - qpum_network
+
+  discord_bot:
+    build:
+      context: ./discord_bot
+      dockerfile: Dockerfile
+    container_name: discord_bot
+    restart: unless-stopped
+    profiles: [dev, prod, serv]
+    environment:
+      DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN}
+      DISCORD_SYNC_TOKEN: ${DISCORD_SYNC_TOKEN}
+      QPUM_API_URL: http://backend:8000
+      DISCORD_ADMIN_ROLE_ID: ${DISCORD_ADMIN_ROLE_ID}
+    depends_on:
+      backend:
+        condition: service_healthy
     networks:
       - qpum_network
 
@@ -99,7 +184,3 @@ networks:
 
 volumes:
   db_data:
-
-#secrets:
-#  django_secret:
-#    file: ./secrets/django_secret.txt

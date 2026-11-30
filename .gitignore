@@ -4,6 +4,7 @@
 
 srcs/.env
 .env
+secrets
 
 # ==========================
 # Python / Django

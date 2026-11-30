@@ -1,0 +1,140 @@
+import { useRef, useState, type KeyboardEvent } from "react";
+import type { questionT } from "../../utils/type/questionType";
+import { FaXmark } from "react-icons/fa6";
+import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
+import { FaPen } from "react-icons/fa";
+import { delQuestion, updateQuestion } from "../../api/question";
+import ShowingAnswer from "./ShowingAnswer";
+
+export default function ShowingQuestion({
+  question,
+  loadData,
+  index,
+}: {
+  question: questionT;
+  loadData: () => void;
+  index: number;
+}) {
+  const [showAnswer, setShowAnswer] = useState<boolean>(false);
+  const [isModifyingQuestion, setIsModifyingQuestion] =
+    useState<boolean>(false);
+  const questionButtonRef = useRef<HTMLButtonElement>(null);
+  const deleteQuestionModalRef = useRef<HTMLDialogElement>(null);
+  const [questionText, setQuestionText] = useState(question.question);
+
+  function handleKeyQuestion(event: KeyboardEvent) {
+    if (event.key === "Enter") questionButtonRef.current?.click();
+  }
+
+  async function modifyQuestion() {
+    await updateQuestion(question.id, questionText, undefined);
+    setIsModifyingQuestion(false);
+    loadData();
+  }
+
+  async function deleteQuestion() {
+    await delQuestion(question.id);
+    deleteQuestionModalRef.current?.close();
+    loadData();
+  }
+
+  return (
+    <div
+      className={
+        (question.id === 0 ? "" : "border-t-2 border-base-200") +
+        " flex justify-between p-2"
+      }
+    >
+      <p className="flex items-center">{index + 1}.</p>
+      <div className="w-full px-6">
+        <div className="flex ">
+          <div
+            className={
+              "w-full mb-1" + (isModifyingQuestion ? " join px-2" : "")
+            }
+          >
+            {isModifyingQuestion ? (
+              <>
+                <label className="input join-item w-full">
+                  <input
+                    type="text"
+                    value={questionText}
+                    onChange={(e) => setQuestionText(e.target.value)}
+                    onKeyDown={handleKeyQuestion}
+                    required
+                  />
+                </label>
+                <button
+                  className="btn join-item"
+                  onClick={modifyQuestion}
+                  ref={questionButtonRef}
+                >
+                  Confirmer
+                </button>
+              </>
+            ) : (
+              <p className="flex items-center w-full p-2 justify-center ">
+                {question.question}
+              </p>
+            )}
+          </div>
+          <div className="flex gap-1">
+            <button className="btn " onClick={() => setShowAnswer(!showAnswer)}>
+              {showAnswer ? <IoIosArrowUp /> : <IoIosArrowDown />}
+            </button>
+            <button
+              className="btn "
+              onClick={() => setIsModifyingQuestion(!isModifyingQuestion)}
+            >
+              <FaPen />
+            </button>
+            <button
+              className="btn bg-error"
+              onClick={() => deleteQuestionModalRef.current?.showModal()}
+            >
+              <FaXmark />
+            </button>
+            <dialog
+              id="deleteQuestionModal"
+              ref={deleteQuestionModalRef}
+              className="modal"
+            >
+              <div className="modal-box p-8 px-10">
+                <h2>Veux tu vraiment supprimer cette question?</h2>
+                <p className="text-left p-2">
+                  Tu ne pourras plus la récupérer. Assure toi de l'avoir ajoutée
+                  dans une autre pool.
+                </p>
+                <div className="modal-action">
+                  <button
+                    className="btn"
+                    onClick={() => deleteQuestionModalRef.current?.close()}
+                  >
+                    {" "}
+                    Annuler
+                  </button>
+                  <button className="btn bg-error" onClick={deleteQuestion}>
+                    {" "}
+                    Confirmer
+                  </button>
+                </div>
+              </div>
+              <form method="dialog" className="modal-backdrop">
+                <button>close</button>
+              </form>
+            </dialog>
+          </div>
+        </div>
+        {showAnswer && (
+          <div className="w-full mt-2">
+            <ShowingAnswer
+              questionId={question.id}
+              answers={question.answers}
+              loadData={loadData}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
